@@ -2,12 +2,7 @@ import React from "react";
 import { Button } from "@nextui-org/react";
 import { FiPlus } from "react-icons/fi";
 
-const PlanillaHeader = ({
-  aniosDisponibles,
-  anioSeleccionado,
-  setAnioSeleccionado,
-  onOpenModal,
-}) => {
+const PlanillaHeader = ({ anioSeleccionado, onOpenModal }) => {
   return (
     <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 w-full bg-slate-900 border border-slate-200 rounded-xl p-4 shadow-sm">
       <div className="flex items-center gap-6 relative z-10">
@@ -36,7 +31,9 @@ const PlanillaHeader = ({
           className="bg-amber-500 text-slate-800 font-semibold"
           startContent={<FiPlus size={18} />}
           onPress={() =>
-            onOpenModal("agregar_mes", { year_planilla_id: anioSeleccionado })
+            onOpenModal("agregar_extra", {
+              year_plantilla_id: anioSeleccionado,
+            })
           }
         >
           Agregar Plantilla Extra

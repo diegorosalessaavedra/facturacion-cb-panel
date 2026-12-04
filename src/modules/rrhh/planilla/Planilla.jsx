@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { useDisclosure } from "@nextui-org/react";
 import axios from "axios";
 import { toast } from "sonner";
 
@@ -7,16 +8,25 @@ import { API } from "../../../utils/api";
 import FiltroPlanilla from "./components/FiltroPlanilla";
 import PlanillaHeader from "./components/PlanillaHeader";
 import TablaPlantilla from "./components/TablaPlantilla";
+import ModalAgregarPlanillaExtra from "./components/ModalAgregarPlanillaExtra"; // Ajusta la ruta si es necesario
 import config from "../../../utils/getToken";
 
 const Planilla = () => {
   const { year, mes } = useParams();
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+
+  const [selectModal, setSelectModal] = useState(null);
   const [yearPlanillas, setYearPlanillas] = useState([]);
   const [mesesPlanillas, setMesesPlanillas] = useState([]);
   const [semanasPlanilla, setsemanasPlanilla] = useState([]);
   const [selectYear, setSelectYear] = useState(year || null);
   const [selectMes, setSelectMes] = useState(mes || null);
   const [loading, setLoading] = useState(false);
+
+  const onOpenModal = (modalName) => {
+    setSelectModal(modalName);
+    onOpen();
+  };
 
   useEffect(() => {
     const fetchYears = async () => {
@@ -29,7 +39,7 @@ const Planilla = () => {
         }
       } catch (err) {
         console.error(err);
-        toast.error("Error al cargar los años"); // Ejemplo de uso de toast
+        toast.error("Error al cargar los años");
       } finally {
         setLoading(false);
       }
@@ -60,6 +70,7 @@ const Planilla = () => {
   }, [selectYear]);
 
   const fetchSemanas = async () => {
+    if (!selectMes) return;
     setLoading(true);
     try {
       const res = await axios.get(
@@ -88,9 +99,8 @@ const Planilla = () => {
         )}
 
         <PlanillaHeader
-          aniosDisponibles={yearPlanillas}
           anioSeleccionado={selectYear}
-          setAnioSeleccionado={setSelectYear}
+          onOpenModal={onOpenModal}
         />
         <FiltroPlanilla
           yearPlanillas={yearPlanillas}
@@ -110,6 +120,17 @@ const Planilla = () => {
           fetchSemanas={fetchSemanas}
         />
       </div>
+
+      {selectModal === "agregar_extra" && (
+        <ModalAgregarPlanillaExtra
+          isOpen={isOpen}
+          onOpenChange={onOpenChange}
+          yearPlantillaId={selectYear}
+          meses={mesesPlanillas}
+          mesPlantillaIdDefault={selectMes}
+          onSuccess={fetchSemanas}
+        />
+      )}
     </main>
   );
 };

@@ -39,11 +39,10 @@ const TablaPlantilla = ({
       "Enviando solicitud de reapertura al Gerente...",
     );
 
-    // Asegúrate de que esta URL coincida con la ruta que creamos en el backend para NOTIFICAR
     const url = `${API}/semanas-planilla/notificar/${idSemana}`;
 
     axios
-      .patch(url, {}, config) // Usando PATCH si tu backend lo requiere, o POST según lo hayas definido
+      .patch(url, {}, config)
       .then((res) => {
         toast.success(
           "Solicitud enviada correctamente. El Gerente debe aprobarla.",
@@ -87,32 +86,6 @@ const TablaPlantilla = ({
       });
   };
 
-  // const handleExcelButton = (idSemana, semana) => {
-  //   const toastId = toast.loading("Generando Excel...");
-  //   const url = `${API}/semanas-planilla/resumen/${idSemana}`;
-
-  //   axios
-  //     .get(url, config)
-  //     .then((res) => {
-  //       const dataSemanaParaExportar = {
-  //         numero_semana: semana.numero_semana,
-  //         mes_planilla: { mes: mesName },
-  //         year_planilla: { year: yearName },
-  //         totalSemanas: semanasPlanilla.length,
-  //       };
-
-  //       generarExcelResumenPlanilla(
-  //         res.data.colaboradores,
-  //         dataSemanaParaExportar,
-  //       );
-  //       toast.success("Excel generado exitosamente", { id: toastId });
-  //     })
-  //     .catch((err) => {
-  //       toast.error("Error al obtener datos para el Excel", { id: toastId });
-  //       handleAxiosError(err);
-  //     });
-  // };
-
   const handleOpenModalCp = (semana) => {
     setSelectModal("CP");
     setSelectSemana(semana);
@@ -125,18 +98,32 @@ const TablaPlantilla = ({
     onOpen();
   };
 
-  // Función Helper para obtener los estilos según el estado
+  // Helper para los estilos según el estado de planilla
   const getEstadoStyles = (estado) => {
     switch (estado) {
       case "EN PROCESO":
-        return "text-red-600 bg-red-100"; // Rojo
+        return "text-red-600 bg-red-100";
       case "PROXIMO A PAGO":
-        return "text-amber-600 bg-amber-100"; // Ámbar
+        return "text-amber-600 bg-amber-100";
       case "PAGADO":
       case "FINALIZADO":
-        return "text-emerald-600 bg-emerald-100"; // Verde
+        return "text-emerald-600 bg-emerald-100";
       default:
         return "text-slate-600 bg-slate-100";
+    }
+  };
+
+  // Helper para los colores según el tipo de semana extra
+  const getTipoSemanaStyles = (tipo) => {
+    switch (tipo) {
+      case "CTS":
+        return "bg-purple-600 text-white";
+      case "GRATIFICACIONES":
+        return "bg-amber-500 text-slate-900";
+      case "OTROS":
+        return "bg-sky-600 text-white";
+      default:
+        return "";
     }
   };
 
@@ -176,7 +163,22 @@ const TablaPlantilla = ({
                   className="border-b-1 hover:bg-slate-50 transition-colors"
                 >
                   <td className="border-r text-[11px] border-slate-200 p-2 font-semibold text-slate-800 uppercase">
-                    {mesName} {yearName} (SEMANA {semana.numero_semana})
+                    <div className="flex items-center justify-center gap-2">
+                      <span>
+                        {mesName} {yearName} (SEMANA {semana.numero_semana})
+                      </span>
+
+                      {semana.tipo_semana &&
+                        semana.tipo_semana !== "NORMAL" && (
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${getTipoSemanaStyles(
+                              semana.tipo_semana,
+                            )}`}
+                          >
+                            {semana.tipo_semana}
+                          </span>
+                        )}
+                    </div>
                   </td>
 
                   {/* Celda de Estado con colores dinámicos */}
@@ -188,7 +190,9 @@ const TablaPlantilla = ({
 
                   <td className="border-r text-[11px] border-slate-200 p-2">
                     <div className="w-full flex items-center justify-center gap-2">
-                      <Link to={`/rrhh/resumen-planilla/${semana.id}`}>
+                      <Link
+                        to={`${semana.tipo_semana === "GRATIFICACIONES" ? `/rrhh/resumen-gratificaciones/${semana.id}` : `/rrhh/resumen-planilla/${semana.id}`}`}
+                      >
                         <Button
                           className="bg-slate-900 text-slate-50 text-[10px] font-bold"
                           size="sm"
@@ -205,13 +209,6 @@ const TablaPlantilla = ({
                       >
                         PDF
                       </Button>
-                      {/* <Button
-                        className="bg-green-500 text-slate-900 text-[10px] font-bold"
-                        size="sm"
-                        onPress={() => handleExcelButton(semana.id, semana)}
-                      >
-                        EXCEL
-                      </Button> */}
 
                       <Button
                         className="bg-sky-500 text-slate-900 text-[10px] font-bold"
@@ -252,6 +249,7 @@ const TablaPlantilla = ({
           )}
         </tbody>
       </table>
+
       {selectModal === "CP" && (
         <ModalCpSemana
           isOpen={isOpen}

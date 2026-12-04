@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   Button,
+  Checkbox,
   Input,
   Modal,
   ModalBody,
@@ -21,7 +22,7 @@ import {
 import { toast } from "sonner";
 import axios from "axios";
 import { useForm, Controller } from "react-hook-form";
-import { FiTrash2 } from "react-icons/fi"; // <-- Importamos el icono de eliminar
+import { FiTrash2 } from "react-icons/fi";
 
 import { handleAxiosError } from "../../../../../utils/handleAxiosError";
 import { API } from "../../../../../utils/api";
@@ -35,8 +36,7 @@ const NuevaSolicitudPrestamo = ({
   colaboradores = [],
   fetchPrestamos,
 }) => {
-  // <-- Agregamos setValue para actualizar el input al eliminar filas
-  const { control, handleSubmit, watch, getValues, setValue } = useForm({
+  const { control, handleSubmit, getValues, setValue } = useForm({
     defaultValues: {
       colaborador_id: "",
       tipo_prestamo: "PRESTAMOS",
@@ -77,6 +77,7 @@ const NuevaSolicitudPrestamo = ({
         numero_cuota: i + 1,
         importe_cuota: importe.toFixed(2),
         fecha_descuento: fechaFormateada,
+        pago_gratificacion: false,
       };
     });
 
@@ -92,21 +93,17 @@ const NuevaSolicitudPrestamo = ({
     setCronograma(nuevosDatos);
   };
 
-  // <-- NUEVA FUNCIÓN: Eliminar cuota y reordenar
   const handleEliminarCuota = (indexToRemove) => {
     const nuevosDatos = cronograma.filter(
       (_, index) => index !== indexToRemove,
     );
 
-    // Reindexar los números de cuota
     const datosReindexados = nuevosDatos.map((cuota, i) => ({
       ...cuota,
       numero_cuota: i + 1,
     }));
 
     setCronograma(datosReindexados);
-
-    // Actualizar el valor en el formulario
     setValue("numero_cuotas", String(datosReindexados.length));
   };
 
@@ -133,9 +130,9 @@ const NuevaSolicitudPrestamo = ({
 
     axios
       .post(url, payload, config)
-      .then((res) => {
+      .then(() => {
         toast.success("Descuento guardado correctamente");
-        if (fetchPrestamos) fetchPrestamos(); // <-- Actualiza la tabla principal si se pasa la prop
+        if (fetchPrestamos) fetchPrestamos();
         onOpenChange();
       })
       .catch((err) => {
@@ -273,6 +270,7 @@ const NuevaSolicitudPrestamo = ({
                         />
                       )}
                     />
+
                     <div className="grid grid-cols-2 gap-4">
                       <Controller
                         name="fecha_solicitud"
@@ -413,8 +411,8 @@ const NuevaSolicitudPrestamo = ({
                         <TableColumn>Nº</TableColumn>
                         <TableColumn>IMPORTE (S/)</TableColumn>
                         <TableColumn>FECHA</TableColumn>
-                        <TableColumn align="center">ACCIONES</TableColumn>{" "}
-                        {/* <-- Nueva columna */}
+                        <TableColumn align="center">GRATIFICACIÓN</TableColumn>
+                        <TableColumn align="center">ACCIONES</TableColumn>
                       </TableHeader>
                       <TableBody
                         emptyContent={
@@ -434,7 +432,7 @@ const NuevaSolicitudPrestamo = ({
                             <TableCell>
                               <input
                                 type="text"
-                                className="w-[85px] bg-white border border-slate-200 hover:border-slate-300 focus:border-green-600 focus:ring-1 focus:ring-green-600 focus:outline-none rounded text-xs px-2 py-1 text-slate-800 transition-all"
+                                className="w-[80px] bg-white border border-slate-200 hover:border-slate-300 focus:border-green-600 focus:ring-1 focus:ring-green-600 focus:outline-none rounded text-xs px-2 py-1 text-slate-800 transition-all"
                                 value={cuota.importe_cuota}
                                 onChange={(e) =>
                                   handleEditCuota(
@@ -450,7 +448,7 @@ const NuevaSolicitudPrestamo = ({
                             <TableCell>
                               <input
                                 type="date"
-                                className="w-[110px] bg-white border border-slate-200 hover:border-slate-300 focus:border-green-600 focus:ring-1 focus:ring-green-600 focus:outline-none rounded text-xs px-2 py-1 text-slate-800 transition-all cursor-pointer"
+                                className="w-[105px] bg-white border border-slate-200 hover:border-slate-300 focus:border-green-600 focus:ring-1 focus:ring-green-600 focus:outline-none rounded text-xs px-2 py-1 text-slate-800 transition-all cursor-pointer"
                                 value={cuota.fecha_descuento}
                                 onChange={(e) =>
                                   handleEditCuota(
@@ -462,7 +460,28 @@ const NuevaSolicitudPrestamo = ({
                                 aria-label={`Fecha cuota ${cuota.numero_cuota}`}
                               />
                             </TableCell>
-                            {/* <-- Celda con el botón de eliminar */}
+                            <TableCell>
+                              <div className="flex justify-center">
+                                <Checkbox
+                                  size="sm"
+                                  color="warning"
+                                  isSelected={Boolean(cuota.pago_gratificacion)}
+                                  onValueChange={(isSelected) =>
+                                    handleEditCuota(
+                                      index,
+                                      "pago_gratificacion",
+                                      isSelected,
+                                    )
+                                  }
+                                  classNames={{
+                                    label:
+                                      "text-[11px] font-medium text-slate-700",
+                                  }}
+                                >
+                                  Gratificación
+                                </Checkbox>
+                              </div>
+                            </TableCell>
                             <TableCell>
                               <div className="flex justify-center">
                                 <Button

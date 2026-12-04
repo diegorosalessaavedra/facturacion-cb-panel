@@ -1,4 +1,4 @@
-import { Input, Select, SelectItem } from "@nextui-org/react";
+import { Checkbox, Input, Select, SelectItem } from "@nextui-org/react";
 import {
   inputClassNames,
   selectClassNames,
@@ -192,6 +192,25 @@ const DatosPlanillaColaborador = ({ register }) => {
             size="sm"
             onInput={onInputPrice}
           />
+        </div>
+        <div className="flex flex-wrap gap-6 pt-2">
+          <Checkbox
+            size="md"
+            color="primary"
+            {...register("beneficio_gratificaciones")}
+            className="font-semibold "
+          >
+            <span className="text-sm">Beneficio de Gratificaciones</span>
+          </Checkbox>
+
+          <Checkbox
+            size="md"
+            color="primary"
+            {...register("beneficio_cts")}
+            className="font-semibold"
+          >
+            <span className="text-sm">Beneficio de CTS</span>
+          </Checkbox>
         </div>
       </div>
     </div>

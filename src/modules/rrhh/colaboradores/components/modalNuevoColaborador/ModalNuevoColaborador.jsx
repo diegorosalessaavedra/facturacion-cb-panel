@@ -136,6 +136,11 @@ const ModalNuevoColaborador = ({
     formData.append("valor_diario", data.valor_diario);
     formData.append("bono_extraordinario", data.bono_extraordinario);
     formData.append("valor_por_hora", data.valor_por_hora);
+    formData.append(
+      "beneficio_gratificaciones",
+      Boolean(data.beneficio_gratificaciones),
+    );
+    formData.append("beneficio_cts", Boolean(data.beneficio_cts));
 
     if (foto) {
       formData.append("foto_colaborador", foto);

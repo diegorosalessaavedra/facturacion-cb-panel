@@ -130,9 +130,12 @@ const Planilla = lazy(() => import("./modules/rrhh/planilla/Planilla"));
 const ResumenPlanilla = lazy(
   () => import("./modules/rrhh/resumenPlanilla/ResumenPlanilla"),
 );
-
 const ReaperturarSemanaPlanilla = lazy(
   () => import("./modules/rrhh/resumenPlanilla/ReaperturarSemanaPlanilla"),
+);
+const ResumenGratifificaciones = lazy(
+  () =>
+    import("./modules/rrhh/resumenGratificaciones/ResumenGratifificaciones"),
 );
 const Prestamos = lazy(() => import("./modules/rrhh/prestamos/Prestamos"));
 const Uit = lazy(() => import("./modules/rrhh/uit/Uit"));
@@ -540,6 +543,15 @@ function App() {
             element={
               <ProtectedRouteWrapper userRole={userRole}>
                 <ReaperturarSemanaPlanilla />
+              </ProtectedRouteWrapper>
+            }
+          />
+
+          <Route
+            path="/rrhh/resumen-gratificaciones/:id"
+            element={
+              <ProtectedRouteWrapper userRole={userRole}>
+                <ResumenGratifificaciones />
               </ProtectedRouteWrapper>
             }
           />
