@@ -12,7 +12,6 @@ const FilaGratificacionesColaborador = ({
   semana_id,
   handleColaboradorClick,
   isOpen,
-  totalSemanas,
   onTotalesCalculados,
   isFinalizado,
   setSelectDatosText,

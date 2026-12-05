@@ -14,6 +14,7 @@ const Prestamos = ({ userRole }) => {
   const [loading, setLoading] = useState(false);
   const [colaboradores, setColaboradores] = useState([]);
   const [prestamos, setPrestamos] = useState([]);
+  const [selectDatosText, setSelectDatosText] = useState([]);
 
   // Estados para los filtros
   const [filtroEstado, setFiltroEstado] = useState("TODOS");
@@ -23,19 +24,18 @@ const Prestamos = ({ userRole }) => {
   const handleFindColaboradores = () => {
     const url = `${API}/rrhh/colaboradores?cargoLaboral=todos`;
 
-    axios
-      .get(url, config)
-      .then((res) => {
-        setColaboradores(res.data.colaboradores);
-      })
+    axios.get(url, config).then((res) => {
+      setColaboradores(res.data.colaboradores);
+    });
   };
 
   const handlePrestamos = () => {
     setLoading(true);
-    
+
     // Construimos los query params dinámicamente
     const params = new URLSearchParams();
-    if (filtroEstado && filtroEstado !== "TODOS") params.append("estado", filtroEstado);
+    if (filtroEstado && filtroEstado !== "TODOS")
+      params.append("estado", filtroEstado);
     if (fechaInicio) params.append("fechaInicio", fechaInicio);
     if (fechaFin) params.append("fechaFin", fechaFin);
 
@@ -55,7 +55,6 @@ const Prestamos = ({ userRole }) => {
     handlePrestamos(); // Carga inicial
   }, []);
 
-
   return (
     <main className="w-full h-screen bg-slate-50 p-4 md:pt-[90px] overflow-hidden flex flex-col">
       <div className="max-w-[1600px] w-full h-full mx-auto flex flex-col gap-2">
@@ -72,15 +71,17 @@ const Prestamos = ({ userRole }) => {
           setFechaInicio={setFechaInicio}
           fechaFin={fechaFin}
           setFechaFin={setFechaFin}
+          selectDatosText={selectDatosText}
           onBuscar={handlePrestamos} // <-- Ejecuta la petición al backend
         />
 
         {/* Pasamos los préstamos directos del backend */}
-        <TablaPrestamos 
-          prestamos={prestamos} 
-          userRole={userRole} 
-          fetchPrestamos={handlePrestamos} 
-          colaboradores={colaboradores} 
+        <TablaPrestamos
+          prestamos={prestamos}
+          userRole={userRole}
+          fetchPrestamos={handlePrestamos}
+          colaboradores={colaboradores}
+          setSelectDatosText={setSelectDatosText}
         />
       </div>
 
