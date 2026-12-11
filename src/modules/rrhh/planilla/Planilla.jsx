@@ -74,7 +74,7 @@ const Planilla = () => {
     setLoading(true);
     try {
       const res = await axios.get(
-        `${API}/semanas-planilla/${selectMes}`,
+        `${API}/semanas-planilla/${selectMes}?semanaExtra=true`,
         config,
       );
       setsemanasPlanilla(res.data.semanas || []);
