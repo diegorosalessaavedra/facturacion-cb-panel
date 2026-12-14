@@ -6,6 +6,14 @@ import axios from "axios";
 import { toast } from "sonner";
 import { handleAxiosError } from "../../../../../../utils/handleAxiosError";
 
+const toNumber = (value) => {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : 0;
+};
+
+const round2 = (value) =>
+  Math.round((toNumber(value) + Number.EPSILON) * 100) / 100;
+
 const TbodyValidacionGratificaciones = ({
   colaborador,
   semana_id,
@@ -37,17 +45,15 @@ const TbodyValidacionGratificaciones = ({
               ? { dataValidacionTxt: datosValidacion, colaborador }
               : item,
           );
-        } else {
-          return [
-            ...prevArray,
-            { dataValidacionTxt: datosValidacion, colaborador },
-          ];
         }
-      } else {
-        return prevArray.filter(
-          (item) => item.colaborador.id !== colaborador.id,
-        );
+
+        return [
+          ...prevArray,
+          { dataValidacionTxt: datosValidacion, colaborador },
+        ];
       }
+
+      return prevArray.filter((item) => item.colaborador.id !== colaborador.id);
     });
   };
 
@@ -74,34 +80,72 @@ const TbodyValidacionGratificaciones = ({
       .catch((err) => console.error("Error cargando validación txt:", err));
   }, [semana_id, colaborador?.id]);
 
-  // Cálculos de Gratificación (Pequeña Empresa = 50% por 6 meses)
-  const sueldo = Number(
+  // Cálculos de Gratificación idénticos a FilaPrincipalGratificaciones
+  const sueldo = toNumber(
     colaborador?.sueldos?.[0]?.sueldo ??
       colaborador?.sueldos?.[0]?.monto ??
       colaborador?.sueldo ??
       0,
   );
-  const asigFam = Number(colaborador?.asignacion_familiar || 0);
-  const otrosIngresos = Number(gratificacion?.otros_ingresos || 0);
+  const asigFam = toNumber(colaborador?.asignacion_familiar);
+  const otrosIngresos = toNumber(gratificacion?.otros_ingresos);
 
-  const computable = sueldo + asigFam + otrosIngresos;
+  const computable = round2(sueldo + asigFam + otrosIngresos);
   const mesesNum = Math.min(
-    Math.max(Number(gratificacion?.meses_laborados || 0), 0),
+    Math.max(toNumber(gratificacion?.meses_laborados), 0),
     6,
   );
 
-  const bruto = (computable / 2) * (mesesNum / 6);
-  const bonif9 = bruto * 0.09;
+  const bruto = round2((computable / 2) * (mesesNum / 6));
+  const bonif9 = round2(bruto * 0.09);
 
-  const descuentosPrestamo = (prestamos || []).reduce(
-    (acc, pago) => acc + Number(pago.importe_cuota || 0),
-    0,
+  const descuentosPrestamo = round2(
+    (prestamos || []).reduce(
+      (acc, pago) => acc + toNumber(pago.importe_cuota),
+      0,
+    ),
   );
-  const otrosDescuentos = Number(gratificacion?.otros_descuentos || 0);
+  const otrosDescuentos = toNumber(gratificacion?.otros_descuentos);
 
-  const neta = Number(
-    (bruto + bonif9 - descuentosPrestamo - otrosDescuentos).toFixed(2),
-  );
+  const neta = round2(bruto + bonif9 - descuentosPrestamo - otrosDescuentos);
+
+  // Si la neta cambia mientras ya estaba validado o en pago masivo, sincroniza el monto automáticamente
+  useEffect(() => {
+    if (
+      !existeGratificacion ||
+      !dataValidacionTxt?.id ||
+      isFinalizado ||
+      (!isValidado && !isPagoMasivo)
+    ) {
+      return;
+    }
+
+    if (round2(dataValidacionTxt.monto) === neta) return;
+
+    const url = `${API}/validacion-planilla-txt/${dataValidacionTxt.id}`;
+    axios
+      .patch(
+        url,
+        {
+          validacion: isValidado,
+          enviar_pago_masivo: isPagoMasivo,
+          monto: neta,
+        },
+        config,
+      )
+      .then((res) => {
+        const updatedValidacion = res.data.validacionTxt || {
+          ...dataValidacionTxt,
+          monto: neta,
+        };
+        setDataValidacionTxt(updatedValidacion);
+        actualizarArregloGlobal(
+          updatedValidacion.enviar_pago_masivo,
+          updatedValidacion,
+        );
+      })
+      .catch((err) => console.error("Error sincronizando monto TXT:", err));
+  }, [neta, existeGratificacion]);
 
   const handlePatch = (nuevoValidacion, nuevoPagoMasivo) => {
     if (!existeGratificacion) {
@@ -144,7 +188,6 @@ const TbodyValidacionGratificaciones = ({
         setIsPagoMasivo(dataValidacionTxt.enviar_pago_masivo);
       });
   };
-  console.log(dataValidacionTxt);
 
   const onChangeValidado = (isSelected) => {
     setIsValidado(isSelected);
@@ -156,8 +199,7 @@ const TbodyValidacionGratificaciones = ({
     handlePatch(isValidado, isSelected);
   };
 
-  const isCheckboxDisabled =
-    isFinalizado || !dataValidacionTxt || !existeGratificacion;
+  const isCheckboxDisabled = !dataValidacionTxt || !existeGratificacion;
 
   return (
     <tr className="hover:bg-blue-50/50 transition-colors group">

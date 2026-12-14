@@ -279,9 +279,9 @@ export const generarDocumentoWordVacaciones = async (
         "",
       empresa:
         selectColaborador.empresa === "Granjas Peruanas"
-          ? "GRANJAS PERUANAS CHICKENBABY S.A.C. - 20614310694"
+          ? "GRANJAS PERUANAS CHICKENBABY - 20614310694"
           : selectColaborador.empresa === "Multinacional Service"
-            ? "MULTINACIONAL SERVICE CORP S.A.C. - 20606198826"
+            ? "MULTINACIONAL SERVICE CORP - 20606198826"
             : "DIEGO ALONSO ROSALES SAAVEDRA - 10436760693",
       cargo:
         selectColaborador.cargo_laboral?.cargo || "Área/Gerencia no asignada",

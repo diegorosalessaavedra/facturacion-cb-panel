@@ -8,7 +8,7 @@ const EMPRESAS_CONFIG = {
     logo: "/logo.jpg", // Cambia por la ruta del logo de Granjas Peruanas
   },
   "Multinacional Service": {
-    nombre: "MULTINACIONAL SERVICE CORP S.A.C.",
+    nombre: "MULTINACIONAL SERVICE CORP",
     logo: "/logoM.png", // Cambia por la ruta del logo de Multinacional Service
   },
   "Diego Rosales": {

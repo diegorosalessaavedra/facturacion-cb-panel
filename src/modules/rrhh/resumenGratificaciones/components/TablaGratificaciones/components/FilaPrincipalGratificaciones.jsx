@@ -9,8 +9,16 @@ import { API } from "../../../../../../utils/api";
 import config from "../../../../../../utils/getToken";
 import { handleAxiosError } from "../../../../../../utils/handleAxiosError";
 
+const toNumber = (value) => {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : 0;
+};
+
+const round2 = (value) =>
+  Math.round((toNumber(value) + Number.EPSILON) * 100) / 100;
+
 const formatNegativeMoney = (amount) => {
-  const num = Math.abs(Number(amount || 0));
+  const num = Math.abs(toNumber(amount));
   if (num === 0) return "";
   return `-S/ ${num.toLocaleString("es-PE", {
     minimumFractionDigits: 2,
@@ -28,7 +36,9 @@ const FilaPrincipalGratificaciones = ({
   isFinalizado,
 }) => {
   const [otrosIngresos, setOtrosIngresos] = useState(
-    gratificacion?.otros_ingresos ? String(gratificacion.otros_ingresos) : "",
+    toNumber(gratificacion?.otros_ingresos) > 0
+      ? String(gratificacion.otros_ingresos)
+      : "",
   );
   const [mesesLaborados, setMesesLaborados] = useState(
     gratificacion?.meses_laborados != null
@@ -36,67 +46,73 @@ const FilaPrincipalGratificaciones = ({
       : "",
   );
   const [otrosDescuentos, setOtrosDescuentos] = useState(
-    gratificacion?.otros_descuentos
+    toNumber(gratificacion?.otros_descuentos) > 0
       ? String(gratificacion.otros_descuentos)
       : "",
   );
 
   // Guarda la última versión persistida para evitar peticiones innecesarias en onBlur
   const lastSavedRef = useRef({
-    otros_ingresos: Number(gratificacion?.otros_ingresos || 0),
-    meses_laborados: Number(gratificacion?.meses_laborados || 0),
-    otros_descuentos: Number(gratificacion?.otros_descuentos || 0),
+    otros_ingresos: toNumber(gratificacion?.otros_ingresos),
+    meses_laborados: toNumber(gratificacion?.meses_laborados),
+    otros_descuentos: toNumber(gratificacion?.otros_descuentos),
   });
 
   useEffect(() => {
-    const ingr = gratificacion?.otros_ingresos
-      ? String(gratificacion.otros_ingresos)
-      : "";
+    const ingr =
+      toNumber(gratificacion?.otros_ingresos) > 0
+        ? String(gratificacion.otros_ingresos)
+        : "";
     const meses =
       gratificacion?.meses_laborados != null
         ? String(gratificacion.meses_laborados)
         : "";
-    const desc = gratificacion?.otros_descuentos
-      ? String(gratificacion.otros_descuentos)
-      : "";
+    const desc =
+      toNumber(gratificacion?.otros_descuentos) > 0
+        ? String(gratificacion.otros_descuentos)
+        : "";
 
     setOtrosIngresos(ingr);
     setMesesLaborados(meses);
     setOtrosDescuentos(desc);
 
     lastSavedRef.current = {
-      otros_ingresos: Number(gratificacion?.otros_ingresos || 0),
-      meses_laborados: Number(gratificacion?.meses_laborados || 0),
-      otros_descuentos: Number(gratificacion?.otros_descuentos || 0),
+      otros_ingresos: toNumber(gratificacion?.otros_ingresos),
+      meses_laborados: toNumber(gratificacion?.meses_laborados),
+      otros_descuentos: toNumber(gratificacion?.otros_descuentos),
     };
-  }, [gratificacion]);
+  }, [
+    gratificacion?.id,
+    gratificacion?.otros_ingresos,
+    gratificacion?.meses_laborados,
+    gratificacion?.otros_descuentos,
+  ]);
 
   // Datos base del colaborador
   const numeroOrden = String(index + 1).padStart(3, "0");
-  const sueldo = Number(
+  const sueldo = toNumber(
     colaborador?.sueldos?.[0]?.sueldo ??
       colaborador?.sueldos?.[0]?.monto ??
       colaborador?.sueldo ??
       0,
   );
-  const asigFam = Number(colaborador?.asignacion_familiar || 0);
-  const otrosIngrNum = Number(otrosIngresos || 0);
+  const asigFam = toNumber(colaborador?.asignacion_familiar);
+  const otrosIngrNum = toNumber(otrosIngresos);
 
   // Cálculos de Gratificación (Pequeña Empresa = 50% por 6 meses)
-  const computable = sueldo + asigFam + otrosIngrNum;
-  const mesesNum = Math.min(Math.max(Number(mesesLaborados || 0), 0), 6);
+  const computable = round2(sueldo + asigFam + otrosIngrNum);
+  const mesesNum = Math.min(Math.max(toNumber(mesesLaborados), 0), 6);
   const diasLaborados = mesesNum * 30;
 
-  const bruto = (computable / 2) * (mesesNum / 6);
-  const bonif9 = bruto * 0.09;
+  const bruto = round2((computable / 2) * (mesesNum / 6));
+  const bonif9 = round2(bruto * 0.09);
 
-  const descuentosPrestamo = prestamos.reduce(
-    (acc, pago) => acc + Number(pago.importe_cuota || 0),
-    0,
+  const descuentosPrestamo = round2(
+    prestamos.reduce((acc, pago) => acc + toNumber(pago.importe_cuota), 0),
   );
-  const otrosDescuentosNum = Number(otrosDescuentos || 0);
+  const otrosDescuentosNum = toNumber(otrosDescuentos);
 
-  const neta = bruto + bonif9 - descuentosPrestamo - otrosDescuentosNum;
+  const neta = round2(bruto + bonif9 - descuentosPrestamo - otrosDescuentosNum);
 
   // Reportar totales al padre (TablaGratificaciones)
   useEffect(() => {
@@ -131,9 +147,9 @@ const FilaPrincipalGratificaciones = ({
     if (isFinalizado || !semana_id || !colaborador?.id) return;
 
     const payload = {
-      otros_ingresos: Number(otrosIngresos || 0),
-      meses_laborados: Math.min(Math.max(Number(mesesLaborados || 0), 0), 6),
-      otros_descuentos: Number(otrosDescuentos || 0),
+      otros_ingresos: toNumber(otrosIngresos),
+      meses_laborados: Math.min(Math.max(toNumber(mesesLaborados), 0), 6),
+      otros_descuentos: toNumber(otrosDescuentos),
     };
 
     const sinCambios =
@@ -148,9 +164,27 @@ const FilaPrincipalGratificaciones = ({
 
     axios
       .put(url, payload, config)
-      .then(() => {
+      .then((res) => {
         toast.success("Datos guardados", { id: toastId });
         lastSavedRef.current = payload;
+
+        const gratificacionActualizada = res.data?.gratificacion || {
+          ...(gratificacion || {}),
+          ...payload,
+          id: gratificacion?.id || res.data?.id || true,
+        };
+
+        // Notificar a la instancia de validación del mismo colaborador
+        window.dispatchEvent(
+          new CustomEvent("gratificacion-actualizada", {
+            detail: {
+              semana_id: Number(semana_id),
+              colaborador_id: colaborador.id,
+              gratificacion: gratificacionActualizada,
+              neta,
+            },
+          }),
+        );
       })
       .catch((err) => {
         toast.dismiss(toastId);

@@ -114,7 +114,7 @@ const TablaGratificaciones = ({
     "bg-blue-300 px-2 py-2 font-bold uppercase text-[9px] tracking-wider text-slate-900 text-center";
 
   const tfootClass =
-    "sticky bottom-0 z-20 bg-white shadow-[0_-2px_4px_rgba(0,0,0,0.1)] border-t-2 border-slate-400 text-[10px]";
+    " bg-white shadow-[0_-2px_4px_rgba(0,0,0,0.1)] border-t-2 border-slate-400 text-[10px]";
 
   return (
     <div className={mainWrapperClass}>

@@ -13,25 +13,65 @@ import {
 import { toast } from "sonner";
 import { generarTxtBcp } from "../../../../utils/txt/exportTxtBcp";
 
+const SUBTIPOS_PLANILLA = [
+  { key: "X", label: "X - QUINTA CATEGORÍA", prefijoGlosa: "PAGO DE HABERES" },
+  { key: "G", label: "G - GRATIFICACIÓN", prefijoGlosa: "PAGO DE GRATI" },
+  { key: "O", label: "O - OTROS AFECTOS", prefijoGlosa: "PAGO DE OTROS" },
+  { key: "T", label: "T - PRESTAMOS", prefijoGlosa: "PAGO DE PRESTAMO" },
+  { key: "4", label: "4 - CUARTA CATEGORÍA", prefijoGlosa: "PAGO DE 4TA CAT" },
+];
+
+const construirGlosa = (subtipoKey, dataSemana) => {
+  const configSubtipo = SUBTIPOS_PLANILLA.find((s) => s.key === subtipoKey);
+  const prefijo = configSubtipo?.prefijoGlosa || "PAGO DE HABERES";
+
+  if (dataSemana?.mes_planilla && dataSemana?.year_planilla) {
+    const numSemana = dataSemana.numero_semana
+      ? String(dataSemana.numero_semana).padStart(2, "0")
+      : "";
+    const mes = dataSemana.mes_planilla.mes || "";
+    const year = dataSemana.year_planilla.year || "";
+
+    return `${prefijo} ${numSemana} SEM ${mes} ${year}`
+      .replace(/\s+/g, " ")
+      .trim()
+      .toUpperCase()
+      .slice(0, 40);
+  }
+
+  return prefijo.toUpperCase().slice(0, 40);
+};
+
 const ModalTxtPlanilla = ({
   isOpen,
   onOpenChange,
   dataSemana,
   selectDatosText,
+  subtipoDefault,
 }) => {
-  // Inicializamos con string vacío para evitar errores antes del useEffect
+  const [subtipo, setSubtipo] = useState(new Set(["X"]));
   const [glosa, setGlosa] = useState("");
 
-  useEffect(() => {
-    // Verificamos que dataSemana exista antes de intentar usar sus propiedades
-    if (dataSemana && dataSemana.mes_planilla && dataSemana.year_planilla) {
-      const nuevaGlosa = `PAGO DE HABERES 0${dataSemana.numero_semana || ""} SEM ${dataSemana.mes_planilla.mes || ""} ${dataSemana.year_planilla.year || ""}`;
-      setGlosa(nuevaGlosa.toUpperCase());
-    }
-  }, [isOpen, dataSemana]);
+  const obtenerSubtipoInicial = () => {
+    if (subtipoDefault) return subtipoDefault;
+    if (dataSemana?.tipo_semana === "GRATIFICACIONES") return "G";
+    if (dataSemana?.tipo_semana === "OTROS") return "O";
+    return "X";
+  };
 
-  // Agregamos 'C' que es Haberes Regulares, y la seteamos por defecto, ya que G es Gratificación
-  const [subtipo, setSubtipo] = useState(new Set(["G"]));
+  useEffect(() => {
+    if (!isOpen) return;
+    const subtipoInicial = obtenerSubtipoInicial();
+    setSubtipo(new Set([subtipoInicial]));
+    setGlosa(construirGlosa(subtipoInicial, dataSemana));
+  }, [isOpen, dataSemana, subtipoDefault]);
+
+  const handleSubtipoChange = (keys) => {
+    const seleccionado = Array.from(keys)[0];
+    if (!seleccionado) return;
+    setSubtipo(new Set([seleccionado]));
+    setGlosa(construirGlosa(seleccionado, dataSemana));
+  };
 
   const handleDescargarTxt = () => {
     if (!selectDatosText || selectDatosText.length === 0) {
@@ -49,7 +89,6 @@ const ModalTxtPlanilla = ({
     }
 
     try {
-      // Aseguramos que glosa sea un string antes de usar toUpperCase
       const glosaSegura = String(glosa || "").toUpperCase();
 
       generarTxtBcp(selectDatosText, glosaSegura, subtipoSeleccionado);
@@ -78,24 +117,15 @@ const ModalTxtPlanilla = ({
                 label="Subtipo de Planilla"
                 variant="bordered"
                 selectedKeys={subtipo}
-                onSelectionChange={setSubtipo}
+                onSelectionChange={handleSubtipoChange}
+                disallowEmptySelection
                 isRequired
               >
-                <SelectItem key="G" value="G">
-                  G - GRATIFICACIÓN
-                </SelectItem>
-                <SelectItem key="O" value="O">
-                  O - OTROS AFECTOS
-                </SelectItem>
-                <SelectItem key="T" value="T">
-                  T - PRESTAMOS
-                </SelectItem>
-                <SelectItem key="4" value="4">
-                  4 - CUARTA CATEGORÍA
-                </SelectItem>
-                <SelectItem key="X" value="X">
-                  X - QUINTA CATEGORÍA
-                </SelectItem>
+                {SUBTIPOS_PLANILLA.map((item) => (
+                  <SelectItem key={item.key} value={item.key}>
+                    {item.label}
+                  </SelectItem>
+                ))}
               </Select>
 
               <Input

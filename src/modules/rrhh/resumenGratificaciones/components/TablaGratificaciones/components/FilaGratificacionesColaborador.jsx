@@ -45,6 +45,37 @@ const FilaGratificacionesColaborador = ({
     };
   }, [semana_id, colaborador?.id, mes_id, isOpen]);
 
+  // Sincroniza la gratificación cuando se guarda desde FilaPrincipalGratificaciones
+  useEffect(() => {
+    const handleGratificacionActualizada = (event) => {
+      const {
+        semana_id: eventSemanaId,
+        colaborador_id: eventColabId,
+        gratificacion: nuevaGratificacion,
+      } = event.detail || {};
+
+      if (
+        Number(eventSemanaId) === Number(semana_id) &&
+        Number(eventColabId) === Number(colaborador?.id) &&
+        nuevaGratificacion
+      ) {
+        setGratificacion(nuevaGratificacion);
+      }
+    };
+
+    window.addEventListener(
+      "gratificacion-actualizada",
+      handleGratificacionActualizada,
+    );
+
+    return () => {
+      window.removeEventListener(
+        "gratificacion-actualizada",
+        handleGratificacionActualizada,
+      );
+    };
+  }, [semana_id, colaborador?.id]);
+
   if (loading) {
     return (
       <tr>

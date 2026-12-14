@@ -21,7 +21,7 @@ const EMPRESAS_INFO = {
     ruc: "20614310694",
   },
   "Multinacional Service": {
-    razonSocial: "MULTINACIONAL SERVICE CORP S.A.C.",
+    razonSocial: "MULTINACIONAL SERVICE CORP",
     ruc: "20606198826",
   },
   "Diego Rosales": {
@@ -187,12 +187,14 @@ const FiltroResumenGratificaciones = ({
       </div>
 
       {/* Modal para generar TXT */}
+      {/* Modal para generar TXT */}
       <ModalTxtPlanilla
         isOpen={isOpen}
         onOpenChange={onOpenChange}
         colaboradores={colaboradores}
         selectDatosText={selectDatosText}
         dataSemana={dataSemana}
+        subtipoDefault="G"
       />
     </section>
   );

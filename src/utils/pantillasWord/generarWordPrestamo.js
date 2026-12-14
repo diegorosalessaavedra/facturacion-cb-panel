@@ -75,7 +75,7 @@ export const generarDocumentoWordPrestamo = async (prestamo) => {
         prestamo.colaborador?.empresa === "Granjas Peruanas"
           ? "GRANJAS PERUANAS CHICKENBABY"
           : prestamo.colaborador?.empresa === "Multinacional Service"
-            ? "MULTINACIONAL SERVICE CORP S.A.C."
+            ? "MULTINACIONAL SERVICE CORP"
             : "DIEGO ALONSO ROSALES SAAVEDRA" || "",
       ruc:
         prestamo.colaborador?.empresa === "Granjas Peruanas"

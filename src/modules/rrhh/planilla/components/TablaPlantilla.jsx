@@ -8,6 +8,7 @@ import config from "../../../../utils/getToken";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
 import { generarPDFResumenPlanilla } from "../../../../utils/plantillasPdf/resumenSemanaPdf";
 import ModalCpSemana from "./ModalCpSemana";
+import ModalEliminarSemana from "./ModalEliminarSemana";
 import ModalPagadoSemana from "./ModalPagadoSemana";
 
 const TablaPlantilla = ({
@@ -98,6 +99,12 @@ const TablaPlantilla = ({
     onOpen();
   };
 
+  const handleOpenModalEliminar = (semana) => {
+    setSelectModal("ELIMINAR");
+    setSelectSemana(semana);
+    onOpen();
+  };
+
   // Helper para los estilos según el estado de planilla
   const getEstadoStyles = (estado) => {
     switch (estado) {
@@ -156,6 +163,11 @@ const TablaPlantilla = ({
           ) : (
             semanasPlanilla.map((semana) => {
               const estadoClases = getEstadoStyles(semana.estado_planilla);
+              const esSemanaExtra = [
+                "GRATIFICACIONES",
+                "CTS",
+                "OTROS",
+              ].includes(semana.tipo_semana?.toUpperCase());
 
               return (
                 <tr
@@ -165,7 +177,8 @@ const TablaPlantilla = ({
                   <td className="border-r text-[11px] border-slate-200 p-2 font-semibold text-slate-800 uppercase">
                     <div className="flex items-center justify-center gap-2">
                       <span>
-                        {mesName} {yearName} (SEMANA {semana.numero_semana})
+                        {mesName} {yearName}
+                        {!esSemanaExtra && ` (SEMANA ${semana.numero_semana})`}
                       </span>
 
                       {semana.tipo_semana &&
@@ -191,7 +204,11 @@ const TablaPlantilla = ({
                   <td className="border-r text-[11px] border-slate-200 p-2">
                     <div className="w-full flex items-center justify-center gap-2">
                       <Link
-                        to={`${semana.tipo_semana === "GRATIFICACIONES" ? `/rrhh/resumen-gratificaciones/${semana.id}` : `/rrhh/resumen-planilla/${semana.id}`}`}
+                        to={`${
+                          semana.tipo_semana === "GRATIFICACIONES"
+                            ? `/rrhh/resumen-gratificaciones/${semana.id}`
+                            : `/rrhh/resumen-planilla/${semana.id}`
+                        }`}
                       >
                         <Button
                           className="bg-slate-900 text-slate-50 text-[10px] font-bold"
@@ -241,6 +258,17 @@ const TablaPlantilla = ({
                             PAGADO
                           </Button>
                         )}
+
+                      {esSemanaExtra && (
+                        <Button
+                          color="danger"
+                          className="text-[10px] font-bold"
+                          size="sm"
+                          onPress={() => handleOpenModalEliminar(semana)}
+                        >
+                          ELIMINAR
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -258,12 +286,24 @@ const TablaPlantilla = ({
           fetchSemanas={fetchSemanas}
         />
       )}
+
       {selectModal === "PAGADO" && (
         <ModalPagadoSemana
           isOpen={isOpen}
           onOpenChange={onOpenChange}
           selectSemana={selectSemana}
           fetchSemanas={fetchSemanas}
+        />
+      )}
+
+      {selectModal === "ELIMINAR" && (
+        <ModalEliminarSemana
+          isOpen={isOpen}
+          onOpenChange={onOpenChange}
+          selectSemana={selectSemana}
+          fetchSemanas={fetchSemanas}
+          mesName={mesName}
+          yearName={yearName}
         />
       )}
     </div>
