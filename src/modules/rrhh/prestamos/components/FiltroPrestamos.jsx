@@ -162,6 +162,7 @@ const FiltroPrestamos = ({
         colaboradores={colaboradores}
         selectDatosText={selectDatosText}
         dataSemana={dataSemana}
+        subtipoDefault="T"
       />
     </section>
   );
