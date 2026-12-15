@@ -7,6 +7,7 @@ import { API } from "../../../../utils/api";
 import config from "../../../../utils/getToken";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
 import { generarPDFResumenPlanilla } from "../../../../utils/plantillasPdf/resumenSemanaPdf";
+import { generarPDFResumenGratificaciones } from "../../../../utils/plantillasPdf/resumenGratificacionesPdf";
 import ModalCpSemana from "./ModalCpSemana";
 import ModalEliminarSemana from "./ModalEliminarSemana";
 import ModalPagadoSemana from "./ModalPagadoSemana";
@@ -44,7 +45,7 @@ const TablaPlantilla = ({
 
     axios
       .patch(url, {}, config)
-      .then((res) => {
+      .then(() => {
         toast.success(
           "Solicitud enviada correctamente. El Gerente debe aprobarla.",
           { id: toastId, duration: 5000 },
@@ -60,7 +61,50 @@ const TablaPlantilla = ({
       });
   };
 
-  const handlePdfButton = (idSemana, semana) => {
+  // Descarga de PDF para semana de GRATIFICACIONES
+  const descargarPdfGratificaciones = (idSemana, semana) => {
+    setLoadingPdfId(idSemana);
+    const toastId = toast.loading("Generando PDF de gratificaciones...");
+    const url = `${API}/gratificaciones-colaborador/resumen/${idSemana}`;
+
+    axios
+      .get(url, config)
+      .then((res) => {
+        const colaboradores = res.data?.colaboradores || [];
+
+        if (colaboradores.length === 0) {
+          toast.warning(
+            "No hay colaboradores con beneficio de gratificaciones para exportar.",
+            { id: toastId },
+          );
+          return;
+        }
+
+        const dataSemanaParaPDF = {
+          mes_planilla: { mes: mesName || res.data?.mes?.mes },
+          year_planilla: { year: yearName },
+          tipo_semana: semana.tipo_semana,
+          estado_planilla: semana.estado_planilla,
+        };
+
+        generarPDFResumenGratificaciones(colaboradores, dataSemanaParaPDF);
+        toast.success("PDF de gratificaciones generado exitosamente", {
+          id: toastId,
+        });
+      })
+      .catch((err) => {
+        toast.error("Error al obtener datos de gratificaciones para el PDF", {
+          id: toastId,
+        });
+        handleAxiosError(err);
+      })
+      .finally(() => {
+        setLoadingPdfId(null);
+      });
+  };
+
+  // Descarga de PDF para semana NORMAL (u otros tipos que usen resumen semanal)
+  const descargarPdfPlanillaNormal = (idSemana, semana) => {
     setLoadingPdfId(idSemana);
     const toastId = toast.loading("Generando PDF...");
     const url = `${API}/semanas-planilla/resumen/${idSemana}`;
@@ -68,14 +112,27 @@ const TablaPlantilla = ({
     axios
       .get(url, config)
       .then((res) => {
+        const colaboradores = res.data?.colaboradores || [];
+
+        if (colaboradores.length === 0) {
+          toast.warning("No hay colaboradores para exportar en esta semana.", {
+            id: toastId,
+          });
+          return;
+        }
+
+        const semanasNormales = semanasPlanilla.filter(
+          (s) => !s.tipo_semana || s.tipo_semana === "NORMAL",
+        ).length;
+
         const dataSemanaParaPDF = {
           numero_semana: semana.numero_semana,
           mes_planilla: { mes: mesName },
           year_planilla: { year: yearName },
-          totalSemanas: semanasPlanilla.length,
+          totalSemanas: res.data.totalSemanas || semanasNormales || 4,
         };
 
-        generarPDFResumenPlanilla(res.data.colaboradores, dataSemanaParaPDF);
+        generarPDFResumenPlanilla(colaboradores, dataSemanaParaPDF);
         toast.success("PDF generado exitosamente", { id: toastId });
       })
       .catch((err) => {
@@ -85,6 +142,21 @@ const TablaPlantilla = ({
       .finally(() => {
         setLoadingPdfId(null);
       });
+  };
+
+  // Router según tipo de semana
+  const handlePdfButton = (idSemana, semana) => {
+    const tipoSemana = semana?.tipo_semana?.toUpperCase() || "NORMAL";
+
+    switch (tipoSemana) {
+      case "GRATIFICACIONES":
+        descargarPdfGratificaciones(idSemana, semana);
+        break;
+      case "NORMAL":
+      default:
+        descargarPdfPlanillaNormal(idSemana, semana);
+        break;
+    }
   };
 
   const handleOpenModalCp = (semana) => {

@@ -1,14 +1,22 @@
 import { jsPDF } from "jspdf";
 import "jspdf-autotable";
 
+const toNumber = (value) => {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : 0;
+};
+
+const round2 = (value) =>
+  Math.round((toNumber(value) + Number.EPSILON) * 100) / 100;
+
 const formatMoney = (amount) =>
-  `S/ ${Number(amount || 0).toLocaleString("es-PE", {
+  `S/ ${toNumber(amount).toLocaleString("es-PE", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
 
 const formatNegativeMoney = (amount, showZero = false) => {
-  const num = Math.abs(Number(amount || 0));
+  const num = Math.abs(toNumber(amount));
   if (num === 0) return showZero ? "S/ 0.00" : "";
   return `-S/ ${num.toLocaleString("es-PE", {
     minimumFractionDigits: 2,
@@ -39,10 +47,15 @@ const obtenerPeriodoTitulo = (dataSemana) => {
   return [mes, year].filter(Boolean).join(" - ") || "SIN PERIODO";
 };
 
-export const generarPDFManifiestoGratificaciones = (
-  selectDatosPdf = [],
+const obtenerLogoEmpresa = (empresa) => {
+  if (empresa === "Granjas Peruanas") return "/logo.png";
+  if (empresa === "Multinacional Service") return "/logoM.png";
+  return "/logoDiego.png";
+};
+
+export const generarPDFResumenGratificaciones = (
+  colaboradores = [],
   dataSemana = {},
-  empresaSeleccionada = "",
 ) => {
   const doc = new jsPDF({
     orientation: "landscape",
@@ -53,68 +66,86 @@ export const generarPDFManifiestoGratificaciones = (
   const pageWidth = doc.internal.pageSize.getWidth(); // 297 mm
   const pageHeight = doc.internal.pageSize.getHeight(); // 210 mm
   const marginX = 3;
-  const marginTop = 3;
   const usableWidth = pageWidth - marginX * 2; // 291 mm
 
-  const filasOrdenadas = [...selectDatosPdf].sort(
-    (a, b) => (a.orden ?? 0) - (b.orden ?? 0),
-  );
-
   const periodo = obtenerPeriodoTitulo(dataSemana);
-  const fechaEmision = new Date().toLocaleDateString("es-PE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
+  const fechaEmision = `${new Date().toLocaleDateString("es-PE")} ${new Date().toLocaleTimeString("es-PE")}`;
+
+  // --- 1. AGRUPAR COLABORADORES POR EMPRESA (una tabla por empresa) ---
+  const gruposPorEmpresa = {};
+
+  colaboradores.forEach((colab) => {
+    const empresa = colab.empresa || "Sin Empresa";
+    if (!gruposPorEmpresa[empresa]) {
+      gruposPorEmpresa[empresa] = [];
+    }
+    gruposPorEmpresa[empresa].push(colab);
   });
 
-  // --- ENCABEZADO COMPACTO ---
-  doc.setFillColor(30, 58, 95);
-  doc.rect(marginX, marginTop, usableWidth, 12, "F");
+  const empresas = Object.keys(gruposPorEmpresa);
 
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10.5);
-  doc.text("MANIFIESTO DE GRATIFICACIONES", marginX + 3.5, marginTop + 5);
+  // --- 2. GENERAR UNA HOJA/TABLA POR CADA EMPRESA ---
+  empresas.forEach((empresa, empresaIdx) => {
+    const colabsEmpresa = gruposPorEmpresa[empresa];
+    if (!colabsEmpresa || colabsEmpresa.length === 0) return;
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
-  const subtitulo = [
-    `PERIODO: ${periodo}`,
-    empresaSeleccionada ? `EMPRESA: ${empresaSeleccionada.toUpperCase()}` : "",
-  ]
-    .filter(Boolean)
-    .join("   |   ");
-  doc.text(subtitulo, marginX + 3.5, marginTop + 9.5);
+    if (empresaIdx > 0) {
+      doc.addPage();
+    }
 
-  doc.setFontSize(7);
-  doc.text(
-    `Seleccionados: ${filasOrdenadas.length}`,
-    pageWidth - marginX - 3.5,
-    marginTop + 4.8,
-    { align: "right" },
-  );
-  doc.text(
-    `Fecha emisión: ${fechaEmision}`,
-    pageWidth - marginX - 3.5,
-    marginTop + 9.3,
-    { align: "right" },
-  );
+    let currentY = 4;
 
-  // --- TOTALES SOLO DE LOS SELECCIONADOS ---
-  const totales = filasOrdenadas.reduce(
-    (acc, item) => ({
-      sueldo: acc.sueldo + Number(item.sueldo || 0),
-      asigFam: acc.asigFam + Number(item.asigFam || 0),
-      otrosIngresos: acc.otrosIngresos + Number(item.otrosIngresos || 0),
-      computable: acc.computable + Number(item.computable || 0),
-      bruto: acc.bruto + Number(item.bruto || 0),
-      bonif9: acc.bonif9 + Number(item.bonif9 || 0),
-      descuentosPrestamo:
-        acc.descuentosPrestamo + Number(item.descuentosPrestamo || 0),
-      otrosDescuentos: acc.otrosDescuentos + Number(item.otrosDescuentos || 0),
-      neta: acc.neta + Number(item.neta || 0),
-    }),
-    {
+    // Logo centrado por empresa
+    try {
+      const logoUrl = obtenerLogoEmpresa(empresa);
+      const logoWidth = 18;
+      const logoHeight = 15;
+      const xCentered = pageWidth / 2 - logoWidth / 2;
+      if (logoUrl) {
+        doc.addImage(
+          logoUrl,
+          "PNG",
+          xCentered,
+          currentY,
+          logoWidth,
+          logoHeight,
+        );
+      }
+    } catch (error) {
+      console.warn("No se pudo cargar el logo", error);
+    }
+
+    currentY += 17;
+
+    // Cabecera de la empresa
+    doc.setFillColor(30, 58, 95); // #1e3a5f
+    doc.rect(marginX, currentY, usableWidth, 9.5, "F");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9.5);
+    doc.setTextColor(255, 255, 255);
+    doc.text(
+      `RESUMEN DE GRATIFICACIONES - ${empresa.toUpperCase()} | ${periodo}`,
+      pageWidth / 2,
+      currentY + 6.2,
+      { align: "center" },
+    );
+
+    currentY += 12.5;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(6.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text(
+      `Colaboradores: ${colabsEmpresa.length}   |   Generado el: ${fechaEmision}`,
+      pageWidth / 2,
+      currentY,
+      { align: "center" },
+    );
+
+    currentY += 2.5;
+
+    // Acumuladores de totales para esta empresa
+    const totalesEmpresa = {
       sueldo: 0,
       asigFam: 0,
       otrosIngresos: 0,
@@ -124,182 +155,230 @@ export const generarPDFManifiestoGratificaciones = (
       descuentosPrestamo: 0,
       otrosDescuentos: 0,
       neta: 0,
-    },
-  );
+    };
 
-  // --- CUERPO DE LA TABLA ---
-  const body = filasOrdenadas.map((item, idx) => {
-    const col = item.colaborador || {};
+    // --- FILAS DE LA TABLA (19 columnas exactas de FilaPrincipalGratificaciones) ---
+    const body = colabsEmpresa.map((colab, idx) => {
+      const gratificacion = colab.gratificacion || {};
+      const prestamos = Array.isArray(colab.prestamos) ? colab.prestamos : [];
 
-    return [
-      String(idx + 1).padStart(3, "0"),
-      "PEQUEÑA EMPRESA",
-      col?.dni_colaborador || "-",
-      `${col?.apellidos_colaborador || ""} ${col?.nombre_colaborador || ""}`
-        .trim()
-        .toUpperCase(),
-      (col?.cargo_laboral?.cargo || "-").toUpperCase(),
-      formatDatePdf(item.fechaIngreso || col?.contratos?.[0]?.fecha_inicio),
-      formatMoney(item.sueldo),
-      Number(item.asigFam || 0) > 0 ? formatMoney(item.asigFam) : "",
-      Number(item.otrosIngresos || 0) > 0
-        ? formatMoney(item.otrosIngresos)
-        : "",
-      formatMoney(item.computable),
-      String(item.mesesLaborados ?? 0),
-      String(item.diasLaborados ?? 0),
-      formatMoney(item.bruto),
-      formatMoney(item.bonif9),
-      formatNegativeMoney(item.descuentosPrestamo, false),
-      formatNegativeMoney(item.otrosDescuentos, false),
-      formatMoney(item.neta),
-      (col?.bco || "-").toUpperCase(),
-      col?.nro_cuenta || "-",
-    ];
-  });
+      const sueldo = toNumber(
+        colab?.sueldos?.[0]?.sueldo ??
+          colab?.sueldos?.[0]?.monto ??
+          colab?.sueldo ??
+          0,
+      );
+      const asigFam = toNumber(colab?.asignacion_familiar);
+      const otrosIngresos = toNumber(gratificacion?.otros_ingresos);
 
-  // --- FILA DE TOTALES ---
-  const foot = [
-    [
-      {
-        content: "TOTALES",
-        colSpan: 6,
-        styles: {
-          halign: "center",
-          fillColor: [30, 58, 95],
-          textColor: [255, 255, 255],
-          fontStyle: "bold",
-        },
-      },
-      formatMoney(totales.sueldo),
-      formatMoney(totales.asigFam),
-      formatMoney(totales.otrosIngresos),
-      formatMoney(totales.computable),
-      { content: "", colSpan: 2, styles: { fillColor: [241, 245, 249] } },
-      formatMoney(totales.bruto),
-      formatMoney(totales.bonif9),
-      {
-        content: formatNegativeMoney(totales.descuentosPrestamo, true),
-        styles: { textColor: [185, 28, 28] },
-      },
-      {
-        content: formatNegativeMoney(totales.otrosDescuentos, true),
-        styles: { textColor: [185, 28, 28] },
-      },
-      {
-        content: formatMoney(totales.neta),
-        styles: {
-          fillColor: [253, 224, 71],
-          textColor: [15, 23, 42],
-          fontStyle: "bold",
-        },
-      },
-      { content: "", colSpan: 2, styles: { fillColor: [241, 245, 249] } },
-    ],
-  ];
+      const computable = round2(sueldo + asigFam + otrosIngresos);
+      const mesesNum = Math.min(
+        Math.max(toNumber(gratificacion?.meses_laborados), 0),
+        6,
+      );
+      const diasLaborados = mesesNum * 30;
 
-  doc.autoTable({
-    startY: marginTop + 14,
-    margin: { top: 4, left: marginX, right: marginX, bottom: 6 },
-    tableWidth: usableWidth,
-    theme: "grid",
-    head: [
+      const bruto = round2((computable / 2) * (mesesNum / 6));
+      const bonif9 = round2(bruto * 0.09);
+
+      const descuentosPrestamo = round2(
+        prestamos.reduce((acc, pago) => acc + toNumber(pago.importe_cuota), 0),
+      );
+      const otrosDescuentos = toNumber(gratificacion?.otros_descuentos);
+
+      const neta = round2(
+        bruto + bonif9 - descuentosPrestamo - otrosDescuentos,
+      );
+
+      // Sumar al total de la empresa
+      totalesEmpresa.sueldo = round2(totalesEmpresa.sueldo + sueldo);
+      totalesEmpresa.asigFam = round2(totalesEmpresa.asigFam + asigFam);
+      totalesEmpresa.otrosIngresos = round2(
+        totalesEmpresa.otrosIngresos + otrosIngresos,
+      );
+      totalesEmpresa.computable = round2(
+        totalesEmpresa.computable + computable,
+      );
+      totalesEmpresa.bruto = round2(totalesEmpresa.bruto + bruto);
+      totalesEmpresa.bonif9 = round2(totalesEmpresa.bonif9 + bonif9);
+      totalesEmpresa.descuentosPrestamo = round2(
+        totalesEmpresa.descuentosPrestamo + descuentosPrestamo,
+      );
+      totalesEmpresa.otrosDescuentos = round2(
+        totalesEmpresa.otrosDescuentos + otrosDescuentos,
+      );
+      totalesEmpresa.neta = round2(totalesEmpresa.neta + neta);
+
+      const fechaIngreso = colab?.contratos?.[0]?.fecha_inicio || "-";
+
+      return [
+        String(idx + 1).padStart(3, "0"),
+        "PEQUEÑA EMPRESA",
+        colab?.dni_colaborador || "-",
+        `${colab?.apellidos_colaborador || ""} ${colab?.nombre_colaborador || ""}`
+          .trim()
+          .toUpperCase(),
+        (colab?.cargo_laboral?.cargo || "-").toUpperCase(),
+        formatDatePdf(fechaIngreso),
+        formatMoney(sueldo),
+        asigFam > 0 ? formatMoney(asigFam) : "",
+        otrosIngresos > 0 ? formatMoney(otrosIngresos) : "",
+        formatMoney(computable),
+        String(mesesNum),
+        String(diasLaborados),
+        formatMoney(bruto),
+        formatMoney(bonif9),
+        formatNegativeMoney(descuentosPrestamo, false),
+        formatNegativeMoney(otrosDescuentos, false),
+        formatMoney(neta),
+        (colab?.bco || "-").toUpperCase(),
+        colab?.nro_cuenta || "-",
+      ];
+    });
+
+    // --- FILA DE TOTALES DE LA EMPRESA ---
+    const foot = [
       [
-        "N°",
-        "REGIMEN\nLABORAL",
-        "DOC.",
-        "APELLIDOS Y NOMBRES",
-        "CARGO",
-        "FECHA DE\nINGRESO",
-        "SUELDO",
-        "ASIG.\nFAM",
-        "OTROS\nINGR.",
-        "COMPUT.",
-        "MESES\nLAB.",
-        "DIAS\nLAB.",
-        "(BRUTO)",
-        "BONIF.\n9%",
-        "DESC.\nPREST.",
-        "OTROS\nDESC.",
-        "NETA",
-        "BANCO",
-        "N° CUENTA",
+        {
+          content: `TOTALES - ${empresa.toUpperCase()}`,
+          colSpan: 6,
+          styles: {
+            halign: "center",
+            fillColor: [30, 58, 95],
+            textColor: [255, 255, 255],
+            fontStyle: "bold",
+          },
+        },
+        formatMoney(totalesEmpresa.sueldo),
+        formatMoney(totalesEmpresa.asigFam),
+        formatMoney(totalesEmpresa.otrosIngresos),
+        formatMoney(totalesEmpresa.computable),
+        { content: "", colSpan: 2, styles: { fillColor: [241, 245, 249] } },
+        formatMoney(totalesEmpresa.bruto),
+        formatMoney(totalesEmpresa.bonif9),
+        {
+          content: formatNegativeMoney(totalesEmpresa.descuentosPrestamo, true),
+          styles: { textColor: [185, 28, 28] },
+        },
+        {
+          content: formatNegativeMoney(totalesEmpresa.otrosDescuentos, true),
+          styles: { textColor: [185, 28, 28] },
+        },
+        {
+          content: formatMoney(totalesEmpresa.neta),
+          styles: {
+            fillColor: [253, 224, 71], // yellow-300
+            textColor: [15, 23, 42],
+            fontStyle: "bold",
+          },
+        },
+        { content: "", colSpan: 2, styles: { fillColor: [241, 245, 249] } },
       ],
-    ],
-    body,
-    foot,
-    showFoot: "lastPage",
-    styles: {
-      font: "helvetica",
-      fontSize: 5.6,
-      cellPadding: { top: 1.1, right: 0.8, bottom: 1.1, left: 0.8 },
-      valign: "middle",
-      textColor: [30, 41, 59],
-      lineColor: [203, 213, 225],
-      lineWidth: 0.15,
-      overflow: "linebreak",
-    },
-    headStyles: {
-      fillColor: [30, 58, 95],
-      textColor: [255, 255, 255],
-      fontStyle: "bold",
-      halign: "center",
-      fontSize: 5.2,
-      cellPadding: { top: 1.4, right: 0.7, bottom: 1.4, left: 0.7 },
-    },
-    footStyles: {
-      fillColor: [255, 255, 255],
-      textColor: [15, 23, 42],
-      fontStyle: "bold",
-      halign: "right",
-      fontSize: 5.6,
-      cellPadding: { top: 1.4, right: 0.8, bottom: 1.4, left: 0.8 },
-    },
-    alternateRowStyles: {
-      fillColor: [248, 250, 252],
-    },
-    // Suma exacta: 291 mm
-    columnStyles: {
-      0: { cellWidth: 7.5, halign: "center", fontStyle: "bold" },
-      1: { cellWidth: 16.5, halign: "center" },
-      2: { cellWidth: 13.5, halign: "center" },
-      3: { cellWidth: 37, halign: "left" },
-      4: { cellWidth: 21.5, halign: "left" },
-      5: { cellWidth: 14.5, halign: "center" },
-      6: { cellWidth: 14, halign: "right" },
-      7: { cellWidth: 12.5, halign: "right" },
-      8: { cellWidth: 13.5, halign: "right" },
-      9: { cellWidth: 14.5, halign: "right", fontStyle: "bold" },
-      10: { cellWidth: 9.5, halign: "center" },
-      11: { cellWidth: 9.5, halign: "center" },
-      12: { cellWidth: 14, halign: "right" },
-      13: { cellWidth: 13.5, halign: "right" },
-      14: { cellWidth: 14.5, halign: "right", textColor: [185, 28, 28] },
-      15: { cellWidth: 14.5, halign: "right", textColor: [185, 28, 28] },
-      16: {
-        cellWidth: 16,
-        halign: "right",
-        fontStyle: "bold",
-        textColor: [15, 23, 42],
+    ];
+
+    doc.autoTable({
+      startY: currentY,
+      margin: { top: 4, left: marginX, right: marginX, bottom: 7 },
+      tableWidth: usableWidth,
+      theme: "grid",
+      head: [
+        [
+          "N°",
+          "REGIMEN\nLABORAL",
+          "DOC.",
+          "APELLIDOS Y NOMBRES",
+          "CARGO",
+          "FECHA DE\nINGRESO",
+          "SUELDO",
+          "ASIG.\nFAM",
+          "OTROS\nINGR.",
+          "COMPUT.",
+          "MESES\nLAB.",
+          "DIAS\nLAB.",
+          "(BRUTO)",
+          "BONIF.\n9%",
+          "DESC.\nPREST.",
+          "OTROS\nDESC.",
+          "NETA",
+          "BANCO",
+          "N° CUENTA",
+        ],
+      ],
+      body,
+      foot,
+      showFoot: "lastPage",
+      styles: {
+        font: "helvetica",
+        fontSize: 5.6,
+        cellPadding: { top: 1.1, right: 0.8, bottom: 1.1, left: 0.8 },
+        valign: "middle",
+        textColor: [30, 41, 59],
+        lineColor: [203, 213, 225],
+        lineWidth: 0.15,
+        overflow: "linebreak",
       },
-      17: { cellWidth: 12.5, halign: "center" },
-      18: { cellWidth: 22, halign: "center" },
-    },
-    didParseCell: (data) => {
-      if (data.section === "head") {
-        if (data.column.index === 10) {
-          data.cell.styles.fillColor = [253, 230, 138];
-          data.cell.styles.textColor = [15, 23, 42];
+      headStyles: {
+        fillColor: [30, 58, 95],
+        textColor: [255, 255, 255],
+        fontStyle: "bold",
+        halign: "center",
+        fontSize: 5.2,
+        cellPadding: { top: 1.4, right: 0.7, bottom: 1.4, left: 0.7 },
+      },
+      footStyles: {
+        fillColor: [255, 255, 255],
+        textColor: [15, 23, 42],
+        fontStyle: "bold",
+        halign: "right",
+        fontSize: 5.6,
+        cellPadding: { top: 1.4, right: 0.8, bottom: 1.4, left: 0.8 },
+      },
+      alternateRowStyles: {
+        fillColor: [248, 250, 252],
+      },
+      // Suma exacta: 291 mm
+      columnStyles: {
+        0: { cellWidth: 7, halign: "center", fontStyle: "bold" },
+        1: { cellWidth: 16.5, halign: "center" },
+        2: { cellWidth: 13.5, halign: "center" },
+        3: { cellWidth: 37.5, halign: "left" },
+        4: { cellWidth: 21.5, halign: "left" },
+        5: { cellWidth: 14.5, halign: "center" },
+        6: { cellWidth: 14, halign: "right" },
+        7: { cellWidth: 12.5, halign: "right" },
+        8: { cellWidth: 13.5, halign: "right" },
+        9: { cellWidth: 14.5, halign: "right", fontStyle: "bold" },
+        10: { cellWidth: 9.5, halign: "center" },
+        11: { cellWidth: 9.5, halign: "center" },
+        12: { cellWidth: 14, halign: "right" },
+        13: { cellWidth: 13.5, halign: "right" },
+        14: { cellWidth: 14.5, halign: "right", textColor: [185, 28, 28] },
+        15: { cellWidth: 14.5, halign: "right", textColor: [185, 28, 28] },
+        16: {
+          cellWidth: 16,
+          halign: "right",
+          fontStyle: "bold",
+          textColor: [15, 23, 42],
+        },
+        17: { cellWidth: 12.5, halign: "center" },
+        18: { cellWidth: 22, halign: "center" },
+      },
+      didParseCell: (data) => {
+        if (data.section === "head") {
+          if (data.column.index === 10) {
+            data.cell.styles.fillColor = [253, 230, 138]; // amber-200
+            data.cell.styles.textColor = [15, 23, 42];
+          }
+          if (data.column.index === 14 || data.column.index === 15) {
+            data.cell.styles.fillColor = [185, 28, 28]; // red-700
+            data.cell.styles.textColor = [255, 255, 255];
+          }
         }
-        if (data.column.index === 14 || data.column.index === 15) {
-          data.cell.styles.fillColor = [185, 28, 28];
-          data.cell.styles.textColor = [255, 255, 255];
-        }
-      }
-    },
+      },
+    });
   });
 
-  // Numeración exacta de páginas al finalizar el renderizado
+  // Numeración final de páginas
   const totalPages = doc.internal.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
@@ -313,6 +392,5 @@ export const generarPDFManifiestoGratificaciones = (
     );
   }
 
-  const nombreArchivo = `Manifiesto_Gratificaciones_${periodo.replace(/\s+/g, "_")}.pdf`;
-  doc.save(nombreArchivo);
+  doc.save(`Resumen_Gratificaciones_${periodo.replace(/\s+/g, "_")}.pdf`);
 };

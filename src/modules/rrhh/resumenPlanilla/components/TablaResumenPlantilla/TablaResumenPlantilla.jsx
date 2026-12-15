@@ -3,7 +3,11 @@ import { Checkbox } from "@nextui-org/react";
 import FilaResumenColaborador from "./components/FilaResumenColaborador";
 
 // Helper simple para moneda
-const formatMoney = (amount) => `S/ ${Number(amount || 0).toFixed(2)}`;
+const formatMoney = (amount) =>
+  `S/ ${Number(amount || 0).toLocaleString("es-PE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 const construirItemPdf = (colaborador, index, datos = {}) => ({
   orden: index,

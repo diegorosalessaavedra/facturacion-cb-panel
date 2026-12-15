@@ -1,8 +1,8 @@
 import { jsPDF } from "jspdf";
 import "jspdf-autotable";
-import { numberPeru } from "../../assets/onInputs"; // Verifica que la ruta sea correcta
+import { numberPeru } from "../../assets/onInputs";
 
-export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
+export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
   const doc = new jsPDF({
     orientation: "landscape",
     unit: "mm",
@@ -11,12 +11,15 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
 
   const margin = 2;
   const pageWidth = doc.internal.pageSize.width;
+  const divisorSemanas =
+    Number(dataSemana?.totalSemanas) > 0 ? Number(dataSemana.totalSemanas) : 4;
 
   // --- HELPERS PARA DATOS ---
   const formatMoney = (val) => {
-    const num = Number(val);
-    if (num > 0) return `S/    ${numberPeru(num)}`;
-    return `S/    -`;
+    const num = Number(val || 0);
+    if (num > 0) return `S/ ${numberPeru(num)}`;
+    if (num < 0) return `-S/ ${numberPeru(Math.abs(num))}`;
+    return `S/ -`;
   };
 
   // --- 1. AGRUPAR COLABORADORES POR EMPRESA Y LUEGO POR RÉGIMEN ---
@@ -25,18 +28,15 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
   colaboradores.forEach((colab) => {
     const empresa = colab.empresa || "Sin Empresa";
 
-    // Usar el régimen que viene directamente del backend
     const esAdministrativo =
       colab.cargo_laboral?.agrupacion_cargo === "ADMINISTRATIVOS" ||
       colab.cargo_laboral_id === 2;
     const regimen =
       colab.regimen || (esAdministrativo ? "PLANILLA" : "LOCADOR");
 
-    // Inicializar estructura si no existe
     if (!grupos[empresa]) grupos[empresa] = {};
     if (!grupos[empresa][regimen]) grupos[empresa][regimen] = [];
 
-    // Llenar el grupo correspondiente
     grupos[empresa][regimen].push(colab);
   });
 
@@ -47,10 +47,8 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
     Object.keys(grupos[empresa]).forEach((regimen) => {
       const colabsGrupo = grupos[empresa][regimen];
 
-      // Si el grupo está vacío, pasamos al siguiente
       if (colabsGrupo.length === 0) return;
 
-      // Si NO es la primera hoja, agregamos una nueva página
       if (!isFirstPage) {
         doc.addPage();
       }
@@ -72,7 +70,7 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
         if (logoUrl) {
           doc.addImage(
             logoUrl,
-            "JPEG",
+            "PNG",
             xCentered,
             currentY,
             logoWidth,
@@ -83,13 +81,13 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
         console.warn("No se pudo cargar el logo", error);
       }
 
-      currentY += 24;
+      currentY += 22;
 
       // --- CABECERA ---
       doc.setFillColor(15, 23, 42); // slate-900
       doc.rect(margin, currentY, pageWidth - margin * 2, 10, "F");
 
-      doc.setFontSize(11);
+      doc.setFontSize(10.5);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(255, 255, 255);
 
@@ -97,7 +95,6 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
         ? `SEMANA ${dataSemana.numero_semana || ""} - ${dataSemana.mes_planilla?.mes || ""} ${dataSemana.year_planilla?.year || ""}`
         : "";
 
-      // Mostramos Empresa y Régimen en el título para saber de qué hoja se trata
       doc.text(
         `RESUMEN DE PLANILLA - ${empresa.toUpperCase()} (${regimen}) | ${textoSemana}`,
         pageWidth / 2,
@@ -106,33 +103,51 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
       );
 
       // Fecha de impresión
-      currentY += 14;
+      currentY += 13.5;
       doc.setFontSize(7);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(100, 116, 139);
       doc.text(
         `Generado el: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`,
-        pageWidth / 2, // <-- CORRECCIÓN AQUÍ: Poner en el centro del ancho
+        pageWidth / 2,
         currentY,
-        { align: "center" }, // <-- Esto asegura que el texto fluya desde el centro
+        { align: "center" },
       );
 
-      currentY += 4;
+      currentY += 3.5;
 
-      // --- PREPARAR FILAS DE ESTE GRUPO ---
+      // Acumulador de totales del grupo actual
+      const totalesGrupo = {
+        bruto: 0,
+        asigFam: 0,
+        onpAfp: 0,
+        desc5ta: 0,
+        descuentos: 0,
+        tardanza: 0,
+        totalPagar: 0,
+        adicionales: 0,
+      };
+
+      // --- PREPARAR FILAS DE ESTE GRUPO (16 columnas, igual que FilaPrincipal + Adicionales) ---
       const tableRows = colabsGrupo.map((colab) => {
-        const totales =
-          colab.totales_asistencia_administrativas?.length > 0
-            ? colab.totales_asistencia_administrativas[0]
-            : null;
+        const esAdministrativo =
+          colab.cargo_laboral?.agrupacion_cargo === "ADMINISTRATIVOS" ||
+          colab.cargo_laboral_id === 2;
+
+        // Toma los totales de administrativos u operativos según el grupo
+        const totalesAdmin = colab.totales_asistencia_administrativas?.[0];
+        const totalesOper = colab.totales_asistencia_operativas?.[0];
+        const totales = esAdministrativo
+          ? totalesAdmin || totalesOper || null
+          : totalesOper || totalesAdmin || null;
 
         const salarioBruto = Number(totales?.salario_total || 0);
+        const asigFamiliarBase = Number(colab.asignacion_familiar || 0);
 
-        // --- CÁLCULO ASIGNACIÓN FAMILIAR DIVIDIDA ---
-        let asigFam = Number(colab.asignacion_familiar || 0);
-        if (dataSemana?.totalSemanas && dataSemana.totalSemanas > 0) {
-          asigFam = asigFam / Number(dataSemana.totalSemanas);
-        }
+        // Misma lógica de FilaPrincipal: admin divide entre divisorSemanas, operativo entre 4
+        const montoAsignacionFamiliar = esAdministrativo
+          ? asigFamiliarBase / divisorSemanas
+          : asigFamiliarBase / 4;
 
         const pensionEncontrada = [
           colab.afp_integra,
@@ -144,21 +159,53 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
         ].find((monto) => Number(monto) > 0);
 
         const porcentajePension = Number(pensionEncontrada || 0);
-        const montoPension = (salarioBruto * porcentajePension) / 100;
-        const descuentos = 0;
-        const totalPagar = salarioBruto + asigFam - montoPension - descuentos;
+        const salarioAfp = salarioBruto + montoAsignacionFamiliar;
+        const montoPension = (salarioAfp * porcentajePension) / 100;
+
+        // 5ta categoría (soporta tanto objeto como arreglo según asociación hasOne/hasMany)
+        const periodo5ta = Array.isArray(colab.periodos5ta)
+          ? colab.periodos5ta[0]
+          : colab.periodos5ta;
+        const descuentos_5ta =
+          Number(periodo5ta?.retencion_5ta || 0) / divisorSemanas;
+
+        // Descuentos por préstamos (cronograma_pagos)
+        const prestamos = Array.isArray(colab.cronograma_pagos)
+          ? colab.cronograma_pagos
+          : [];
+        const descuentos = prestamos.reduce(
+          (acc, pago) => acc + Number(pago.importe_cuota || 0),
+          0,
+        );
+
+        // Descuento por tardanza
+        const descuentos_tardanza = Number(totales?.descuento_tardanza || 0);
+
+        const totalPagar =
+          salarioBruto +
+          montoAsignacionFamiliar -
+          montoPension -
+          descuentos -
+          descuentos_5ta -
+          descuentos_tardanza;
 
         const adicionales = Number(totales?.adicionales_total || 0);
         const numeroDestino =
-          totales?.numero_destino && totales.numero_destino !== 0
-            ? totales.numero_destino
+          totales?.numero_destino && String(totales.numero_destino) !== "0"
+            ? String(totales.numero_destino)
             : "Sin número";
 
-        const esAdministrativo =
-          colab.cargo_laboral?.agrupacion_cargo === "ADMINISTRATIVOS" ||
-          colab.cargo_laboral_id === 2;
-        const grupo = esAdministrativo ? "ADMINISTRATIVOS" : "OPERATIVOS";
+        // Sumar al pie de tabla del grupo
+        totalesGrupo.bruto += salarioBruto;
+        totalesGrupo.asigFam += montoAsignacionFamiliar;
+        totalesGrupo.onpAfp += montoPension;
+        totalesGrupo.desc5ta += descuentos_5ta;
+        totalesGrupo.descuentos += descuentos;
+        totalesGrupo.tardanza += descuentos_tardanza;
+        totalesGrupo.totalPagar += totalPagar;
+        totalesGrupo.adicionales += adicionales;
 
+        const grupo = esAdministrativo ? "ADMINISTRATIVOS" : "OPERATIVOS";
         const nombreCompleto =
           `${colab.apellidos_colaborador || ""} ${colab.nombre_colaborador || ""}`.trim();
 
@@ -170,20 +217,78 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
           colab.bco || "SIN BANCO",
           colab.nro_cuenta || "SIN CUENTA",
           formatMoney(salarioBruto),
-          formatMoney(asigFam),
+          formatMoney(montoAsignacionFamiliar),
           formatMoney(montoPension),
+          formatMoney(descuentos_5ta),
           formatMoney(descuentos),
+          formatMoney(descuentos_tardanza),
           formatMoney(totalPagar),
-          "", // Spacer column
+          "", // Columna espaciadora (índice 13)
           formatMoney(adicionales),
           numeroDestino,
         ];
       });
 
+      // --- FILA DE TOTALES GENERALES POR HOJA ---
+      const footRows = [
+        [
+          {
+            content: "TOTALES GENERALES:",
+            colSpan: 6,
+            styles: {
+              halign: "right",
+              fillColor: [30, 41, 59],
+              textColor: [255, 255, 255],
+              fontStyle: "bold",
+            },
+          },
+          {
+            content: formatMoney(totalesGrupo.bruto),
+            styles: { textColor: [74, 222, 128] },
+          },
+          {
+            content: formatMoney(totalesGrupo.asigFam),
+            styles: { textColor: [74, 222, 128] },
+          },
+          {
+            content: formatMoney(totalesGrupo.onpAfp),
+            styles: { textColor: [248, 113, 113] },
+          },
+          {
+            content: formatMoney(totalesGrupo.desc5ta),
+            styles: { textColor: [248, 113, 113] },
+          },
+          {
+            content: formatMoney(totalesGrupo.descuentos),
+            styles: { textColor: [248, 113, 113] },
+          },
+          {
+            content: formatMoney(totalesGrupo.tardanza),
+            styles: { textColor: [248, 113, 113] },
+          },
+          {
+            content: formatMoney(totalesGrupo.totalPagar),
+            styles: { textColor: [251, 191, 36], fontStyle: "bold" },
+          },
+          {
+            content: "",
+            styles: { fillColor: [255, 255, 255] },
+          },
+          {
+            content: formatMoney(totalesGrupo.adicionales),
+            styles: { textColor: [74, 222, 128] },
+          },
+          {
+            content: "",
+            styles: { fillColor: [30, 41, 59] },
+          },
+        ],
+      ];
+
       // --- DIBUJAR TABLA PARA ESTA HOJA ---
       doc.autoTable({
         startY: currentY,
-        margin: { left: margin, right: margin },
+        margin: { left: margin, right: margin, bottom: 10 },
         head: [
           [
             "REGIMEN",
@@ -192,85 +297,99 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
             "DNI",
             "BCO",
             "Nº CUENTA BCO",
-            "BRUTO",
-            "ASIG. FAM",
-            "ONP - AFP",
-            "DESCUENTOS",
-            "TOTAL POR PAGAR",
-            "", // Spacer column
-            "ADICIONALES",
+            "+ BRUTO",
+            "+ ASIG.\nFAM",
+            "- ONP\nAFP",
+            "- DESC\n5TA",
+            "- DESC.",
+            "- DESC.\nTARDANZA",
+            "= TOTAL\nPOR PAGAR",
+            "", // Spacer (13)
+            "+ ADIC.",
             "Nº DESTINO",
           ],
         ],
         body: tableRows,
+        foot: footRows,
+        showFoot: "lastPage",
         theme: "plain",
         headStyles: {
           textColor: [255, 255, 255],
           fontStyle: "bold",
-          fontSize: 6.5,
+          fontSize: 5.8,
           halign: "center",
           valign: "middle",
+          cellPadding: { top: 2, right: 0.7, bottom: 2, left: 0.7 },
+        },
+        footStyles: {
+          fillColor: [30, 41, 59],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+          fontSize: 5.8,
+          halign: "right",
+          valign: "middle",
+          cellPadding: { top: 2, right: 0.8, bottom: 2, left: 0.8 },
         },
         styles: {
-          fontSize: 6,
-          cellPadding: { top: 2.5, right: 1, bottom: 2.5, left: 1 },
+          fontSize: 5.6,
+          cellPadding: { top: 2, right: 0.8, bottom: 2, left: 0.8 },
           valign: "middle",
           halign: "center",
           textColor: [71, 85, 105],
           overflow: "linebreak",
         },
         columnStyles: {
-          0: { cellWidth: 20 }, // REGIMEN (Un poco más chico)
-          1: { cellWidth: 18, cellWidth: "wrap" }, // GRUPO (Un poco más chico)
-          2: { halign: "left", cellWidth: "auto" }, // NOMBRES ocupará todo el espacio restante automáticamente
-          3: { cellWidth: 15 }, // DNI
-          4: { cellWidth: 15 }, // BCO
-          5: { cellWidth: 18 }, // N CUENTA
-          6: { halign: "right", cellWidth: "wrap" }, // BRUTO - "wrap" forzará a que no se corte
+          0: { cellWidth: 19 }, // REGIMEN
+          1: { cellWidth: 17 }, // GRUPO
+          2: { halign: "left", cellWidth: "auto" }, // APELLIDOS Y NOMBRES
+          3: { cellWidth: 14 }, // DNI
+          4: { cellWidth: 12 }, // BCO
+          5: { cellWidth: 21 }, // Nº CUENTA BCO
+          6: { halign: "right", cellWidth: "wrap" }, // BRUTO
           7: { halign: "right", cellWidth: "wrap" }, // ASIG. FAM
           8: { halign: "right", cellWidth: "wrap" }, // ONP - AFP
-          9: { halign: "right", cellWidth: "wrap" }, // DESCUENTOS
-          10: { halign: "right", fontStyle: "bold", cellWidth: "auto" }, // TOTAL
-          11: { cellWidth: 3 }, // Spacer
-          12: { halign: "right", cellWidth: "wrap" }, // ADICIONALES
-          13: { cellWidth: 15 }, // N DESTINO
+          9: { halign: "right", cellWidth: "wrap" }, // DESC 5TA
+          10: { halign: "right", cellWidth: "wrap" }, // DESCUENTOS
+          11: { halign: "right", cellWidth: "wrap" }, // DESC. TARDANZA
+          12: { halign: "right", fontStyle: "bold", cellWidth: "wrap" }, // TOTAL POR PAGAR
+          13: { cellWidth: 2.5 }, // Spacer
+          14: { halign: "right", cellWidth: "wrap" }, // ADICIONALES
+          15: { cellWidth: 16 }, // Nº DESTINO
         },
         didParseCell: (data) => {
           if (data.section === "head") {
             data.cell.styles.lineWidth = 0;
             if (data.column.index >= 0 && data.column.index <= 5) {
-              data.cell.styles.fillColor = [30, 41, 59]; // Gris oscuro vibrante
-            } else if (data.column.index >= 6 && data.column.index <= 9) {
-              data.cell.styles.fillColor = [34, 197, 94]; // Verde vibrante
-            } else if (data.column.index === 10) {
-              data.cell.styles.fillColor = [245, 158, 11]; // Naranja vibrante
-            } else if (data.column.index === 11) {
-              data.cell.styles.fillColor = [255, 255, 255]; // Espaciador visual transparente
-            } else if (data.column.index >= 12) {
-              data.cell.styles.fillColor = [30, 41, 59]; // Gris oscuro vibrante
+              data.cell.styles.fillColor = [30, 41, 59];
+            } else if (data.column.index >= 6 && data.column.index <= 11) {
+              data.cell.styles.fillColor = [34, 197, 94];
+            } else if (data.column.index === 12) {
+              data.cell.styles.fillColor = [245, 158, 11];
+            } else if (data.column.index === 13) {
+              data.cell.styles.fillColor = [255, 255, 255];
+            } else if (data.column.index >= 14) {
+              data.cell.styles.fillColor = [30, 41, 59];
             }
           }
 
           if (data.section === "body") {
-            // Aplicar línea de borde inferior a todas menos al spacer
-            if (data.column.index !== 11) {
+            if (data.column.index !== 13) {
               data.cell.styles.lineWidth = { bottom: 0.1 };
               data.cell.styles.lineColor = [203, 213, 225];
             }
 
             if (data.column.index === 1) {
               if (data.cell.raw === "ADMINISTRATIVOS") {
-                data.cell.styles.textColor = [147, 51, 234]; // Morado intenso
+                data.cell.styles.textColor = [147, 51, 234];
                 data.cell.styles.fontStyle = "bold";
               } else if (data.cell.raw === "OPERATIVOS") {
-                data.cell.styles.textColor = [234, 88, 12]; // Naranja intenso
+                data.cell.styles.textColor = [234, 88, 12];
                 data.cell.styles.fontStyle = "bold";
               }
             }
 
-            // Opacar campos nulos
             if (
-              data.cell.raw === "S/    -" ||
+              data.cell.raw === "S/ -" ||
               data.cell.raw === "-" ||
               data.cell.raw === "SIN BANCO" ||
               data.cell.raw === "SIN CUENTA" ||
@@ -279,8 +398,7 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
               data.cell.styles.textColor = [156, 163, 175];
             }
 
-            // Resaltar Total general
-            if (data.column.index === 10 && data.cell.raw !== "S/    -") {
+            if (data.column.index === 12 && data.cell.raw !== "S/ -") {
               data.cell.styles.textColor = [15, 23, 42];
             }
           }
@@ -294,11 +412,11 @@ export const generarPDFResumenPlanilla = (colaboradores, dataSemana) => {
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
     doc.setFontSize(7);
-    doc.setTextColor(148, 163, 184); // slate-400
+    doc.setTextColor(148, 163, 184);
     doc.text(
       `Página ${i} de ${pageCount}`,
       pageWidth - margin,
-      doc.internal.pageSize.height - 8,
+      doc.internal.pageSize.height - 5,
       { align: "right" },
     );
   }

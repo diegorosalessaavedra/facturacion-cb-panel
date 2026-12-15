@@ -21,7 +21,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import config from "../../../../utils/getToken";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
-import { generarPDFManifiestoGratificaciones } from "../../../../utils/plantillasPdf/resumenGratificacionesPdf";
+import { generarPDFManifiestoGratificaciones } from "../../../../utils/plantillasPdf/manifiestoGratificacionesPdf";
 const ResumenGratificacionesHeader = ({
   fetchDataSemana,
   dataSemana,
