@@ -1,8 +1,23 @@
 import React, { useState, useEffect } from "react";
+import { Checkbox } from "@nextui-org/react";
 import FilaResumenColaborador from "./components/FilaResumenColaborador";
 
 // Helper simple para moneda
 const formatMoney = (amount) => `S/ ${Number(amount || 0).toFixed(2)}`;
+
+const construirItemPdf = (colaborador, index, datos = {}) => ({
+  orden: index,
+  colaborador,
+  bruto: Number(datos.bruto || 0),
+  asigFam: Number(datos.asigFam || 0),
+  onpAfp: Number(datos.onpAfp || 0),
+  descuentos_5ta: Number(datos.descuentos_5ta || 0),
+  descuentos: Number(datos.descuentos || 0),
+  descuentos_tardanza: Number(datos.descuentos_tardanza || 0),
+  totalPagar: Number(datos.totalPagar || 0),
+  adicionales: Number(datos.adicionales || 0),
+  numeroDestino: datos.numeroDestino || "",
+});
 
 const TablaResumenPlantilla = ({
   colaboradores,
@@ -13,6 +28,8 @@ const TablaResumenPlantilla = ({
   isOpen,
   totalSemanas,
   setSelectDatosText,
+  selectDatosPdf = [],
+  setSelectDatosPdf,
 }) => {
   const isFinalizado = dataSemana?.estado_planilla !== "EN PROCESO";
   const [totalesTabla, setTotalesTabla] = useState({});
@@ -34,6 +51,50 @@ const TablaResumenPlantilla = ({
     });
   }, [colaboradores]);
 
+  // Mantiene sincronizados los datos de selectDatosPdf si se edita tardanza, tareo o número destino
+  useEffect(() => {
+    if (!setSelectDatosPdf) return;
+
+    setSelectDatosPdf((prev) => {
+      const prevArray = Array.isArray(prev) ? prev : [];
+      if (prevArray.length === 0) return prev;
+
+      let cambio = false;
+      const actualizado = prevArray.map((item) => {
+        const colId = item.colaborador?.id;
+        const datos = totalesTabla[colId];
+        if (!datos) return item;
+
+        const idx = (colaboradores || []).findIndex((c) => c.id === colId);
+        const nuevoItem = construirItemPdf(
+          item.colaborador,
+          idx >= 0 ? idx : item.orden,
+          datos,
+        );
+
+        const difiere =
+          item.orden !== nuevoItem.orden ||
+          item.bruto !== nuevoItem.bruto ||
+          item.asigFam !== nuevoItem.asigFam ||
+          item.onpAfp !== nuevoItem.onpAfp ||
+          item.descuentos_5ta !== nuevoItem.descuentos_5ta ||
+          item.descuentos !== nuevoItem.descuentos ||
+          item.descuentos_tardanza !== nuevoItem.descuentos_tardanza ||
+          item.totalPagar !== nuevoItem.totalPagar ||
+          item.adicionales !== nuevoItem.adicionales ||
+          item.numeroDestino !== nuevoItem.numeroDestino;
+
+        if (difiere) {
+          cambio = true;
+          return nuevoItem;
+        }
+        return item;
+      });
+
+      return cambio ? actualizado : prev;
+    });
+  }, [totalesTabla, colaboradores, setSelectDatosPdf]);
+
   const handleColaboradorClick = (id) => {
     setSelectColaborador(id);
     onOpen();
@@ -52,6 +113,76 @@ const TablaResumenPlantilla = ({
         [colaboradorId]: { ...prevData, ...nuevosTotales },
       };
     });
+  };
+
+  const handleToggleFilaPdf = (colaborador, index, isSelected) => {
+    if (!setSelectDatosPdf || !colaborador?.id) return;
+
+    setSelectDatosPdf((prev) => {
+      const prevArray = Array.isArray(prev) ? prev : [];
+
+      if (isSelected) {
+        const datosFila = construirItemPdf(
+          colaborador,
+          index,
+          totalesTabla[colaborador.id] || {},
+        );
+        const existe = prevArray.some(
+          (item) => item.colaborador?.id === colaborador.id,
+        );
+
+        if (existe) {
+          return prevArray.map((item) =>
+            item.colaborador?.id === colaborador.id ? datosFila : item,
+          );
+        }
+        return [...prevArray, datosFila];
+      }
+
+      return prevArray.filter(
+        (item) => item.colaborador?.id !== colaborador.id,
+      );
+    });
+  };
+
+  // Checkbox general en cabecera
+  const seleccionadosVisibles = (colaboradores || []).filter((col) =>
+    selectDatosPdf.some((item) => item.colaborador?.id === col.id),
+  ).length;
+
+  const todosSeleccionados =
+    (colaboradores?.length || 0) > 0 &&
+    seleccionadosVisibles === colaboradores.length;
+
+  const algunosSeleccionados = seleccionadosVisibles > 0 && !todosSeleccionados;
+
+  const handleToggleTodosPdf = (isSelected) => {
+    if (!setSelectDatosPdf || !colaboradores) return;
+
+    if (isSelected) {
+      setSelectDatosPdf((prev) => {
+        const prevArray = Array.isArray(prev) ? prev : [];
+        const mapPorId = new Map(
+          prevArray.map((item) => [item.colaborador?.id, item]),
+        );
+
+        colaboradores.forEach((col, idx) => {
+          mapPorId.set(
+            col.id,
+            construirItemPdf(col, idx, totalesTabla[col.id] || {}),
+          );
+        });
+
+        return Array.from(mapPorId.values());
+      });
+    } else {
+      const idsVisibles = new Set(colaboradores.map((c) => c.id));
+      setSelectDatosPdf((prev) =>
+        (Array.isArray(prev) ? prev : []).filter(
+          (item) => !idsVisibles.has(item.colaborador?.id),
+        ),
+      );
+    }
   };
 
   const granTotal = Object.values(totalesTabla).reduce(
@@ -111,7 +242,23 @@ const TablaResumenPlantilla = ({
         <table className="w-fit border-collapse relative">
           <thead className="sticky top-0 z-20 shadow-sm">
             <tr className="h-[43px]">
-              <th className={`${thInfo} rounded-tl-xl`}>REGIMEN</th>
+              <th className={`${thInfo} rounded-tl-xl`}>
+                <div className="flex justify-center items-center">
+                  <Checkbox
+                    size="sm"
+                    color="warning"
+                    aria-label="Seleccionar todos para PDF"
+                    isSelected={todosSeleccionados}
+                    isIndeterminate={algunosSeleccionados}
+                    onValueChange={handleToggleTodosPdf}
+                    isDisabled={!colaboradores || colaboradores.length === 0}
+                    classNames={{
+                      wrapper: "m-0 before:border-slate-300",
+                    }}
+                  />
+                </div>
+              </th>
+              <th className={thInfo}>REGIMEN</th>
               <th className={thInfo}>GRUPO</th>
               <th className={thInfo}>APELLIDOS Y NOMBRES</th>
               <th className={thInfo}>DNI</th>
@@ -144,16 +291,17 @@ const TablaResumenPlantilla = ({
             {!colaboradores || colaboradores.length === 0 ? (
               <tr>
                 <td
-                  colSpan={13}
+                  colSpan={14}
                   className="text-center h-[60px] p-3 text-slate-500 bg-slate-50 text-sm font-medium"
                 >
                   No hay colaboradores registrados.
                 </td>
               </tr>
             ) : (
-              colaboradores.map((colaborador) => (
+              colaboradores.map((colaborador, index) => (
                 <FilaResumenColaborador
                   key={`principal-${colaborador.id}`}
+                  index={index}
                   tipoTabla="principal"
                   colaborador={colaborador}
                   semana_id={semana_id}
@@ -163,6 +311,10 @@ const TablaResumenPlantilla = ({
                   isFinalizado={isFinalizado}
                   totalSemanas={totalSemanas}
                   onTotalesCalculados={handleTotalesCalculados}
+                  isSelectedPdf={selectDatosPdf.some(
+                    (item) => item.colaborador?.id === colaborador.id,
+                  )}
+                  onTogglePdf={handleToggleFilaPdf}
                 />
               ))
             )}
@@ -170,30 +322,30 @@ const TablaResumenPlantilla = ({
           <tfoot className={tfootClass}>
             <tr className="h-[38px]">
               <td
-                colSpan={6}
+                colSpan={7}
                 className="text-right font-extrabold pr-4 text-slate-100 rounded-bl-xl"
               >
                 TOTALES GENERALES:
               </td>
-              <td className="text-center font-bold text-green-500 border-r border-slate-300">
+              <td className="text-center font-bold text-green-400 border-r border-slate-300">
                 {formatMoney(granTotal.bruto)}
               </td>
-              <td className="text-center font-bold text-green-500 border-r border-slate-300">
+              <td className="text-center font-bold text-green-400 border-r border-slate-300">
                 {formatMoney(granTotal.asigFam)}
               </td>
-              <td className="text-center font-bold text-red-500 border-r border-slate-300">
+              <td className="text-center font-bold text-red-400 border-r border-slate-300">
                 {formatMoney(granTotal.onpAfp)}
               </td>
-              <td className="text-center font-bold text-red-500 border-r border-slate-300">
-                {formatMoney(granTotal.descuentos)}
-              </td>
-              <td className="text-center font-bold text-red-500 border-r border-slate-300">
+              <td className="text-center font-bold text-red-400 border-r border-slate-300">
                 {formatMoney(granTotal.descuentos_5ta)}
               </td>
-              <td className="text-center font-bold text-red-500 border-r border-slate-300">
+              <td className="text-center font-bold text-red-400 border-r border-slate-300">
+                {formatMoney(granTotal.descuentos)}
+              </td>
+              <td className="text-center font-bold text-red-400 border-r border-slate-300">
                 {formatMoney(granTotal.descuentos_tardanza)}
               </td>
-              <td className="text-center font-extrabold text-amber-500 rounded-br-xl">
+              <td className="text-center font-extrabold text-amber-400 rounded-br-xl">
                 {formatMoney(granTotal.totalPagar)}
               </td>
             </tr>

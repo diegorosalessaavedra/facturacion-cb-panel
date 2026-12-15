@@ -15,31 +15,43 @@ import { generarTxtBcp } from "../../../../utils/txt/exportTxtBcp";
 
 const SUBTIPOS_PLANILLA = [
   { key: "X", label: "X - QUINTA CATEGORÍA", prefijoGlosa: "PAGO DE HABERES" },
-  { key: "G", label: "G - GRATIFICACIÓN", prefijoGlosa: "PAGO DE GRATI" },
+  { key: "G", label: "G - GRATIFICACIÓN", prefijoGlosa: "GRATIFICACION" },
   { key: "O", label: "O - OTROS AFECTOS", prefijoGlosa: "PAGO DE OTROS" },
   { key: "T", label: "T - PRESTAMOS", prefijoGlosa: "PAGO DE PRESTAMO" },
   { key: "4", label: "4 - CUARTA CATEGORÍA", prefijoGlosa: "PAGO DE 4TA CAT" },
 ];
+
+const formatearGlosa = (texto) =>
+  String(texto || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase()
+    .slice(0, 40);
 
 const construirGlosa = (subtipoKey, dataSemana) => {
   const configSubtipo = SUBTIPOS_PLANILLA.find((s) => s.key === subtipoKey);
   const prefijo = configSubtipo?.prefijoGlosa || "PAGO DE HABERES";
 
   if (dataSemana?.mes_planilla && dataSemana?.year_planilla) {
-    const numSemana = dataSemana.numero_semana
-      ? String(dataSemana.numero_semana).padStart(2, "0")
-      : "";
     const mes = dataSemana.mes_planilla.mes || "";
     const year = dataSemana.year_planilla.year || "";
 
-    return `${prefijo} ${numSemana} SEM ${mes} ${year}`
-      .replace(/\s+/g, " ")
-      .trim()
-      .toUpperCase()
-      .slice(0, 40);
+    if (subtipoKey === "G") {
+      return formatearGlosa(`${prefijo} ${mes} ${year}`);
+    }
+
+    const numSemana = dataSemana.numero_semana
+      ? String(dataSemana.numero_semana).padStart(2, "0")
+      : "";
+
+    return formatearGlosa(
+      numSemana
+        ? `${prefijo} ${numSemana} SEM ${mes} ${year}`
+        : `${prefijo} ${mes} ${year}`,
+    );
   }
 
-  return prefijo.toUpperCase().slice(0, 40);
+  return formatearGlosa(prefijo);
 };
 
 const ModalTxtPlanilla = ({
@@ -61,6 +73,7 @@ const ModalTxtPlanilla = ({
 
   useEffect(() => {
     if (!isOpen) return;
+
     const subtipoInicial = obtenerSubtipoInicial();
     setSubtipo(new Set([subtipoInicial]));
     setGlosa(construirGlosa(subtipoInicial, dataSemana));
@@ -69,6 +82,7 @@ const ModalTxtPlanilla = ({
   const handleSubtipoChange = (keys) => {
     const seleccionado = Array.from(keys)[0];
     if (!seleccionado) return;
+
     setSubtipo(new Set([seleccionado]));
     setGlosa(construirGlosa(seleccionado, dataSemana));
   };
@@ -88,9 +102,14 @@ const ModalTxtPlanilla = ({
       return;
     }
 
-    try {
-      const glosaSegura = String(glosa || "").toUpperCase();
+    const glosaSegura = formatearGlosa(glosa);
 
+    if (!glosaSegura) {
+      toast.error("Debe ingresar una glosa o descripción.");
+      return;
+    }
+
+    try {
       generarTxtBcp(selectDatosText, glosaSegura, subtipoSeleccionado);
       toast.success("Archivo TXT generado exitosamente.");
       onOpenChange(false);
@@ -130,11 +149,14 @@ const ModalTxtPlanilla = ({
 
               <Input
                 label="Glosa / Descripción"
-                placeholder="Ej. PAGO DE HABERES 02 SEM SEPTIEMBRE 2026"
+                placeholder="Ej. GRATIFICACION DICIEMBRE 2026"
                 variant="bordered"
                 value={glosa}
-                onChange={(e) => setGlosa(String(e.target.value).toUpperCase())}
+                onChange={(e) =>
+                  setGlosa(String(e.target.value).toUpperCase().slice(0, 40))
+                }
                 maxLength={40}
+                isRequired
               />
               <p className="text-xs text-slate-400 text-right mt-1">
                 {glosa?.length || 0}/40 caracteres

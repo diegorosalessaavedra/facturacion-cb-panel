@@ -11,24 +11,68 @@ import {
 } from "@nextui-org/react";
 import {
   FaGift,
-  FaCircle,
   FaLock,
   FaExclamationTriangle,
+  FaTree,
+  FaFlag,
+  FaFilePdf,
 } from "react-icons/fa";
 import axios from "axios";
 import { toast } from "sonner";
 import config from "../../../../utils/getToken";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
-
+import { generarPDFManifiestoGratificaciones } from "../../../../utils/plantillasPdf/resumenGratificacionesPdf";
 const ResumenGratificacionesHeader = ({
   fetchDataSemana,
   dataSemana,
   onSemanaCerrada,
+  selectDatosPdf = [],
+  empresaSeleccionada = "",
 }) => {
   const [loading, setLoading] = useState(false);
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
   const isFinalizado = dataSemana?.estado_planilla !== "EN PROCESO";
+
+  const mesNormalizado = dataSemana?.mes_planilla?.mes?.trim().toUpperCase();
+  const year = dataSemana?.year_planilla?.year;
+
+  const chipMotivo =
+    mesNormalizado === "DICIEMBRE"
+      ? {
+          label: year ? `NAVIDAD - ${year}` : "NAVIDAD",
+          className: "bg-red-600 font-bold tracking-wide text-white px-2 gap-1",
+          icon: <FaTree className="text-white" size={11} />,
+        }
+      : mesNormalizado === "JULIO"
+        ? {
+            label: year ? `FIESTAS PATRIAS - ${year}` : "FIESTAS PATRIAS",
+            className:
+              "bg-white font-bold tracking-wide text-red-700 px-2 gap-1",
+            icon: <FaFlag className="text-red-600" size={11} />,
+          }
+        : null;
+
+  const handleDescargarPdfManifiesto = () => {
+    if (!selectDatosPdf || selectDatosPdf.length === 0) {
+      toast.error(
+        "Seleccione al menos un colaborador en la tabla para generar el PDF Manifiesto.",
+      );
+      return;
+    }
+
+    try {
+      generarPDFManifiestoGratificaciones(
+        selectDatosPdf,
+        dataSemana,
+        empresaSeleccionada,
+      );
+      toast.success("PDF Manifiesto generado correctamente");
+    } catch (error) {
+      console.error("Error al generar PDF Manifiesto:", error);
+      toast.error("Hubo un error al generar el PDF Manifiesto");
+    }
+  };
 
   const handleCerrarGratificaciones = (onClose) => {
     if (!dataSemana?.id) return;
@@ -89,17 +133,16 @@ const ResumenGratificacionesHeader = ({
                     {dataSemana.tipo_semana || "GRATIFICACIONES"}
                   </Chip>
 
-                  <Chip
-                    variant="dot"
-                    size="sm"
-                    startContent={
-                      <FaCircle className="text-slate-900" size={6} />
-                    }
-                    className="bg-green-500 font-semibold text-slate-900 border-none px-2 gap-0.5"
-                  >
-                    {dataSemana.mes_planilla?.mes} -{" "}
-                    {dataSemana.year_planilla?.year}
-                  </Chip>
+                  {chipMotivo && (
+                    <Chip
+                      startContent={chipMotivo.icon}
+                      variant="flat"
+                      size="sm"
+                      className={chipMotivo.className}
+                    >
+                      {chipMotivo.label}
+                    </Chip>
+                  )}
 
                   <Chip
                     variant="flat"
@@ -124,7 +167,19 @@ const ResumenGratificacionesHeader = ({
         </div>
 
         {dataSemana && (
-          <div className="relative z-10 shrink-0 w-full md:w-auto flex justify-end">
+          <div className="relative z-10 shrink-0 w-full md:w-auto flex flex-wrap items-center justify-end gap-2">
+            <Button
+              color="warning"
+              variant="shadow"
+              startContent={<FaFilePdf size={14} />}
+              isDisabled={selectDatosPdf.length === 0}
+              className="font-bold text-slate-900 w-full md:w-auto"
+              size="sm"
+              onPress={handleDescargarPdfManifiesto}
+            >
+              PDF Manifiesto ({selectDatosPdf.length})
+            </Button>
+
             <Button
               color={isFinalizado ? "default" : "danger"}
               variant={isFinalizado ? "faded" : "shadow"}
@@ -161,8 +216,11 @@ const ResumenGratificacionesHeader = ({
                 <div className="bg-danger-50 border border-danger-200 rounded-lg p-4 text-sm text-danger-900 leading-relaxed shadow-sm">
                   ¿Estás seguro de que deseas cerrar la{" "}
                   <strong>
-                    Planilla de Gratificaciones ({dataSemana?.mes_planilla?.mes}{" "}
-                    - {dataSemana?.year_planilla?.year})
+                    Planilla de Gratificaciones (
+                    {chipMotivo
+                      ? chipMotivo.label
+                      : `${dataSemana?.mes_planilla?.mes} - ${year}`}
+                    )
                   </strong>
                   ?
                   <br />

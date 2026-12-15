@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Tooltip, Chip, Input } from "@nextui-org/react";
+import { Tooltip, Chip, Input, Checkbox } from "@nextui-org/react";
 import { tdClass, tdLastClass, tdNameClass, renderMoney } from "./tableHelpers";
 import { toast } from "sonner";
 import { handleAxiosError } from "../../../../../../utils/handleAxiosError";
@@ -8,6 +8,7 @@ import axios from "axios";
 import { API } from "../../../../../../utils/api";
 
 const FilaPrincipal = ({
+  index = 0,
   colaborador,
   totales,
   prestamos,
@@ -16,6 +17,8 @@ const FilaPrincipal = ({
   onTotalesCalculados,
   periodo5ta,
   isFinalizado,
+  isSelectedPdf = false,
+  onTogglePdf,
 }) => {
   const [tardanza, setTardanza] = useState(totales?.descuento_tardanza ?? 0);
   const lastSavedValue = useRef(String(totales?.descuento_tardanza ?? 0));
@@ -47,8 +50,10 @@ const FilaPrincipal = ({
   ].find((monto) => Number(monto) > 0);
 
   const porcentajePension = Number(pensionEncontrada || 0);
+  const divisorSemanas = Number(totalSemanas) > 0 ? Number(totalSemanas) : 4;
+
   const montoAsignacionFamiliar = esAdministrativo
-    ? asigFamiliar / totalSemanas
+    ? asigFamiliar / divisorSemanas
     : asigFamiliar / 4;
 
   const salarioAfp = salarioBruto + montoAsignacionFamiliar;
@@ -59,7 +64,8 @@ const FilaPrincipal = ({
     0,
   );
 
-  const descuentos_5ta = Number(periodo5ta?.retencion_5ta || 0) / totalSemanas;
+  const descuentos_5ta =
+    Number(periodo5ta?.retencion_5ta || 0) / divisorSemanas;
   const descuentos_tardanza = Number(tardanza || 0);
 
   const totalPorPagar =
@@ -125,7 +131,27 @@ const FilaPrincipal = ({
   };
 
   return (
-    <tr className="hover:bg-blue-50/50 transition-colors group h-[38px]">
+    <tr
+      className={`hover:bg-blue-50/50 transition-colors group h-[38px] ${
+        isSelectedPdf ? "bg-amber-50/40" : ""
+      }`}
+    >
+      {/* CHECK PARA PDF MANIFIESTO */}
+      <td className={tdClass}>
+        <div className="flex justify-center items-center">
+          <Checkbox
+            size="sm"
+            color="warning"
+            aria-label={`Seleccionar a ${colaborador?.apellidos_colaborador} para PDF`}
+            isSelected={isSelectedPdf}
+            onValueChange={(checked) =>
+              onTogglePdf && onTogglePdf(colaborador, index, checked)
+            }
+            classNames={{ wrapper: "m-0" }}
+          />
+        </div>
+      </td>
+
       <td className={tdClass}>{colaborador.regimen}</td>
       <td className={tdClass}>
         <Chip

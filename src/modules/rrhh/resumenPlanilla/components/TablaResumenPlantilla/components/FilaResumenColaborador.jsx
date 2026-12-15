@@ -8,6 +8,7 @@ import TbodyAdicionales from "./TbodyAdicionales";
 import TbodyValidacion from "./TbodyValidacion";
 
 const FilaResumenColaborador = ({
+  index = 0,
   tipoTabla,
   colaborador,
   semana_id,
@@ -17,6 +18,8 @@ const FilaResumenColaborador = ({
   onTotalesCalculados,
   isFinalizado,
   setSelectDatosText,
+  isSelectedPdf,
+  onTogglePdf,
   mes_id,
 }) => {
   const [totales, setTotales] = useState(null);
@@ -38,7 +41,6 @@ const FilaResumenColaborador = ({
     const urlPrestamos = `${API}/prestamos/${semana_id}/${colaborador.id}`;
     const urlPeriodo = `${API}/rrhh/periodos-5ta/${mes_id}/${colaborador.id}`;
 
-    // Hacemos las 2 peticiones al mismo tiempo
     Promise.all([
       axios.get(endpointTotales, config).catch(() => ({ data: {} })),
       axios.get(urlPrestamos, config).catch(() => ({ data: {} })),
@@ -66,7 +68,7 @@ const FilaResumenColaborador = ({
   if (loading) {
     return (
       <tr>
-        <td colSpan={10} className="h-[38px]"></td>
+        <td colSpan={tipoTabla === "principal" ? 14 : 2} className="h-[38px]" />
       </tr>
     );
   }
@@ -75,6 +77,7 @@ const FilaResumenColaborador = ({
     case "principal":
       return (
         <FilaPrincipal
+          index={index}
           colaborador={colaborador}
           totales={totales}
           prestamos={prestamos}
@@ -83,6 +86,8 @@ const FilaResumenColaborador = ({
           onTotalesCalculados={onTotalesCalculados}
           periodo5ta={periodo5ta}
           isFinalizado={isFinalizado}
+          isSelectedPdf={isSelectedPdf}
+          onTogglePdf={onTogglePdf}
         />
       );
     case "adicionales":

@@ -13,6 +13,7 @@ const ResumenGratifificaciones = () => {
   const { id } = useParams();
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const [selectDatosText, setSelectDatosText] = useState([]);
+  const [selectDatosPdf, setSelectDatosPdf] = useState([]);
   const [loading, setLoading] = useState(false);
   const [colaboradores, setColaboradores] = useState([]);
   const [dataSemana, setDataSemana] = useState(null);
@@ -28,6 +29,12 @@ const ResumenGratifificaciones = () => {
 
   const [selectModal, setSelectModal] = useState("");
   const [selectColaborador, setSelectColaborador] = useState(new Set([]));
+
+  const empresaSeleccionada = useMemo(() => {
+    if (!dataFiltros?.empresa) return "";
+    if (typeof dataFiltros.empresa === "string") return dataFiltros.empresa;
+    return Array.from(dataFiltros.empresa)[0] || "";
+  }, [dataFiltros?.empresa]);
 
   const fetchDataSemana = async () => {
     if (!id) return;
@@ -50,6 +57,7 @@ const ResumenGratifificaciones = () => {
 
   useEffect(() => {
     setLoading(true);
+    setSelectDatosPdf([]);
 
     const empresasSeleccionadas = Array.from(dataFiltros.empresa).join(",");
 
@@ -106,6 +114,8 @@ const ResumenGratifificaciones = () => {
         <ResumenGratificacionesHeader
           dataSemana={dataSemana}
           fetchDataSemana={fetchDataSemana}
+          selectDatosPdf={selectDatosPdf}
+          empresaSeleccionada={empresaSeleccionada}
         />
 
         <section className="bg-white mt-2 p-2 rounded-xl flex-1 flex flex-col min-h-0 overflow-hidden">
@@ -128,6 +138,8 @@ const ResumenGratifificaciones = () => {
             dataSemana={dataSemana}
             totalSemanas={totalSemanas}
             setSelectDatosText={setSelectDatosText}
+            selectDatosPdf={selectDatosPdf}
+            setSelectDatosPdf={setSelectDatosPdf}
             mes_id={dataSemana?.mes_id}
           />
         </section>

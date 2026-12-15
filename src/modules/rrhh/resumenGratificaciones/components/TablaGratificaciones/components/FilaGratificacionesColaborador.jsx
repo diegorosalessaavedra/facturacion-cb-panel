@@ -15,6 +15,8 @@ const FilaGratificacionesColaborador = ({
   onTotalesCalculados,
   isFinalizado,
   setSelectDatosText,
+  selectDatosPdf,
+  setSelectDatosPdf,
   mes_id,
 }) => {
   const [gratificacion, setGratificacion] = useState(null);
@@ -79,7 +81,7 @@ const FilaGratificacionesColaborador = ({
   if (loading) {
     return (
       <tr>
-        <td colSpan={tipoTabla === "principal" ? 19 : 2} className="h-[38px]" />
+        <td colSpan={tipoTabla === "principal" ? 20 : 2} className="h-[38px]" />
       </tr>
     );
   }
@@ -96,6 +98,8 @@ const FilaGratificacionesColaborador = ({
           handleColaboradorClick={handleColaboradorClick}
           onTotalesCalculados={onTotalesCalculados}
           isFinalizado={isFinalizado}
+          selectDatosPdf={selectDatosPdf}
+          setSelectDatosPdf={setSelectDatosPdf}
         />
       );
 

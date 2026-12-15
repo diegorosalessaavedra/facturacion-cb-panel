@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Checkbox } from "@nextui-org/react";
 import FilaGratificacionesColaborador from "./components/FilaGratificacionesColaborador";
 
 const formatMoney = (amount) =>
@@ -25,6 +26,8 @@ const TablaGratificaciones = ({
   isOpen,
   totalSemanas,
   setSelectDatosText,
+  selectDatosPdf = [],
+  setSelectDatosPdf,
 }) => {
   const isFinalizado = dataSemana?.estado_planilla !== "EN PROCESO";
   const [totalesTabla, setTotalesTabla] = useState({});
@@ -64,6 +67,60 @@ const TablaGratificaciones = ({
         [colaboradorId]: { ...prevData, ...nuevosTotales },
       };
     });
+  };
+
+  // Control del checkbox general (Seleccionar / Deseleccionar todos los visibles)
+  const seleccionadosVisibles = (colaboradores || []).filter((col) =>
+    selectDatosPdf.some((item) => item.colaborador?.id === col.id),
+  ).length;
+
+  const todosSeleccionados =
+    (colaboradores?.length || 0) > 0 &&
+    seleccionadosVisibles === colaboradores.length;
+
+  const algunosSeleccionados = seleccionadosVisibles > 0 && !todosSeleccionados;
+
+  const handleToggleTodosPdf = (isSelected) => {
+    if (!setSelectDatosPdf || !colaboradores) return;
+
+    if (isSelected) {
+      setSelectDatosPdf((prev) => {
+        const prevArray = Array.isArray(prev) ? prev : [];
+        const mapPorId = new Map(
+          prevArray.map((item) => [item.colaborador?.id, item]),
+        );
+
+        colaboradores.forEach((col, idx) => {
+          const fila = totalesTabla[col.id] || {};
+          mapPorId.set(col.id, {
+            orden: idx,
+            colaborador: col,
+            fechaIngreso:
+              fila.fechaIngreso ?? col?.contratos?.[0]?.fecha_inicio ?? "-",
+            sueldo: Number(fila.sueldo || 0),
+            asigFam: Number(fila.asigFam || 0),
+            otrosIngresos: Number(fila.otrosIngresos || 0),
+            computable: Number(fila.computable || 0),
+            mesesLaborados: Number(fila.mesesLaborados || 0),
+            diasLaborados: Number(fila.diasLaborados || 0),
+            bruto: Number(fila.bruto || 0),
+            bonif9: Number(fila.bonif9 || 0),
+            descuentosPrestamo: Number(fila.descuentosPrestamo || 0),
+            otrosDescuentos: Number(fila.otrosDescuentos || 0),
+            neta: Number(fila.neta || 0),
+          });
+        });
+
+        return Array.from(mapPorId.values());
+      });
+    } else {
+      const idsVisibles = new Set(colaboradores.map((c) => c.id));
+      setSelectDatosPdf((prev) =>
+        (Array.isArray(prev) ? prev : []).filter(
+          (item) => !idsVisibles.has(item.colaborador?.id),
+        ),
+      );
+    }
   };
 
   const granTotal = Object.values(totalesTabla).reduce(
@@ -123,7 +180,23 @@ const TablaGratificaciones = ({
         <table className="w-fit border-collapse relative">
           <thead className="sticky top-0 z-20 shadow-sm">
             <tr className="h-[46px]">
-              <th className={`${thNavy} rounded-tl-xl`}>N°</th>
+              <th className={`${thNavy} rounded-tl-xl`}>
+                <div className="flex justify-center items-center">
+                  <Checkbox
+                    size="sm"
+                    color="warning"
+                    aria-label="Seleccionar todos para PDF"
+                    isSelected={todosSeleccionados}
+                    isIndeterminate={algunosSeleccionados}
+                    onValueChange={handleToggleTodosPdf}
+                    isDisabled={!colaboradores || colaboradores.length === 0}
+                    classNames={{
+                      wrapper: "m-0 before:border-slate-300",
+                    }}
+                  />
+                </div>
+              </th>
+              <th className={thNavy}>N°</th>
               <th className={thNavy}>
                 REGIMEN <br /> LABORAL
               </th>
@@ -161,7 +234,7 @@ const TablaGratificaciones = ({
             {!colaboradores || colaboradores.length === 0 ? (
               <tr>
                 <td
-                  colSpan={19}
+                  colSpan={20}
                   className="text-center h-[60px] p-3 text-slate-500 bg-slate-50 text-sm font-medium"
                 >
                   No hay colaboradores registrados con beneficio de
@@ -182,6 +255,8 @@ const TablaGratificaciones = ({
                   isFinalizado={isFinalizado}
                   totalSemanas={totalSemanas}
                   onTotalesCalculados={handleTotalesCalculados}
+                  selectDatosPdf={selectDatosPdf}
+                  setSelectDatosPdf={setSelectDatosPdf}
                 />
               ))
             )}
@@ -190,7 +265,7 @@ const TablaGratificaciones = ({
           <tfoot className={tfootClass}>
             <tr className="h-[38px]">
               <td
-                colSpan={6}
+                colSpan={7}
                 className="bg-[#1e3a5f] text-center font-extrabold text-white rounded-bl-xl border-r border-slate-700"
               >
                 TOTALES

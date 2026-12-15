@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Input } from "@nextui-org/react";
+import { Checkbox, Input } from "@nextui-org/react";
 import axios from "axios";
 import { toast } from "sonner";
 import { tdClass, tdLastClass, tdNameClass, renderMoney } from "./tableHelpers";
@@ -34,6 +34,8 @@ const FilaPrincipalGratificaciones = ({
   prestamos = [],
   onTotalesCalculados,
   isFinalizado,
+  selectDatosPdf = [],
+  setSelectDatosPdf,
 }) => {
   const [otrosIngresos, setOtrosIngresos] = useState(
     toNumber(gratificacion?.otros_ingresos) > 0
@@ -90,6 +92,7 @@ const FilaPrincipalGratificaciones = ({
 
   // Datos base del colaborador
   const numeroOrden = String(index + 1).padStart(3, "0");
+  const fechaIngreso = colaborador?.contratos?.[0]?.fecha_inicio || "-";
   const sueldo = toNumber(
     colaborador?.sueldos?.[0]?.sueldo ??
       colaborador?.sueldos?.[0]?.monto ??
@@ -114,14 +117,64 @@ const FilaPrincipalGratificaciones = ({
 
   const neta = round2(bruto + bonif9 - descuentosPrestamo - otrosDescuentosNum);
 
+  const isSelectedPdf = selectDatosPdf.some(
+    (item) => item.colaborador?.id === colaborador?.id,
+  );
+
+  const construirDatosFilaPdf = () => ({
+    orden: index,
+    colaborador,
+    fechaIngreso,
+    sueldo,
+    asigFam,
+    otrosIngresos: otrosIngrNum,
+    computable,
+    mesesLaborados: mesesNum,
+    diasLaborados,
+    bruto,
+    bonif9,
+    descuentosPrestamo,
+    otrosDescuentos: otrosDescuentosNum,
+    neta,
+  });
+
+  const handleTogglePdf = (isSelected) => {
+    if (!setSelectDatosPdf || !colaborador?.id) return;
+
+    setSelectDatosPdf((prev) => {
+      const prevArray = Array.isArray(prev) ? prev : [];
+
+      if (isSelected) {
+        const datosFila = construirDatosFilaPdf();
+        const existe = prevArray.some(
+          (item) => item.colaborador?.id === colaborador.id,
+        );
+
+        if (existe) {
+          return prevArray.map((item) =>
+            item.colaborador?.id === colaborador.id ? datosFila : item,
+          );
+        }
+        return [...prevArray, datosFila];
+      }
+
+      return prevArray.filter(
+        (item) => item.colaborador?.id !== colaborador.id,
+      );
+    });
+  };
+
   // Reportar totales al padre (TablaGratificaciones)
   useEffect(() => {
     if (onTotalesCalculados && colaborador?.id) {
       onTotalesCalculados(colaborador.id, {
+        fechaIngreso,
         sueldo,
         asigFam,
         otrosIngresos: otrosIngrNum,
         computable,
+        mesesLaborados: mesesNum,
+        diasLaborados,
         bruto,
         bonif9,
         descuentosPrestamo,
@@ -131,10 +184,63 @@ const FilaPrincipalGratificaciones = ({
     }
   }, [
     colaborador?.id,
+    fechaIngreso,
     sueldo,
     asigFam,
     otrosIngrNum,
     computable,
+    mesesNum,
+    diasLaborados,
+    bruto,
+    bonif9,
+    descuentosPrestamo,
+    otrosDescuentosNum,
+    neta,
+  ]);
+
+  // Si la fila está marcada para PDF y cambian sus cálculos, actualiza selectDatosPdf automáticamente
+  useEffect(() => {
+    if (!setSelectDatosPdf || !colaborador?.id) return;
+
+    setSelectDatosPdf((prev) => {
+      const prevArray = Array.isArray(prev) ? prev : [];
+      const existente = prevArray.find(
+        (item) => item.colaborador?.id === colaborador.id,
+      );
+      if (!existente) return prev;
+
+      const cambio =
+        existente.orden !== index ||
+        existente.fechaIngreso !== fechaIngreso ||
+        existente.sueldo !== sueldo ||
+        existente.asigFam !== asigFam ||
+        existente.otrosIngresos !== otrosIngrNum ||
+        existente.computable !== computable ||
+        existente.mesesLaborados !== mesesNum ||
+        existente.diasLaborados !== diasLaborados ||
+        existente.bruto !== bruto ||
+        existente.bonif9 !== bonif9 ||
+        existente.descuentosPrestamo !== descuentosPrestamo ||
+        existente.otrosDescuentos !== otrosDescuentosNum ||
+        existente.neta !== neta;
+
+      if (!cambio) return prev;
+
+      const datosActualizados = construirDatosFilaPdf();
+      return prevArray.map((item) =>
+        item.colaborador?.id === colaborador.id ? datosActualizados : item,
+      );
+    });
+  }, [
+    index,
+    colaborador?.id,
+    fechaIngreso,
+    sueldo,
+    asigFam,
+    otrosIngrNum,
+    computable,
+    mesesNum,
+    diasLaborados,
     bruto,
     bonif9,
     descuentosPrestamo,
@@ -192,8 +298,6 @@ const FilaPrincipalGratificaciones = ({
       });
   };
 
-  const fechaIngreso = colaborador?.contratos?.[0]?.fecha_inicio || "-";
-
   const editableInputClass = {
     inputWrapper:
       "min-h-[26px] h-[26px] px-1.5 bg-transparent shadow-none border border-amber-400 hover:bg-amber-100/70 data-[hover=true]:border-amber-500 data-[focus=true]:bg-white data-[focus=true]:shadow-sm data-[focus=true]:border-amber-500 transition-all rounded-md",
@@ -201,7 +305,25 @@ const FilaPrincipalGratificaciones = ({
   };
 
   return (
-    <tr className="hover:bg-blue-50/50 transition-colors group h-[38px] border-b border-slate-200">
+    <tr
+      className={`hover:bg-blue-50/50 transition-colors group h-[38px] border-b border-slate-200 ${
+        isSelectedPdf ? "bg-amber-50/40" : ""
+      }`}
+    >
+      {/* 0. CHECK PARA PDF MANIFIESTO */}
+      <td className={tdClass}>
+        <div className="flex justify-center items-center">
+          <Checkbox
+            size="sm"
+            color="warning"
+            aria-label={`Seleccionar a ${colaborador?.apellidos_colaborador} para PDF`}
+            isSelected={isSelectedPdf}
+            onValueChange={handleTogglePdf}
+            classNames={{ wrapper: "m-0" }}
+          />
+        </div>
+      </td>
+
       {/* 1. N° */}
       <td className={`${tdClass} font-semibold text-slate-700`}>
         {numeroOrden}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 
@@ -14,6 +14,7 @@ const ResumenPlanilla = () => {
   const { id } = useParams();
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const [selectDatosText, setSelectDatosText] = useState([]);
+  const [selectDatosPdf, setSelectDatosPdf] = useState([]);
   const [loading, setLoading] = useState(false);
   const [colaboradores, setColaboradores] = useState([]);
   const [dias, setDias] = useState([]);
@@ -27,6 +28,12 @@ const ResumenPlanilla = () => {
   });
   const [selectModal, setSelectModal] = useState("");
   const [selectColaborador, setSelectColaborador] = useState(new Set([]));
+
+  const empresaSeleccionada = useMemo(() => {
+    if (!dataFiltros?.empresa) return "";
+    if (typeof dataFiltros.empresa === "string") return dataFiltros.empresa;
+    return Array.from(dataFiltros.empresa).join(", ");
+  }, [dataFiltros?.empresa]);
 
   const fetchDataSemana = async () => {
     if (!id) return;
@@ -50,6 +57,7 @@ const ResumenPlanilla = () => {
 
   useEffect(() => {
     setLoading(true);
+    setSelectDatosPdf([]);
 
     const empresasSeleccionadas = Array.from(dataFiltros.empresa).join(",");
     const regimenSeleccionado = Array.from(dataFiltros.regimen).join(",");
@@ -59,7 +67,7 @@ const ResumenPlanilla = () => {
     axios
       .get(url, config)
       .then((res) => {
-        setColaboradores(res.data.colaboradores);
+        setColaboradores(res.data.colaboradores || []);
       })
       .finally(() => setLoading(false));
   }, [dataFiltros]);
@@ -98,6 +106,8 @@ const ResumenPlanilla = () => {
           dataSemana={dataSemana}
           fetchDataSemana={fetchDataSemana}
           dias={dias}
+          selectDatosPdf={selectDatosPdf}
+          empresaSeleccionada={empresaSeleccionada}
         />
 
         <section className="bg-white mt-2 p-2 rounded-xl flex-1 flex flex-col min-h-0 overflow-hidden">
@@ -117,6 +127,8 @@ const ResumenPlanilla = () => {
             dataSemana={dataSemana}
             totalSemanas={totalSemanas}
             setSelectDatosText={setSelectDatosText}
+            selectDatosPdf={selectDatosPdf}
+            setSelectDatosPdf={setSelectDatosPdf}
           />
         </section>
 

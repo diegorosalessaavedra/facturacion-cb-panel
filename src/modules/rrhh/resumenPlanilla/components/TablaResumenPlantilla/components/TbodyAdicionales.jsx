@@ -13,10 +13,17 @@ const TbodyAdicionales = ({
   isFinalizado,
   onTotalesCalculados,
 }) => {
-  const [numeroDestino, setNumeroDestino] = useState(totales?.numero_destino || "");
+  const [numeroDestino, setNumeroDestino] = useState(
+    totales?.numero_destino || "",
+  );
 
-  const lastSavedValue = useRef("");
+  const lastSavedValue = useRef(totales?.numero_destino || "");
 
+  useEffect(() => {
+    const valorInicial = totales?.numero_destino || "";
+    setNumeroDestino(valorInicial);
+    lastSavedValue.current = valorInicial;
+  }, [totales?.numero_destino]);
 
   const esAdministrativo =
     colaborador?.cargo_laboral?.agrupacion_cargo === "ADMINISTRATIVOS";
@@ -48,6 +55,7 @@ const TbodyAdicionales = ({
         lastSavedValue.current = numeroDestino;
       })
       .catch((err) => {
+        toast.dismiss(toastId);
         handleAxiosError(err);
       });
   };
@@ -55,11 +63,11 @@ const TbodyAdicionales = ({
   useEffect(() => {
     if (onTotalesCalculados) {
       onTotalesCalculados(colaborador.id, {
-        // Aseguramos que sea número para evitar concatenación de strings en el Gran Total
         adicionales: Number(totales?.adicionales_total || 0),
+        numeroDestino,
       });
     }
-  }, [totales?.adicionales_total, colaborador.id]);
+  }, [totales?.adicionales_total, numeroDestino, colaborador.id]);
 
   return (
     <tr

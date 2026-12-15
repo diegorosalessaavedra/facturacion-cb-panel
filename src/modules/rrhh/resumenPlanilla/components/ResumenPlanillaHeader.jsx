@@ -14,23 +14,49 @@ import {
   FaCircle,
   FaLock,
   FaExclamationTriangle,
+  FaFilePdf,
 } from "react-icons/fa";
 import axios from "axios";
 import { toast } from "sonner";
 import config from "../../../../utils/getToken";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
 import { formatDateES } from "../../../../utils/formatDateTime";
+import { generarPDFManifiestoPlanilla } from "../../../../utils/plantillasPdf/manifiestoPlanillaPdf";
 
 const ResumenPlanillaHeader = ({
   fetchDataSemana,
   dataSemana,
   onSemanaCerrada,
   dias,
+  selectDatosPdf = [],
+  empresaSeleccionada = "",
 }) => {
   const [loading, setLoading] = useState(false);
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
   const isFinalizado = dataSemana?.estado_planilla !== "EN PROCESO";
+
+  const handleDescargarPdfManifiesto = () => {
+    if (!selectDatosPdf || selectDatosPdf.length === 0) {
+      toast.error(
+        "Seleccione al menos un colaborador en la tabla para generar el PDF Manifiesto.",
+      );
+      return;
+    }
+
+    try {
+      generarPDFManifiestoPlanilla(
+        selectDatosPdf,
+        dataSemana,
+        dias,
+        empresaSeleccionada,
+      );
+      toast.success("PDF Manifiesto generado correctamente");
+    } catch (error) {
+      console.error("Error al generar PDF Manifiesto:", error);
+      toast.error("Hubo un error al generar el PDF Manifiesto");
+    }
+  };
 
   const handleCerrarSemana = (onClose) => {
     if (!dataSemana?.id) return;
@@ -41,13 +67,14 @@ const ResumenPlanillaHeader = ({
 
     axios
       .patch(url, {}, config)
-      .then((res) => {
+      .then(() => {
         toast.success("Semana Cerrada correctamente", { id: toastId });
         if (onSemanaCerrada) onSemanaCerrada();
         if (fetchDataSemana) fetchDataSemana();
         onClose();
       })
       .catch((err) => {
+        toast.dismiss(toastId);
         handleAxiosError(err);
       })
       .finally(() => {
@@ -127,7 +154,19 @@ const ResumenPlanillaHeader = ({
         </div>
 
         {dataSemana && (
-          <div className="relative z-10 shrink-0 w-full md:w-auto flex justify-end">
+          <div className="relative z-10 shrink-0 w-full md:w-auto flex flex-wrap items-center justify-end gap-2">
+            <Button
+              color="warning"
+              variant="shadow"
+              startContent={<FaFilePdf size={14} />}
+              isDisabled={selectDatosPdf.length === 0}
+              className="font-bold text-slate-900 w-full md:w-auto"
+              size="sm"
+              onPress={handleDescargarPdfManifiesto}
+            >
+              PDF Manifiesto ({selectDatosPdf.length})
+            </Button>
+
             <Button
               color={isFinalizado ? "default" : "danger"}
               variant={isFinalizado ? "faded" : "shadow"}
