@@ -9,15 +9,19 @@ const toNumber = (value) => {
 const round2 = (value) =>
   Math.round((toNumber(value) + Number.EPSILON) * 100) / 100;
 
-const formatMoney = (amount) =>
-  `S/ ${toNumber(amount).toLocaleString("es-PE", {
+const formatMoney = (amount) => {
+  const num = toNumber(amount);
+  if (num === 0) return "S/ 0.00";
+  const formatted = Math.abs(num).toLocaleString("es-PE", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })}`;
+  });
+  return num < 0 ? `-S/ ${formatted}` : `S/ ${formatted}`;
+};
 
-const formatNegativeMoney = (amount, showZero = false) => {
+const formatNegativeMoney = (amount) => {
   const num = Math.abs(toNumber(amount));
-  if (num === 0) return showZero ? "S/ 0.00" : "";
+  if (num === 0) return "S/ 0.00";
   return `-S/ ${num.toLocaleString("es-PE", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -94,12 +98,13 @@ export const generarPDFResumenGratificaciones = (
     }
 
     let currentY = 4;
+    const logoWidth = 25;
+    const logoHeight = 22;
+    let logoCargado = false;
 
     // Logo centrado por empresa
     try {
       const logoUrl = obtenerLogoEmpresa(empresa);
-      const logoWidth = 25;
-      const logoHeight = 22;
       const xCentered = pageWidth / 2 - logoWidth / 2;
       if (logoUrl) {
         doc.addImage(
@@ -110,16 +115,21 @@ export const generarPDFResumenGratificaciones = (
           logoWidth,
           logoHeight,
         );
+        logoCargado = true;
       }
     } catch (error) {
       console.warn("No se pudo cargar el logo", error);
     }
 
-    currentY += 17;
+    // Baja siempre por debajo del alto real del logo + 3 mm de separación
+    if (logoCargado) {
+      currentY += logoHeight + 3;
+    }
 
     // Cabecera de la empresa
+    const bannerHeight = 9.5;
     doc.setFillColor(30, 58, 95); // #1e3a5f
-    doc.rect(marginX, currentY, usableWidth, 9.5, "F");
+    doc.rect(marginX, currentY, usableWidth, bannerHeight, "F");
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9.5);
@@ -131,7 +141,7 @@ export const generarPDFResumenGratificaciones = (
       { align: "center" },
     );
 
-    currentY += 12.5;
+    currentY += bannerHeight + 3.5;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(6.5);
     doc.setTextColor(100, 116, 139);
@@ -142,7 +152,7 @@ export const generarPDFResumenGratificaciones = (
       { align: "center" },
     );
 
-    currentY += 2.5;
+    currentY += 3;
 
     // Acumuladores de totales para esta empresa
     const totalesEmpresa = {
@@ -164,9 +174,9 @@ export const generarPDFResumenGratificaciones = (
 
       const sueldo = toNumber(
         colab?.sueldos?.[0]?.sueldo ??
-        colab?.sueldos?.[0]?.monto ??
-        colab?.sueldo ??
-        0,
+          colab?.sueldos?.[0]?.monto ??
+          colab?.sueldo ??
+          0,
       );
       const asigFam = toNumber(colab?.asignacion_familiar);
       const otrosIngresos = toNumber(gratificacion?.otros_ingresos);
@@ -221,15 +231,15 @@ export const generarPDFResumenGratificaciones = (
         (colab?.cargo_laboral?.cargo || "-").toUpperCase(),
         formatDatePdf(fechaIngreso),
         formatMoney(sueldo),
-        asigFam > 0 ? formatMoney(asigFam) : "",
-        otrosIngresos > 0 ? formatMoney(otrosIngresos) : "",
+        formatMoney(asigFam),
+        formatMoney(otrosIngresos),
         formatMoney(computable),
         String(mesesNum),
         String(diasLaborados),
         formatMoney(bruto),
         formatMoney(bonif9),
-        formatNegativeMoney(descuentosPrestamo, false),
-        formatNegativeMoney(otrosDescuentos, false),
+        formatNegativeMoney(descuentosPrestamo),
+        formatNegativeMoney(otrosDescuentos),
         formatMoney(neta),
         (colab?.bco || "-").toUpperCase(),
         colab?.nro_cuenta || "-",
@@ -257,11 +267,11 @@ export const generarPDFResumenGratificaciones = (
         formatMoney(totalesEmpresa.bruto),
         formatMoney(totalesEmpresa.bonif9),
         {
-          content: formatNegativeMoney(totalesEmpresa.descuentosPrestamo, true),
+          content: formatNegativeMoney(totalesEmpresa.descuentosPrestamo),
           styles: { textColor: [185, 28, 28] },
         },
         {
-          content: formatNegativeMoney(totalesEmpresa.otrosDescuentos, true),
+          content: formatNegativeMoney(totalesEmpresa.otrosDescuentos),
           styles: { textColor: [185, 28, 28] },
         },
         {
@@ -372,6 +382,12 @@ export const generarPDFResumenGratificaciones = (
           if (data.column.index === 14 || data.column.index === 15) {
             data.cell.styles.fillColor = [185, 28, 28]; // red-700
             data.cell.styles.textColor = [255, 255, 255];
+          }
+        }
+
+        if (data.section === "body") {
+          if (data.cell.raw === "S/ 0.00" || data.cell.raw === "-") {
+            data.cell.styles.textColor = [156, 163, 175];
           }
         }
       },

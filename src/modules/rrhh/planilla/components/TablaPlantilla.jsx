@@ -356,15 +356,18 @@ const TablaPlantilla = ({
           onOpenChange={onOpenChange}
           selectSemana={selectSemana}
           fetchSemanas={fetchSemanas}
+          mesName={mesName}
+          yearName={yearName}
         />
       )}
-
       {selectModal === "PAGADO" && (
         <ModalPagadoSemana
           isOpen={isOpen}
           onOpenChange={onOpenChange}
           selectSemana={selectSemana}
           fetchSemanas={fetchSemanas}
+          mesName={mesName}
+          yearName={yearName}
         />
       )}
 

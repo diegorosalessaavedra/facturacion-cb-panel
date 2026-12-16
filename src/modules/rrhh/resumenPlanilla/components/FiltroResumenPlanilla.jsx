@@ -4,6 +4,12 @@ import { FileText } from "lucide-react";
 import { selectClassNames } from "../../../../assets/classNames";
 import ModalTxtPlanilla from "./ModalTxtPlanilla";
 
+const toCentavos = (monto) => {
+  const num = Number(monto || 0);
+  if (!Number.isFinite(num)) return 0;
+  return Math.round((num + Number.EPSILON) * 100);
+};
+
 const FiltroResumenPlanilla = ({
   dataFiltros,
   setDataFiltros,
@@ -13,12 +19,14 @@ const FiltroResumenPlanilla = ({
 }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
-  // 1. Cálculos seguros para el total y la suma
+  // 1. Cálculos seguros para el total y la suma redondeando cada abono a 2 decimales
   const totalSeleccionados = selectDatosText?.length || 0;
 
-  const sumaTotal = (selectDatosText || []).reduce((acumulador, item) => {
-    return acumulador + Number(item?.dataValidacionTxt?.monto || 0);
+  const sumaCentavos = (selectDatosText || []).reduce((acumulador, item) => {
+    return acumulador + toCentavos(item?.dataValidacionTxt?.monto);
   }, 0);
+
+  const sumaTotal = sumaCentavos / 100;
 
   // Formateador de moneda para que se vea profesional (ej: S/ 1,500.00)
   const formatMoney = (monto) => {

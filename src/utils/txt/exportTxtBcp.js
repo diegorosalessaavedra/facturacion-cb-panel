@@ -1,10 +1,10 @@
 const quitarTildesYenie = (str) => {
   if (!str) return "";
   return String(str)
-    .normalize("NFD") // Separa los caracteres de sus tildes
-    .replace(/[\u0300-\u036f]/g, "") // Elimina las marcas de tildes
-    .replace(/ñ/g, "n") // Reemplaza ñ minúscula
-    .replace(/Ñ/g, "N"); // Reemplaza Ñ mayúscula
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ñ/g, "n")
+    .replace(/Ñ/g, "N");
 };
 
 // --- FUNCIONES AUXILIARES PARA ESPACIADO BCP ---
@@ -19,8 +19,15 @@ const padLeftZeros = (num, length) => {
   return String(num).padStart(length, "0");
 };
 
-const formatMontoStr = (monto) => {
-  const numFixed = Number(monto).toFixed(2);
+// Convierte un monto a centavos enteros para evitar desfases de punto flotante
+const toCentavos = (monto) => {
+  const num = Number(monto || 0);
+  if (!Number.isFinite(num)) return 0;
+  return Math.round((num + Number.EPSILON) * 100);
+};
+
+const formatCentavosStr = (centavos) => {
+  const numFixed = (centavos / 100).toFixed(2);
   return padLeftZeros(numFixed, 17);
 };
 
@@ -34,7 +41,7 @@ const getFechaActual = () => {
 
 export const generarTxtBcp = (selectDatosText, glosa, subtipo) => {
   const lineasDetalle = [];
-  let sumaImportes = 0;
+  let sumaCentavos = 0;
   let cantidadAbonos = 0;
   let sumaChecksum = BigInt(0);
 
@@ -42,14 +49,14 @@ export const generarTxtBcp = (selectDatosText, glosa, subtipo) => {
 
   selectDatosText.forEach((item) => {
     const { colaborador, dataValidacionTxt } = item;
-    const totalPagar = Number(dataValidacionTxt?.monto || 0);
+    const montoCentavos = toCentavos(dataValidacionTxt?.monto);
 
     if (
-      totalPagar > 0 &&
+      montoCentavos > 0 &&
       colaborador.nro_cuenta &&
       colaborador.nro_cuenta !== "SIN CUENTA"
     ) {
-      sumaImportes += totalPagar;
+      sumaCentavos += montoCentavos;
       cantidadAbonos++;
 
       const nroCuentaLimpio = String(colaborador.nro_cuenta).replace(
@@ -73,7 +80,6 @@ export const generarTxtBcp = (selectDatosText, glosa, subtipo) => {
         15,
       );
 
-      // Se aplicará automáticamente la limpieza de tildes y 'ñ' gracias al padRight actualizado
       const nombreCompleto = padRight(
         `${colaborador.apellidos_colaborador || ""} ${colaborador.nombre_colaborador || ""}`
           .trim()
@@ -100,7 +106,7 @@ export const generarTxtBcp = (selectDatosText, glosa, subtipo) => {
         refBeneficiario +
         refEmpresa +
         "0001" +
-        formatMontoStr(totalPagar) +
+        formatCentavosStr(montoCentavos) +
         "S";
 
       lineasDetalle.push(fila);
@@ -119,7 +125,7 @@ export const generarTxtBcp = (selectDatosText, glosa, subtipo) => {
   const checksumFinal = padLeftZeros(sumaChecksum.toString(), 15);
   const cuentaCargoStr = padRight(cuentaCargoOriginal, 20);
 
-  // CABECERA CORREGIDA
+  // CABECERA CON SUMA EXACTA EN CENTAVOS
   const cabecera =
     "1" +
     padLeftZeros(cantidadAbonos, 6) +
@@ -128,7 +134,7 @@ export const generarTxtBcp = (selectDatosText, glosa, subtipo) => {
     "C" +
     "0001" +
     cuentaCargoStr +
-    formatMontoStr(sumaImportes) +
+    formatCentavosStr(sumaCentavos) +
     padRight(glosa.toUpperCase(), 40) +
     checksumFinal;
 

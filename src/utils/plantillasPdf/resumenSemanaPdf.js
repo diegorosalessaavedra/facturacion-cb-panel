@@ -16,10 +16,10 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
 
   // --- HELPERS PARA DATOS ---
   const formatMoney = (val) => {
-    const num = Number(val || 0);
-    if (num > 0) return `S/ ${numberPeru(num)}`;
+    const num = Number(val);
+    if (!Number.isFinite(num) || num === 0) return "S/ 0.00";
     if (num < 0) return `-S/ ${numberPeru(Math.abs(num))}`;
-    return `S/ -`;
+    return `S/ ${numberPeru(num)}`;
   };
 
   // --- 1. AGRUPAR COLABORADORES POR EMPRESA Y LUEGO POR RÉGIMEN ---
@@ -54,7 +54,10 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
       }
       isFirstPage = false;
 
-      let currentY = 6;
+      let currentY = 4;
+      const logoWidth = 25;
+      const logoHeight = 22;
+      let logoCargado = false;
 
       // --- LOGO CENTRADO ---
       try {
@@ -64,8 +67,6 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
             : empresa === "Multinacional Service"
               ? "/logoM.png"
               : "/logoDiego.png";
-        const logoWidth = 25;
-        const logoHeight = 22;
         const xCentered = pageWidth / 2 - logoWidth / 2;
         if (logoUrl) {
           doc.addImage(
@@ -76,16 +77,21 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
             logoWidth,
             logoHeight,
           );
+          logoCargado = true;
         }
       } catch (error) {
         console.warn("No se pudo cargar el logo", error);
       }
 
-      currentY += 22;
+      // Baja siempre por debajo del alto real del logo + 3 mm de separación
+      if (logoCargado) {
+        currentY += logoHeight + 3;
+      }
 
       // --- CABECERA ---
+      const bannerHeight = 10;
       doc.setFillColor(15, 23, 42); // slate-900
-      doc.rect(margin, currentY, pageWidth - margin * 2, 10, "F");
+      doc.rect(margin, currentY, pageWidth - margin * 2, bannerHeight, "F");
 
       doc.setFontSize(10.5);
       doc.setFont("helvetica", "bold");
@@ -103,7 +109,7 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
       );
 
       // Fecha de impresión
-      currentY += 13.5;
+      currentY += bannerHeight + 3.5;
       doc.setFontSize(7);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(100, 116, 139);
@@ -141,8 +147,8 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
           ? totalesAdmin || totalesOper || null
           : totalesOper || totalesAdmin || null;
 
-        const salarioBruto = Number(totales?.salario_total || 0);
-        const asigFamiliarBase = Number(colab.asignacion_familiar || 0);
+        const salarioBruto = Number(totales?.salario_total) || 0;
+        const asigFamiliarBase = Number(colab.asignacion_familiar) || 0;
 
         // Misma lógica de FilaPrincipal: admin divide entre divisorSemanas, operativo entre 4
         const montoAsignacionFamiliar = esAdministrativo
@@ -158,7 +164,7 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
           colab.onp,
         ].find((monto) => Number(monto) > 0);
 
-        const porcentajePension = Number(pensionEncontrada || 0);
+        const porcentajePension = Number(pensionEncontrada) || 0;
         const salarioAfp = salarioBruto + montoAsignacionFamiliar;
         const montoPension = (salarioAfp * porcentajePension) / 100;
 
@@ -167,19 +173,19 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
           ? colab.periodos5ta[0]
           : colab.periodos5ta;
         const descuentos_5ta =
-          Number(periodo5ta?.retencion_5ta || 0) / divisorSemanas;
+          (Number(periodo5ta?.retencion_5ta) || 0) / divisorSemanas;
 
         // Descuentos por préstamos (cronograma_pagos)
         const prestamos = Array.isArray(colab.cronograma_pagos)
           ? colab.cronograma_pagos
           : [];
         const descuentos = prestamos.reduce(
-          (acc, pago) => acc + Number(pago.importe_cuota || 0),
+          (acc, pago) => acc + (Number(pago.importe_cuota) || 0),
           0,
         );
 
         // Descuento por tardanza
-        const descuentos_tardanza = Number(totales?.descuento_tardanza || 0);
+        const descuentos_tardanza = Number(totales?.descuento_tardanza) || 0;
 
         const totalPagar =
           salarioBruto +
@@ -189,7 +195,7 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
           descuentos_5ta -
           descuentos_tardanza;
 
-        const adicionales = Number(totales?.adicionales_total || 0);
+        const adicionales = Number(totales?.adicionales_total) || 0;
         const numeroDestino =
           totales?.numero_destino && String(totales.numero_destino) !== "0"
             ? String(totales.numero_destino)
@@ -288,7 +294,7 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
       // --- DIBUJAR TABLA PARA ESTA HOJA ---
       doc.autoTable({
         startY: currentY,
-        margin: { left: margin, right: margin, bottom: 10 },
+        margin: { top: 4, left: margin, right: margin, bottom: 10 },
         head: [
           [
             "REGIMEN",
@@ -389,7 +395,7 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
             }
 
             if (
-              data.cell.raw === "S/ -" ||
+              data.cell.raw === "S/ 0.00" ||
               data.cell.raw === "-" ||
               data.cell.raw === "SIN BANCO" ||
               data.cell.raw === "SIN CUENTA" ||
@@ -398,7 +404,7 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
               data.cell.styles.textColor = [156, 163, 175];
             }
 
-            if (data.column.index === 12 && data.cell.raw !== "S/ -") {
+            if (data.column.index === 12 && data.cell.raw !== "S/ 0.00") {
               data.cell.styles.textColor = [15, 23, 42];
             }
           }
