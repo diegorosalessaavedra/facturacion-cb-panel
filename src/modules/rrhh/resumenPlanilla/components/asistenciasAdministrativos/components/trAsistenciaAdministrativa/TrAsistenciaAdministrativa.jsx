@@ -40,14 +40,14 @@ const TrAsistenciaAdministrativa = ({
 
   const esLocador = findColaborador?.regimen === "LOCADORES";
 
-  const aplicarReglasTurno = (datos) => {
-    const cantTurnos = Number(datos.turnos || 0);
+const aplicarReglasTurno = (datos) => {
+    const cantTurnos = Number(datos.turnos) || 0;
     const trabajo = cantTurnos > 0;
-    const valorBono = Number(datos.bono || 0);
-    const valorOtros = Number(datos.otros || 0);
+    const valorBono = Number(datos.bono) || 0;
+    const valorOtros = Number(datos.otros) || 0;
 
-    const valorImpHoras = Number(datos.importe_horas || 0);
-    const valorImpMinutos = Number(datos.importe_minutos || 0);
+    const valorImpHoras = Number(datos.importe_horas) || 0;
+    const valorImpMinutos = Number(datos.importe_minutos) || 0;
     const basePlanilla = Number((sueldoPorDia * cantTurnos).toFixed(2));
 
     const feriadoSeleccionado =
@@ -59,9 +59,10 @@ const TrAsistenciaAdministrativa = ({
     const salarioBase = trabajo
       ? basePlanilla + valorImpHoras + valorImpMinutos
       : 0;
-    const adicionalesBase = trabajo
-      ? feriadoCalculado + valorBono + valorOtros
-      : 0;
+
+    // valorOtros siempre suma, aunque turnos sea 0 o null
+    const adicionalesBase =
+      (trabajo ? feriadoCalculado + valorBono : 0) + valorOtros;
 
     const salarioFinal = esLocador
       ? Number((salarioBase + adicionalesBase).toFixed(2))
@@ -78,7 +79,6 @@ const TrAsistenciaAdministrativa = ({
       adicionales: adicionalesFinal,
     };
   };
-
   const [datosAsistencia, setDatosAsistencia] = useState(() =>
     aplicarReglasTurno({
       id: null,

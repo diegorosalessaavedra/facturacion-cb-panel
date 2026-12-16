@@ -98,8 +98,8 @@ export const generarPDFResumenGratificaciones = (
     // Logo centrado por empresa
     try {
       const logoUrl = obtenerLogoEmpresa(empresa);
-      const logoWidth = 18;
-      const logoHeight = 15;
+      const logoWidth = 25;
+      const logoHeight = 22;
       const xCentered = pageWidth / 2 - logoWidth / 2;
       if (logoUrl) {
         doc.addImage(
@@ -164,9 +164,9 @@ export const generarPDFResumenGratificaciones = (
 
       const sueldo = toNumber(
         colab?.sueldos?.[0]?.sueldo ??
-          colab?.sueldos?.[0]?.monto ??
-          colab?.sueldo ??
-          0,
+        colab?.sueldos?.[0]?.monto ??
+        colab?.sueldo ??
+        0,
       );
       const asigFam = toNumber(colab?.asignacion_familiar);
       const otrosIngresos = toNumber(gratificacion?.otros_ingresos);

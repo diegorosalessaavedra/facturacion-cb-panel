@@ -176,7 +176,7 @@ const TrAsistenciaOperativo = ({
     // --- 3. LÓGICA FINANCIERA ---
     const trabajo = turnosFinal > 0;
     const basePlanilla = Number((sueldoPorDia * turnosFinal).toFixed(2));
-    const valorOtros = Number(datos.otros || 0);
+    const valorOtros = Number(datos.otros) || 0;
 
     const calculoImporteHoras = horasExtrasEnteras * vHora;
     const calculoImporteMinutos = minutosExtras >= 40 ? vHora : 0;
@@ -184,12 +184,12 @@ const TrAsistenciaOperativo = ({
     const valorImpHoras =
       dEntrada && dSalida
         ? calculoImporteHoras
-        : Number(datos.importe_horas || 0);
+        : Number(datos.importe_horas) || 0;
 
     const valorImpMinutos =
       dEntrada && dSalida
         ? calculoImporteMinutos
-        : Number(datos.importe_minutos || 0);
+        : Number(datos.importe_minutos) || 0;
 
     let valorFeriados = datos.feriados;
     if (finalAsistenciaFeriado === "NO") {
@@ -205,13 +205,15 @@ const TrAsistenciaOperativo = ({
     }
 
     const salarioBase = trabajo ? basePlanilla : 0;
-    const adicionalesBase = trabajo
-      ? Number(valorFeriados || 0) +
-        valorBonoTotal +
-        valorImpHoras +
-        valorImpMinutos +
-        valorOtros
-      : 0;
+
+    // valorOtros siempre suma, incluso cuando turnos sea 0 o null
+    const adicionalesBase =
+      (trabajo
+        ? (Number(valorFeriados) || 0) +
+          valorBonoTotal +
+          valorImpHoras +
+          valorImpMinutos
+        : 0) + valorOtros;
 
     const salarioFinal = esLocador
       ? Number((salarioBase + adicionalesBase).toFixed(2))

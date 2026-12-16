@@ -6,6 +6,14 @@ import config from "../../../../../../utils/getToken";
 import { onInputPrice } from "../../../../../../assets/onInputs";
 import { handleAxiosError } from "../../../../../../utils/handleAxiosError";
 
+const toNumber = (value) => {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : 0;
+};
+
+const round2 = (value) =>
+  Math.round((toNumber(value) + Number.EPSILON) * 100) / 100;
+
 const TablaTotalesAsistenciaOperativos = ({
   semanaPlanillaId,
   colaboradorId,
@@ -27,6 +35,13 @@ const TablaTotalesAsistenciaOperativos = ({
   const datosRef = useRef(datosTotales);
   const saveSeqRef = useRef(0);
 
+  const limiteMaximo = round2(toNumber(salarioBase) + toNumber(adicionalesBase));
+  const sumaTotalesActual = round2(
+    toNumber(datosTotales.salario_total) +
+      toNumber(datosTotales.adicionales_total),
+  );
+  const excedeLimite = isDbLoaded && sumaTotalesActual > limiteMaximo;
+
   useEffect(() => {
     datosRef.current = datosTotales;
   }, [datosTotales]);
@@ -35,18 +50,16 @@ const TablaTotalesAsistenciaOperativos = ({
   useEffect(() => {
     if (!isDbLoaded || datosRef.current.id) return;
 
-    const excSal = Number(datosRef.current.salario_exedente || 0);
-    const adiSal = Number(datosRef.current.salario_adicion || 0);
-    const excAdi = Number(datosRef.current.adicionales_exedente || 0);
-    const adiAdi = Number(datosRef.current.adicionales_adicion || 0);
+    const excSal = toNumber(datosRef.current.salario_exedente);
+    const adiSal = toNumber(datosRef.current.salario_adicion);
+    const excAdi = toNumber(datosRef.current.adicionales_exedente);
+    const adiAdi = toNumber(datosRef.current.adicionales_adicion);
 
     const updated = {
       ...datosRef.current,
-      salario_total: (Number(salarioBase || 0) - excSal + adiSal).toFixed(2),
-      adicionales_total: (
-        Number(adicionalesBase || 0) -
-        excAdi +
-        adiAdi
+      salario_total: round2(toNumber(salarioBase) - excSal + adiSal).toFixed(2),
+      adicionales_total: round2(
+        toNumber(adicionalesBase) - excAdi + adiAdi,
       ).toFixed(2),
     };
 
@@ -69,21 +82,23 @@ const TablaTotalesAsistenciaOperativos = ({
           const loaded = {
             id: t.id,
             salario_exedente:
-              Number(t.salario_exedente) === 0
+              toNumber(t.salario_exedente) === 0
                 ? ""
                 : String(t.salario_exedente),
             salario_adicion:
-              Number(t.salario_adicion) === 0 ? "" : String(t.salario_adicion),
-            salario_total: Number(t.salario_total || 0).toFixed(2),
+              toNumber(t.salario_adicion) === 0
+                ? ""
+                : String(t.salario_adicion),
+            salario_total: round2(t.salario_total).toFixed(2),
             adicionales_exedente:
-              Number(t.adicionales_exedente) === 0
+              toNumber(t.adicionales_exedente) === 0
                 ? ""
                 : String(t.adicionales_exedente),
             adicionales_adicion:
-              Number(t.adicionales_adicion) === 0
+              toNumber(t.adicionales_adicion) === 0
                 ? ""
                 : String(t.adicionales_adicion),
-            adicionales_total: Number(t.adicionales_total || 0).toFixed(2),
+            adicionales_total: round2(t.adicionales_total).toFixed(2),
           };
           datosRef.current = loaded;
           setDatosTotales(loaded);
@@ -92,10 +107,10 @@ const TablaTotalesAsistenciaOperativos = ({
             id: null,
             salario_exedente: "",
             salario_adicion: "",
-            salario_total: Number(salarioBase || 0).toFixed(2),
+            salario_total: round2(salarioBase).toFixed(2),
             adicionales_exedente: "",
             adicionales_adicion: "",
-            adicionales_total: Number(adicionalesBase || 0).toFixed(2),
+            adicionales_total: round2(adicionalesBase).toFixed(2),
           };
           datosRef.current = empty;
           setDatosTotales(empty);
@@ -121,19 +136,19 @@ const TablaTotalesAsistenciaOperativos = ({
 
     // Si edita excedente o adición de salario, recalcula salario_total
     if (name === "salario_exedente" || name === "salario_adicion") {
-      const exc = Number(updated.salario_exedente || 0);
-      const adi = Number(updated.salario_adicion || 0);
-      updated.salario_total = (Number(salarioBase || 0) - exc + adi).toFixed(2);
+      const exc = toNumber(updated.salario_exedente);
+      const adi = toNumber(updated.salario_adicion);
+      updated.salario_total = round2(
+        toNumber(salarioBase) - exc + adi,
+      ).toFixed(2);
     }
 
     // Si edita excedente o adición de adicionales, recalcula adicionales_total
     if (name === "adicionales_exedente" || name === "adicionales_adicion") {
-      const exc = Number(updated.adicionales_exedente || 0);
-      const adi = Number(updated.adicionales_adicion || 0);
-      updated.adicionales_total = (
-        Number(adicionalesBase || 0) -
-        exc +
-        adi
+      const exc = toNumber(updated.adicionales_exedente);
+      const adi = toNumber(updated.adicionales_adicion);
+      updated.adicionales_total = round2(
+        toNumber(adicionalesBase) - exc + adi,
       ).toFixed(2);
     }
 
@@ -142,20 +157,33 @@ const TablaTotalesAsistenciaOperativos = ({
   };
 
   const handleSave = () => {
-    if (!semanaPlanillaId || !colaboradorId || !isDbLoaded) return;
+    if (isFinalizado || !semanaPlanillaId || !colaboradorId || !isDbLoaded) {
+      return;
+    }
 
     const current = datosRef.current;
+    const salarioTotalNum = round2(current.salario_total);
+    const adicionalesTotalNum = round2(current.adicionales_total);
+    const sumaTotal = round2(salarioTotalNum + adicionalesTotalNum);
+
+    // Validación: la suma de totales no puede exceder salarioBase + adicionalesBase
+    if (sumaTotal > limiteMaximo) {
+      toast.error(
+        `La suma de los totales (S/ ${sumaTotal.toFixed(2)}) no puede exceder S/ ${limiteMaximo.toFixed(2)}.`,
+      );
+      return;
+    }
 
     const payload = {
       id: current.id,
       semana_planilla_id: semanaPlanillaId,
       colaborador_id: colaboradorId,
-      salario_exedente: Number(current.salario_exedente || 0),
-      salario_adicion: Number(current.salario_adicion || 0),
-      salario_total: Number(current.salario_total || 0),
-      adicionales_exedente: Number(current.adicionales_exedente || 0),
-      adicionales_adicion: Number(current.adicionales_adicion || 0),
-      adicionales_total: Number(current.adicionales_total || 0),
+      salario_exedente: round2(current.salario_exedente),
+      salario_adicion: round2(current.salario_adicion),
+      salario_total: salarioTotalNum,
+      adicionales_exedente: round2(current.adicionales_exedente),
+      adicionales_adicion: round2(current.adicionales_adicion),
+      adicionales_total: adicionalesTotalNum,
     };
 
     const mySeq = ++saveSeqRef.current;
@@ -185,9 +213,14 @@ const TablaTotalesAsistenciaOperativos = ({
   };
 
   const inputTotalUIClasses = {
-    inputWrapper:
-      "min-h-[25px] h-[25px] px-1.5 bg-white shadow-sm border border-slate-300 hover:bg-white data-[focus=true]:bg-white data-[focus=true]:shadow-md transition-all",
-    input: "text-[10px] text-right text-slate-900 font-extrabold",
+    inputWrapper: `min-h-[25px] h-[25px] px-1.5 shadow-sm transition-all border ${
+      excedeLimite
+        ? "bg-red-50 border-red-500 hover:bg-red-50 data-[focus=true]:bg-red-50"
+        : "bg-white border-slate-300 hover:bg-white data-[focus=true]:bg-white data-[focus=true]:shadow-md"
+    }`,
+    input: `text-[10px] text-right font-extrabold ${
+      excedeLimite ? "text-red-700" : "text-slate-900"
+    }`,
   };
 
   const thMainYellow =
@@ -279,6 +312,25 @@ const TablaTotalesAsistenciaOperativos = ({
           </tr>
         </tbody>
       </table>
+
+      {isDbLoaded && (
+        <div
+          className={`px-2.5 py-1.5 text-[10px] border-t flex items-center justify-between font-semibold ${
+            excedeLimite
+              ? "bg-red-50 border-red-200 text-red-700"
+              : "bg-slate-50 border-slate-200 text-slate-600"
+          }`}
+        >
+          <span>
+            {excedeLimite
+              ? `Excede en S/ ${round2(sumaTotalesActual - limiteMaximo).toFixed(2)}`
+              : "Suma actual:"}
+          </span>
+          <span>
+            S/ {sumaTotalesActual.toFixed(2)} / S/ {limiteMaximo.toFixed(2)}
+          </span>
+        </div>
+      )}
     </div>
   );
 };

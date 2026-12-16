@@ -64,8 +64,8 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
             : empresa === "Multinacional Service"
               ? "/logoM.png"
               : "/logoDiego.png";
-        const logoWidth = 20;
-        const logoHeight = 17;
+        const logoWidth = 25;
+        const logoHeight = 22;
         const xCentered = pageWidth / 2 - logoWidth / 2;
         if (logoUrl) {
           doc.addImage(
