@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Button, Spinner } from "@nextui-org/react";
-import { FileDown, Upload, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import formatDate from "../../../../hooks/FormatDate";
 
 const TablaVacaciones = ({
@@ -27,7 +27,7 @@ const TablaVacaciones = ({
   const cellBase =
     "flex items-center justify-center text-[11px] py-2 px-2 border-r border-b border-slate-200 min-h-[48px] text-center";
 
-  const cellData = `${cellBase} bg-white text-slate-700 `;
+  const cellData = `${cellBase} bg-white text-slate-700`;
   const cellHighlight = `${cellBase} bg-amber-50 text-amber-900 font-bold`;
   const cellAlert = `${cellBase} bg-red-50 text-red-600 font-bold`;
   const cellGreen = `${cellBase} bg-green-50 text-green-600 font-bold`;
@@ -68,15 +68,14 @@ const TablaVacaciones = ({
           <div
             className="grid"
             style={{
-              // CORRECCIÓN 1: 'minmax' corregido y se añadieron 8 valores explícitos iniciales antes de los años
-              gridTemplateColumns: `100px minmax(150px, 1fr) 90px 90px 90px 90px 90px 80px repeat(${uniqueYears.length}, 90px) 110px 90px 140px`,
+              // 7 columnas base (se eliminó REQUISITO) + años dinámicos + 3 columnas finales
+              gridTemplateColumns: `100px minmax(150px, 1fr) 90px 90px 90px 90px 80px repeat(${uniqueYears.length}, 90px) 110px 90px 140px`,
               gridAutoRows: "max-content",
-              // CORRECCIÓN 2: Se ajustó el ancho mínimo sumando la columna adicional
-              minWidth: `${1130 + uniqueYears.length * 90}px`,
+              minWidth: `${1040 + uniqueYears.length * 90}px`,
             }}
           >
             {/* SÚPER CABECERAS */}
-            <div className={`col-span-8 ${headerDark1} ${stickyHeader1}`}>
+            <div className={`col-span-7 ${headerDark1} ${stickyHeader1}`}>
               INFORMACIÓN DEL TRABAJADOR
             </div>
             <div
@@ -99,7 +98,6 @@ const TablaVacaciones = ({
             <div className={`${headerDark2} ${stickyHeader2}`}>F. INGRESO</div>
             <div className={`${headerDark2} ${stickyHeader2}`}>FECHA HOY</div>
             <div className={`${headerDark2} ${stickyHeader2}`}>DÍAS TRANS.</div>
-            <div className={`${headerDark2} ${stickyHeader2}`}>REQUISITO</div>
             <div className={`${headerDark2} ${stickyHeader2}`}>ACUMULADO</div>
 
             {/* Años */}
@@ -128,11 +126,9 @@ const TablaVacaciones = ({
               // 1. CÁLCULO DE DÍAS DISPONIBLES
               const totalDiasSolicitados =
                 colab.vacaciones?.reduce((acumulador, vacacion) => {
-                  // Si el estado es RECHAZADO, no sumamos los días
                   if (vacacion.pendiente_autorizacion === "RECHAZADO") {
                     return acumulador;
                   }
-                  // En caso de estar PENDIENTE o ACEPTADO, sumamos los días
                   return acumulador + (vacacion.dias_totales || 0);
                 }, 0) || 0;
 
@@ -158,7 +154,6 @@ const TablaVacaciones = ({
                     {new Date().toLocaleDateString("es-PE")}
                   </div>
                   <div className={cellHighlight}>{diasTrans} días</div>
-                  <div className={cellData}>365 días</div>
                   <div className={cellHighlight}>{netoCalculado} días</div>
 
                   {/* COLUMNAS DE AÑOS CON MÚLTIPLES BOTONES */}
@@ -175,18 +170,17 @@ const TablaVacaciones = ({
                         {vacacionesEnEsteAnio &&
                         vacacionesEnEsteAnio.length > 0 ? (
                           vacacionesEnEsteAnio.map((vac) => {
-                            // Determinamos el color de NextUI basado en el estado
-                            let colorEstado = "primary"; // Color por defecto por si acaso
+                            let colorEstado = "primary";
                             if (vac.pendiente_autorizacion === "ACEPTADO") {
-                              colorEstado = "success"; // Verde
+                              colorEstado = "success";
                             } else if (
                               vac.pendiente_autorizacion === "RECHAZADO"
                             ) {
-                              colorEstado = "danger"; // Rojo
+                              colorEstado = "danger";
                             } else if (
                               vac.pendiente_autorizacion === "PENDIENTE"
                             ) {
-                              colorEstado = "warning"; // Ámbar
+                              colorEstado = "warning";
                             }
 
                             return (

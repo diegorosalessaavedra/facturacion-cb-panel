@@ -25,6 +25,7 @@ const FilaResumenColaborador = ({
   const [totales, setTotales] = useState(null);
   const [prestamos, setPrestamos] = useState([]);
   const [periodo5ta, setPeriodo5ta] = useState(null);
+  const [semanaCerrada, setSemanaCerrada] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -32,38 +33,60 @@ const FilaResumenColaborador = ({
     let isMounted = true;
     setLoading(true);
 
-    const esAdmin =
-      colaborador.cargo_laboral?.agrupacion_cargo === "ADMINISTRATIVOS";
-    const endpointTotales = esAdmin
-      ? `${API}/totales-asistencia-administrativo/${semana_id}/${colaborador.id}`
-      : `${API}/totales-asistencia-operativo/${semana_id}/${colaborador.id}`;
+    const cargarDatosEnVivo = () => {
+      const esAdmin =
+        colaborador.cargo_laboral?.agrupacion_cargo === "ADMINISTRATIVOS";
+      const endpointTotales = esAdmin
+        ? `${API}/totales-asistencia-administrativo/${semana_id}/${colaborador.id}`
+        : `${API}/totales-asistencia-operativo/${semana_id}/${colaborador.id}`;
 
-    const urlPrestamos = `${API}/prestamos/${semana_id}/${colaborador.id}`;
-    const urlPeriodo = `${API}/rrhh/periodos-5ta/${mes_id}/${colaborador.id}`;
+      const urlPrestamos = `${API}/prestamos/${semana_id}/${colaborador.id}`;
+      const urlPeriodo = `${API}/rrhh/periodos-5ta/${mes_id}/${colaborador.id}`;
 
-    Promise.all([
-      axios.get(endpointTotales, config).catch(() => ({ data: {} })),
-      axios.get(urlPrestamos, config).catch(() => ({ data: {} })),
-      axios.get(urlPeriodo, config).catch(() => ({ data: {} })),
-    ]).then(([resTotales, resPrestamos, resPeriodo]) => {
-      if (isMounted) {
-        if (resTotales.data?.totales) {
-          setTotales(resTotales.data.totales);
-        }
-        if (resPrestamos.data?.pago_encontrados) {
-          setPrestamos(resPrestamos.data.pago_encontrados);
-        }
-        if (resPeriodo.data?.periodo) {
-          setPeriodo5ta(resPeriodo.data.periodo);
-        }
+      Promise.all([
+        axios.get(endpointTotales, config).catch(() => ({ data: {} })),
+        axios.get(urlPrestamos, config).catch(() => ({ data: {} })),
+        axios.get(urlPeriodo, config).catch(() => ({ data: {} })),
+      ]).then(([resTotales, resPrestamos, resPeriodo]) => {
+        if (!isMounted) return;
+        setSemanaCerrada(null);
+        setTotales(resTotales.data?.totales || null);
+        setPrestamos(resPrestamos.data?.pago_encontrados || []);
+        setPeriodo5ta(resPeriodo.data?.periodo || null);
         setLoading(false);
-      }
-    });
+      });
+    };
+
+    if (isFinalizado) {
+      const urlCerrada = `${API}/semanas-planilla/cerrada/${semana_id}/${colaborador.id}`;
+
+      axios
+        .get(urlCerrada, config)
+        .then((res) => {
+          if (!isMounted) return;
+
+          if (res.data?.semanaCerrada) {
+            setSemanaCerrada(res.data.semanaCerrada);
+            setTotales(null);
+            setPrestamos([]);
+            setPeriodo5ta(null);
+            setLoading(false);
+          } else {
+            // Fallback para semanas antiguas cerradas sin respaldo
+            cargarDatosEnVivo();
+          }
+        })
+        .catch(() => {
+          if (isMounted) cargarDatosEnVivo();
+        });
+    } else {
+      cargarDatosEnVivo();
+    }
 
     return () => {
       isMounted = false;
     };
-  }, [semana_id, colaborador.id, mes_id, isOpen]);
+  }, [semana_id, colaborador.id, mes_id, isOpen, isFinalizado]);
 
   if (loading) {
     return (
@@ -73,6 +96,31 @@ const FilaResumenColaborador = ({
     );
   }
 
+  const usaSemanaCerrada = Boolean(isFinalizado && semanaCerrada);
+  const divisorSemanas = Number(totalSemanas) > 0 ? Number(totalSemanas) : 4;
+
+  // Datos congelados compatibles para TbodyAdicionales y TbodyValidacion
+  const totalesEfectivos = usaSemanaCerrada
+    ? {
+        id: null,
+        salario_total: Number(semanaCerrada.ingreso_bruto || 0),
+        descuento_tardanza: Number(semanaCerrada.descuento_tardanza || 0),
+        adicionales_total: Number(semanaCerrada.adicionales_total || 0),
+        numero_destino: semanaCerrada.numero_destino || null,
+      }
+    : totales;
+
+  const prestamosEfectivos = usaSemanaCerrada
+    ? [{ importe_cuota: Number(semanaCerrada.descuento || 0) }]
+    : prestamos;
+
+  const periodo5taEfectivo = usaSemanaCerrada
+    ? {
+        retencion_5ta:
+          Number(semanaCerrada.descuento_5ta || 0) * divisorSemanas,
+      }
+    : periodo5ta;
+
   switch (tipoTabla) {
     case "principal":
       return (
@@ -81,6 +129,7 @@ const FilaResumenColaborador = ({
           colaborador={colaborador}
           totales={totales}
           prestamos={prestamos}
+          semanaCerrada={semanaCerrada}
           handleColaboradorClick={handleColaboradorClick}
           totalSemanas={totalSemanas}
           onTotalesCalculados={onTotalesCalculados}
@@ -94,7 +143,7 @@ const FilaResumenColaborador = ({
       return (
         <TbodyAdicionales
           colaborador={colaborador}
-          totales={totales}
+          totales={totalesEfectivos}
           isFinalizado={isFinalizado}
           onTotalesCalculados={onTotalesCalculados}
         />
@@ -103,13 +152,14 @@ const FilaResumenColaborador = ({
       return (
         <TbodyValidacion
           colaborador={colaborador}
-          totales={totales}
-          prestamos={prestamos}
+          totales={totalesEfectivos}
+          prestamos={prestamosEfectivos}
+          semanaCerrada={semanaCerrada}
           semana_id={semana_id}
           isFinalizado={isFinalizado}
           totalSemanas={totalSemanas}
-          tardanza={totales?.descuento_tardanza}
-          periodo5ta={periodo5ta}
+          tardanza={totalesEfectivos?.descuento_tardanza}
+          periodo5ta={periodo5taEfectivo}
           setSelectDatosText={setSelectDatosText}
         />
       );

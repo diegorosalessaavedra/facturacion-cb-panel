@@ -40,7 +40,7 @@ const TrAsistenciaAdministrativa = ({
 
   const esLocador = findColaborador?.regimen === "LOCADORES";
 
-const aplicarReglasTurno = (datos) => {
+  const aplicarReglasTurno = (datos) => {
     const cantTurnos = Number(datos.turnos) || 0;
     const trabajo = cantTurnos > 0;
     const valorBono = Number(datos.bono) || 0;
@@ -344,7 +344,7 @@ const aplicarReglasTurno = (datos) => {
   const opcionesTurno = [
     { key: "DIURNO", label: "DIURNO" },
     { key: "NOCTURNO", label: "NOCTURNO" },
-    { key: "NOCTURNO ALTO", label: "NOCTURNO ALTO" },
+    { key: "NOCTURNO ATO", label: "NOCTURNO ATO" },
     { key: "VIAJES", label: "VIAJES" },
   ];
 

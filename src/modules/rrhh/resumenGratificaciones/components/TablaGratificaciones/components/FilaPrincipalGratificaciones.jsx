@@ -32,46 +32,50 @@ const FilaPrincipalGratificaciones = ({
   semana_id,
   gratificacion,
   prestamos = [],
+  gratificacionCerrada = null,
   onTotalesCalculados,
   isFinalizado,
   selectDatosPdf = [],
   setSelectDatosPdf,
 }) => {
+  const usaRespaldo = Boolean(isFinalizado && gratificacionCerrada);
+  const origenEditable = usaRespaldo ? gratificacionCerrada : gratificacion;
+
   const [otrosIngresos, setOtrosIngresos] = useState(
-    toNumber(gratificacion?.otros_ingresos) > 0
-      ? String(gratificacion.otros_ingresos)
+    toNumber(origenEditable?.otros_ingresos) > 0
+      ? String(origenEditable.otros_ingresos)
       : "",
   );
   const [mesesLaborados, setMesesLaborados] = useState(
-    gratificacion?.meses_laborados != null
-      ? String(gratificacion.meses_laborados)
+    origenEditable?.meses_laborados != null
+      ? String(origenEditable.meses_laborados)
       : "",
   );
   const [otrosDescuentos, setOtrosDescuentos] = useState(
-    toNumber(gratificacion?.otros_descuentos) > 0
-      ? String(gratificacion.otros_descuentos)
+    toNumber(origenEditable?.otros_descuentos) > 0
+      ? String(origenEditable.otros_descuentos)
       : "",
   );
 
   // Guarda la última versión persistida para evitar peticiones innecesarias en onBlur
   const lastSavedRef = useRef({
-    otros_ingresos: toNumber(gratificacion?.otros_ingresos),
-    meses_laborados: toNumber(gratificacion?.meses_laborados),
-    otros_descuentos: toNumber(gratificacion?.otros_descuentos),
+    otros_ingresos: toNumber(origenEditable?.otros_ingresos),
+    meses_laborados: toNumber(origenEditable?.meses_laborados),
+    otros_descuentos: toNumber(origenEditable?.otros_descuentos),
   });
 
   useEffect(() => {
     const ingr =
-      toNumber(gratificacion?.otros_ingresos) > 0
-        ? String(gratificacion.otros_ingresos)
+      toNumber(origenEditable?.otros_ingresos) > 0
+        ? String(origenEditable.otros_ingresos)
         : "";
     const meses =
-      gratificacion?.meses_laborados != null
-        ? String(gratificacion.meses_laborados)
+      origenEditable?.meses_laborados != null
+        ? String(origenEditable.meses_laborados)
         : "";
     const desc =
-      toNumber(gratificacion?.otros_descuentos) > 0
-        ? String(gratificacion.otros_descuentos)
+      toNumber(origenEditable?.otros_descuentos) > 0
+        ? String(origenEditable.otros_descuentos)
         : "";
 
     setOtrosIngresos(ingr);
@@ -79,43 +83,119 @@ const FilaPrincipalGratificaciones = ({
     setOtrosDescuentos(desc);
 
     lastSavedRef.current = {
-      otros_ingresos: toNumber(gratificacion?.otros_ingresos),
-      meses_laborados: toNumber(gratificacion?.meses_laborados),
-      otros_descuentos: toNumber(gratificacion?.otros_descuentos),
+      otros_ingresos: toNumber(origenEditable?.otros_ingresos),
+      meses_laborados: toNumber(origenEditable?.meses_laborados),
+      otros_descuentos: toNumber(origenEditable?.otros_descuentos),
     };
   }, [
-    gratificacion?.id,
-    gratificacion?.otros_ingresos,
-    gratificacion?.meses_laborados,
-    gratificacion?.otros_descuentos,
+    usaRespaldo,
+    origenEditable?.id,
+    origenEditable?.otros_ingresos,
+    origenEditable?.meses_laborados,
+    origenEditable?.otros_descuentos,
   ]);
 
-  // Datos base del colaborador
+  // Datos base del colaborador (congelados si la semana está cerrada)
   const numeroOrden = String(index + 1).padStart(3, "0");
-  const fechaIngreso = colaborador?.contratos?.[0]?.fecha_inicio || "-";
-  const sueldo = toNumber(
-    colaborador?.sueldos?.[0]?.sueldo ??
-      colaborador?.sueldos?.[0]?.monto ??
-      colaborador?.sueldo ??
-      0,
-  );
-  const asigFam = toNumber(colaborador?.asignacion_familiar);
-  const otrosIngrNum = toNumber(otrosIngresos);
 
-  // Cálculos de Gratificación (Pequeña Empresa = 50% por 6 meses)
-  const computable = round2(sueldo + asigFam + otrosIngrNum);
-  const mesesNum = Math.min(Math.max(toNumber(mesesLaborados), 0), 6);
-  const diasLaborados = mesesNum * 30;
+  const dniMostrar = usaRespaldo
+    ? gratificacionCerrada.dni_colaborador || "-"
+    : colaborador?.dni_colaborador || "-";
 
-  const bruto = round2((computable / 2) * (mesesNum / 6));
-  const bonif9 = round2(bruto * 0.09);
+  const apellidosMostrar = usaRespaldo
+    ? gratificacionCerrada.apellidos_colaborador ||
+      colaborador?.apellidos_colaborador
+    : colaborador?.apellidos_colaborador;
 
-  const descuentosPrestamo = round2(
-    prestamos.reduce((acc, pago) => acc + toNumber(pago.importe_cuota), 0),
-  );
-  const otrosDescuentosNum = toNumber(otrosDescuentos);
+  const nombresMostrar = usaRespaldo
+    ? gratificacionCerrada.nombre_colaborador || colaborador?.nombre_colaborador
+    : colaborador?.nombre_colaborador;
 
-  const neta = round2(bruto + bonif9 - descuentosPrestamo - otrosDescuentosNum);
+  const cargoMostrar = usaRespaldo
+    ? gratificacionCerrada.cargo || colaborador?.cargo_laboral?.cargo || "-"
+    : colaborador?.cargo_laboral?.cargo || "-";
+
+  const bcoMostrar = usaRespaldo
+    ? gratificacionCerrada.bco || "-"
+    : colaborador?.bco || "-";
+
+  const cuentaMostrar = usaRespaldo
+    ? gratificacionCerrada.nro_cuenta || "-"
+    : colaborador?.nro_cuenta || "-";
+
+  const fechaIngreso = usaRespaldo
+    ? gratificacionCerrada.fecha_ingreso || "-"
+    : colaborador?.contratos?.[0]?.fecha_inicio || "-";
+
+  const sueldo = usaRespaldo
+    ? toNumber(gratificacionCerrada.sueldo)
+    : toNumber(
+        colaborador?.sueldos?.[0]?.sueldo ??
+          colaborador?.sueldos?.[0]?.monto ??
+          colaborador?.sueldo ??
+          0,
+      );
+
+  const asigFam = usaRespaldo
+    ? toNumber(gratificacionCerrada.asignacion_familiar)
+    : toNumber(colaborador?.asignacion_familiar);
+
+  const otrosIngrNum = usaRespaldo
+    ? toNumber(gratificacionCerrada.otros_ingresos)
+    : toNumber(otrosIngresos);
+
+  // Cálculos de Gratificación (priorizan respaldo congelado si la semana está cerrada)
+  const computable = usaRespaldo
+    ? toNumber(gratificacionCerrada.computable)
+    : round2(sueldo + asigFam + otrosIngrNum);
+
+  const mesesNum = usaRespaldo
+    ? toNumber(gratificacionCerrada.meses_laborados)
+    : Math.min(Math.max(toNumber(mesesLaborados), 0), 6);
+
+  const diasLaborados = usaRespaldo
+    ? toNumber(gratificacionCerrada.dias_laborados)
+    : mesesNum * 30;
+
+  const bruto = usaRespaldo
+    ? toNumber(gratificacionCerrada.bruto)
+    : round2((computable / 2) * (mesesNum / 6));
+
+  const bonif9 = usaRespaldo
+    ? toNumber(gratificacionCerrada.bonif_9)
+    : round2(bruto * 0.09);
+
+  const descuentosPrestamo = usaRespaldo
+    ? toNumber(gratificacionCerrada.descuento_prestamos)
+    : round2(
+        prestamos.reduce((acc, pago) => acc + toNumber(pago.importe_cuota), 0),
+      );
+
+  const otrosDescuentosNum = usaRespaldo
+    ? toNumber(gratificacionCerrada.otros_descuentos)
+    : toNumber(otrosDescuentos);
+
+  const neta = usaRespaldo
+    ? toNumber(gratificacionCerrada.neta)
+    : round2(bruto + bonif9 - descuentosPrestamo - otrosDescuentosNum);
+
+  // Datos del colaborador congelados para el PDF Manifiesto seleccionado
+  const colaboradorPdf = usaRespaldo
+    ? {
+        ...colaborador,
+        empresa: gratificacionCerrada.empresa || colaborador?.empresa,
+        regimen: gratificacionCerrada.regimen || colaborador?.regimen,
+        apellidos_colaborador: apellidosMostrar,
+        nombre_colaborador: nombresMostrar,
+        dni_colaborador: dniMostrar,
+        bco: bcoMostrar,
+        nro_cuenta: cuentaMostrar,
+        cargo_laboral: {
+          ...(colaborador?.cargo_laboral || {}),
+          cargo: cargoMostrar,
+        },
+      }
+    : colaborador;
 
   const isSelectedPdf = selectDatosPdf.some(
     (item) => item.colaborador?.id === colaborador?.id,
@@ -123,7 +203,7 @@ const FilaPrincipalGratificaciones = ({
 
   const construirDatosFilaPdf = () => ({
     orden: index,
-    colaborador,
+    colaborador: colaboradorPdf,
     fechaIngreso,
     sueldo,
     asigFam,
@@ -250,7 +330,7 @@ const FilaPrincipalGratificaciones = ({
 
   // Guardar en backend al salir de cualquiera de los 3 inputs
   const handleSaveGratificacion = () => {
-    if (isFinalizado || !semana_id || !colaborador?.id) return;
+    if (isFinalizado || usaRespaldo || !semana_id || !colaborador?.id) return;
 
     const payload = {
       otros_ingresos: toNumber(otrosIngresos),
@@ -316,7 +396,7 @@ const FilaPrincipalGratificaciones = ({
           <Checkbox
             size="sm"
             color="warning"
-            aria-label={`Seleccionar a ${colaborador?.apellidos_colaborador} para PDF`}
+            aria-label={`Seleccionar a ${apellidosMostrar} para PDF`}
             isSelected={isSelectedPdf}
             onValueChange={handleTogglePdf}
             classNames={{ wrapper: "m-0" }}
@@ -333,18 +413,18 @@ const FilaPrincipalGratificaciones = ({
       <td className={`${tdClass} whitespace-nowrap`}>PEQUEÑA EMPRESA</td>
 
       {/* 3. DOC. */}
-      <td className={tdClass}>{colaborador?.dni_colaborador || "-"}</td>
+      <td className={tdClass}>{dniMostrar}</td>
 
       {/* 4. APELLIDOS Y NOMBRES */}
       <td className={`${tdNameClass} whitespace-nowrap`}>
         <span className="text-slate-800 font-medium uppercase">
-          {colaborador?.apellidos_colaborador} {colaborador?.nombre_colaborador}
+          {apellidosMostrar} {nombresMostrar}
         </span>
       </td>
 
       {/* 5. CARGO */}
       <td className={`${tdClass} whitespace-nowrap uppercase`}>
-        {colaborador?.cargo_laboral?.cargo || "-"}
+        {cargoMostrar}
       </td>
 
       {/* 6. FECHA DE INGRESO */}
@@ -365,7 +445,7 @@ const FilaPrincipalGratificaciones = ({
       {/* 9. OTROS INGR. (Editable) */}
       <td className={`${tdClass} bg-amber-50/80 max-w-[95px]`}>
         <Input
-          isDisabled={isFinalizado}
+          isDisabled={isFinalizado || usaRespaldo}
           type="text"
           onInput={onInputPrice}
           placeholder="0.00"
@@ -385,7 +465,7 @@ const FilaPrincipalGratificaciones = ({
       {/* 11. MESES LABORADOS (Editable) */}
       <td className={`${tdClass} bg-amber-50/80 max-w-[75px]`}>
         <Input
-          isDisabled={isFinalizado}
+          isDisabled={isFinalizado || usaRespaldo}
           type="text"
           onInput={onInputNumber}
           placeholder="0"
@@ -418,7 +498,7 @@ const FilaPrincipalGratificaciones = ({
       {/* 16. OTROS DESCUENTOS (Editable) */}
       <td className={`${tdClass} bg-amber-50/80 max-w-[95px]`}>
         <Input
-          isDisabled={isFinalizado}
+          isDisabled={isFinalizado || usaRespaldo}
           type="text"
           onInput={onInputPrice}
           placeholder="0.00"
@@ -441,12 +521,10 @@ const FilaPrincipalGratificaciones = ({
       </td>
 
       {/* 18. BANCO */}
-      <td className={`${tdClass} uppercase`}>{colaborador?.bco || "-"}</td>
+      <td className={`${tdClass} uppercase`}>{bcoMostrar}</td>
 
       {/* 19. N° CUENTA */}
-      <td className={`${tdLastClass} whitespace-nowrap`}>
-        {colaborador?.nro_cuenta || "-"}
-      </td>
+      <td className={`${tdLastClass} whitespace-nowrap`}>{cuentaMostrar}</td>
     </tr>
   );
 };

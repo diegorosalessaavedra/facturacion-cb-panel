@@ -11,7 +11,8 @@ const FilaPrincipal = ({
   index = 0,
   colaborador,
   totales,
-  prestamos,
+  prestamos = [],
+  semanaCerrada = null,
   handleColaboradorClick,
   totalSemanas,
   onTotalesCalculados,
@@ -20,26 +21,59 @@ const FilaPrincipal = ({
   isSelectedPdf = false,
   onTogglePdf,
 }) => {
-  const [tardanza, setTardanza] = useState(totales?.descuento_tardanza ?? 0);
-  const lastSavedValue = useRef(String(totales?.descuento_tardanza ?? 0));
+  const usaSemanaCerrada = Boolean(isFinalizado && semanaCerrada);
+
+  const valorTardanzaOrigen = usaSemanaCerrada
+    ? (semanaCerrada?.descuento_tardanza ?? 0)
+    : (totales?.descuento_tardanza ?? 0);
+
+  const [tardanza, setTardanza] = useState(valorTardanzaOrigen);
+  const lastSavedValue = useRef(String(valorTardanzaOrigen));
 
   useEffect(() => {
-    const valorInicial = totales?.descuento_tardanza ?? 0;
-    setTardanza(valorInicial);
-    lastSavedValue.current = String(valorInicial);
-  }, [totales?.descuento_tardanza]);
+    setTardanza(valorTardanzaOrigen);
+    lastSavedValue.current = String(valorTardanzaOrigen);
+  }, [valorTardanzaOrigen]);
 
-  const esAdministrativo =
-    colaborador?.cargo_laboral?.agrupacion_cargo === "ADMINISTRATIVOS";
-  const nombreGrupo = colaborador?.cargo_laboral?.agrupacion_cargo || "-";
+  // Datos del colaborador (congelados si la semana está cerrada)
+  const regimenMostrar = usaSemanaCerrada
+    ? semanaCerrada?.regimen || colaborador?.regimen || "-"
+    : colaborador?.regimen || "-";
+
+  const nombreGrupo = usaSemanaCerrada
+    ? semanaCerrada?.agrupacion_cargo ||
+      colaborador?.cargo_laboral?.agrupacion_cargo ||
+      "-"
+    : colaborador?.cargo_laboral?.agrupacion_cargo || "-";
+
+  const esAdministrativo = nombreGrupo === "ADMINISTRATIVOS";
   const chipBg = esAdministrativo
     ? "bg-purple-100 border-purple-200"
     : "bg-orange-100 border-orange-200";
   const chipText = esAdministrativo ? "text-purple-700" : "text-orange-700";
 
-  const salarioBruto = Number(totales?.salario_total || 0);
-  const asigFamiliar = Number(colaborador?.asignacion_familiar || 0);
+  const apellidosMostrar = usaSemanaCerrada
+    ? semanaCerrada?.apellidos_colaborador || colaborador?.apellidos_colaborador
+    : colaborador?.apellidos_colaborador;
 
+  const nombresMostrar = usaSemanaCerrada
+    ? semanaCerrada?.nombre_colaborador || colaborador?.nombre_colaborador
+    : colaborador?.nombre_colaborador;
+
+  const dniMostrar = usaSemanaCerrada
+    ? semanaCerrada?.dni_colaborador || "-"
+    : colaborador?.dni_colaborador || "-";
+
+  const bcoMostrar = usaSemanaCerrada
+    ? semanaCerrada?.bco || "-"
+    : colaborador?.bco || "-";
+
+  const cuentaMostrar = usaSemanaCerrada
+    ? semanaCerrada?.nro_cuenta || "-"
+    : colaborador?.nro_cuenta || "-";
+
+  // Cálculos en vivo (solo usados si NO hay semana cerrada)
+  const asigFamiliar = Number(colaborador?.asignacion_familiar || 0);
   const pensionEncontrada = [
     colaborador?.afp_integra,
     colaborador?.afp_prima,
@@ -49,32 +83,48 @@ const FilaPrincipal = ({
     colaborador?.onp,
   ].find((monto) => Number(monto) > 0);
 
-  const porcentajePension = Number(pensionEncontrada || 0);
   const divisorSemanas = Number(totalSemanas) > 0 ? Number(totalSemanas) : 4;
 
-  const montoAsignacionFamiliar = esAdministrativo
-    ? asigFamiliar / divisorSemanas
-    : asigFamiliar / 4;
+  // Montos efectivos (priorizan SemanaCerrada cuando está cerrada)
+  const salarioBruto = usaSemanaCerrada
+    ? Number(semanaCerrada?.ingreso_bruto || 0)
+    : Number(totales?.salario_total || 0);
+
+  const montoAsignacionFamiliar = usaSemanaCerrada
+    ? Number(semanaCerrada?.asignacion_familiar || 0)
+    : esAdministrativo
+      ? asigFamiliar / divisorSemanas
+      : asigFamiliar / 4;
+
+  const porcentajePension = usaSemanaCerrada
+    ? Number(semanaCerrada?.porcentaje_pension || 0)
+    : Number(pensionEncontrada || 0);
 
   const salarioAfp = salarioBruto + montoAsignacionFamiliar;
-  const montoPension = (salarioAfp * porcentajePension) / 100;
+  const montoPension = usaSemanaCerrada
+    ? Number(semanaCerrada?.onp_afp || 0)
+    : (salarioAfp * porcentajePension) / 100;
 
-  const descuentos = prestamos.reduce(
-    (acc, pago) => acc + Number(pago.importe_cuota || 0),
-    0,
-  );
+  const descuentos = usaSemanaCerrada
+    ? Number(semanaCerrada?.descuento || 0)
+    : prestamos.reduce((acc, pago) => acc + Number(pago.importe_cuota || 0), 0);
 
-  const descuentos_5ta =
-    Number(periodo5ta?.retencion_5ta || 0) / divisorSemanas;
-  const descuentos_tardanza = Number(tardanza || 0);
+  const descuentos_5ta = usaSemanaCerrada
+    ? Number(semanaCerrada?.descuento_5ta || 0)
+    : Number(periodo5ta?.retencion_5ta || 0) / divisorSemanas;
 
-  const totalPorPagar =
-    salarioBruto +
-    montoAsignacionFamiliar -
-    montoPension -
-    descuentos -
-    descuentos_5ta -
-    descuentos_tardanza;
+  const descuentos_tardanza = usaSemanaCerrada
+    ? Number(semanaCerrada?.descuento_tardanza || 0)
+    : Number(tardanza || 0);
+
+  const totalPorPagar = usaSemanaCerrada
+    ? Number(semanaCerrada?.total_pagar || 0)
+    : salarioBruto +
+      montoAsignacionFamiliar -
+      montoPension -
+      descuentos -
+      descuentos_5ta -
+      descuentos_tardanza;
 
   useEffect(() => {
     if (onTotalesCalculados) {
@@ -100,6 +150,8 @@ const FilaPrincipal = ({
   ]);
 
   const patchTotales = () => {
+    if (isFinalizado || usaSemanaCerrada) return;
+
     if (!totales?.id) {
       toast.error("No hay datos en el tareo");
       return;
@@ -142,7 +194,7 @@ const FilaPrincipal = ({
           <Checkbox
             size="sm"
             color="warning"
-            aria-label={`Seleccionar a ${colaborador?.apellidos_colaborador} para PDF`}
+            aria-label={`Seleccionar a ${apellidosMostrar} para PDF`}
             isSelected={isSelectedPdf}
             onValueChange={(checked) =>
               onTogglePdf && onTogglePdf(colaborador, index, checked)
@@ -152,7 +204,7 @@ const FilaPrincipal = ({
         </div>
       </td>
 
-      <td className={tdClass}>{colaborador.regimen}</td>
+      <td className={tdClass}>{regimenMostrar}</td>
       <td className={tdClass}>
         <Chip
           size="sm"
@@ -176,16 +228,17 @@ const FilaPrincipal = ({
             className="cursor-pointer text-slate-700 hover:text-amber-600 hover:underline transition-colors block w-full"
             onClick={() => handleColaboradorClick(colaborador.id)}
           >
-            {colaborador?.apellidos_colaborador}{" "}
-            {colaborador?.nombre_colaborador}
+            {apellidosMostrar} {nombresMostrar}
           </span>
         </Tooltip>
       </td>
-      <td className={tdClass}>{colaborador?.dni_colaborador || "-"}</td>
-      <td className={tdClass}>{colaborador?.bco || "-"}</td>
-      <td className={tdClass}>{colaborador?.nro_cuenta || "-"}</td>
+      <td className={tdClass}>{dniMostrar}</td>
+      <td className={tdClass}>{bcoMostrar}</td>
+      <td className={tdClass}>{cuentaMostrar}</td>
       <td className={tdClass}>
-        {totales?.salario_total ? renderMoney(salarioBruto) : "-"}
+        {usaSemanaCerrada || totales?.salario_total
+          ? renderMoney(salarioBruto)
+          : "-"}
       </td>
       <td className={tdClass}>{renderMoney(montoAsignacionFamiliar)}</td>
       <td className={tdClass}>
@@ -199,12 +252,12 @@ const FilaPrincipal = ({
       </td>
       <td className={tdClass}>{renderMoney(descuentos_5ta)}</td>
       <td className={tdClass}>{renderMoney(descuentos)}</td>
-      <td className={`${tdClass}  max-w-[120px]`}>
+      <td className={`${tdClass} max-w-[120px]`}>
         <Input
-          isDisabled={isFinalizado || !totales?.id}
+          isDisabled={isFinalizado || usaSemanaCerrada || !totales?.id}
           type="text"
           placeholder="0"
-          value={String(tardanza)}
+          value={String(usaSemanaCerrada ? descuentos_tardanza : tardanza)}
           onChange={(e) => setTardanza(e.target.value)}
           onBlur={patchTotales}
           size="sm"

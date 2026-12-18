@@ -19,7 +19,8 @@ const TbodyValidacionGratificaciones = ({
   semana_id,
   gratificacion,
   prestamos = [],
-  isFinalizado,
+  gratificacionCerrada = null,
+  isFinalizado = false,
   setSelectDatosText,
 }) => {
   const [dataValidacionTxt, setDataValidacionTxt] = useState(null);
@@ -28,59 +29,29 @@ const TbodyValidacionGratificaciones = ({
 
   const tdClass = "border-b border-slate-200 p-2 text-center h-[38px] bg-white";
 
-  const existeGratificacion = Boolean(gratificacion?.id);
+  const usaRespaldo = Boolean(isFinalizado && gratificacionCerrada);
+  const existeGratificacion = usaRespaldo || Boolean(gratificacion?.id);
 
-  const actualizarArregloGlobal = (estadoMasivo, datosValidacion) => {
-    setSelectDatosText((prev) => {
-      const prevArray = Array.isArray(prev) ? prev : [];
-
-      if (estadoMasivo) {
-        const existe = prevArray.some(
-          (item) => item.colaborador.id === colaborador.id,
-        );
-
-        if (existe) {
-          return prevArray.map((item) =>
-            item.colaborador.id === colaborador.id
-              ? { dataValidacionTxt: datosValidacion, colaborador }
-              : item,
-          );
-        }
-
-        return [
-          ...prevArray,
-          { dataValidacionTxt: datosValidacion, colaborador },
-        ];
+  // Congela los datos personales y bancarios del colaborador para el TXT BCP cuando está cerrada
+  const colaboradorEfectivo = usaRespaldo
+    ? {
+        ...colaborador,
+        empresa: gratificacionCerrada.empresa || colaborador?.empresa,
+        regimen: gratificacionCerrada.regimen || colaborador?.regimen,
+        apellidos_colaborador:
+          gratificacionCerrada.apellidos_colaborador ||
+          colaborador?.apellidos_colaborador,
+        nombre_colaborador:
+          gratificacionCerrada.nombre_colaborador ||
+          colaborador?.nombre_colaborador,
+        dni_colaborador:
+          gratificacionCerrada.dni_colaborador || colaborador?.dni_colaborador,
+        bco: gratificacionCerrada.bco || colaborador?.bco,
+        nro_cuenta: gratificacionCerrada.nro_cuenta || colaborador?.nro_cuenta,
       }
+    : colaborador;
 
-      return prevArray.filter((item) => item.colaborador.id !== colaborador.id);
-    });
-  };
-
-  useEffect(() => {
-    if (!semana_id || !colaborador?.id) return;
-
-    const urlValidacion = `${API}/validacion-planilla-txt/${semana_id}/${colaborador.id}`;
-    axios
-      .get(urlValidacion, config)
-      .then((res) => {
-        const validacionData = res.data.validacion;
-        setDataValidacionTxt(validacionData);
-
-        if (validacionData) {
-          setIsValidado(validacionData.validacion);
-          setIsPagoMasivo(validacionData.enviar_pago_masivo);
-
-          actualizarArregloGlobal(
-            validacionData.enviar_pago_masivo,
-            validacionData,
-          );
-        }
-      })
-      .catch((err) => console.error("Error cargando validación txt:", err));
-  }, [semana_id, colaborador?.id]);
-
-  // Cálculos de Gratificación idénticos a FilaPrincipalGratificaciones
+  // Cálculos de Gratificación (priorizan gratificacionCerrada.neta si la semana está cerrada)
   const sueldo = toNumber(
     colaborador?.sueldos?.[0]?.sueldo ??
       colaborador?.sueldos?.[0]?.monto ??
@@ -107,14 +78,97 @@ const TbodyValidacionGratificaciones = ({
   );
   const otrosDescuentos = toNumber(gratificacion?.otros_descuentos);
 
-  const neta = round2(bruto + bonif9 - descuentosPrestamo - otrosDescuentos);
+  const neta = usaRespaldo
+    ? round2(gratificacionCerrada.neta)
+    : round2(bruto + bonif9 - descuentosPrestamo - otrosDescuentos);
 
-  // Si la neta cambia mientras ya estaba validado o en pago masivo, sincroniza el monto automáticamente
+  const actualizarArregloGlobal = (estadoMasivo, datosValidacion) => {
+    if (!setSelectDatosText || !colaboradorEfectivo?.id) return;
+
+    const datosNormalizados = datosValidacion
+      ? {
+          ...datosValidacion,
+          monto: usaRespaldo ? neta : round2(datosValidacion.monto ?? neta),
+        }
+      : null;
+
+    setSelectDatosText((prev) => {
+      const prevArray = Array.isArray(prev) ? prev : [];
+
+      if (estadoMasivo) {
+        const existe = prevArray.some(
+          (item) => item.colaborador.id === colaboradorEfectivo.id,
+        );
+
+        if (existe) {
+          return prevArray.map((item) =>
+            item.colaborador.id === colaboradorEfectivo.id
+              ? {
+                  dataValidacionTxt: datosNormalizados,
+                  colaborador: colaboradorEfectivo,
+                }
+              : item,
+          );
+        }
+
+        return [
+          ...prevArray,
+          {
+            dataValidacionTxt: datosNormalizados,
+            colaborador: colaboradorEfectivo,
+          },
+        ];
+      }
+
+      return prevArray.filter(
+        (item) => item.colaborador.id !== colaboradorEfectivo.id,
+      );
+    });
+  };
+
+  useEffect(() => {
+    if (!semana_id || !colaborador?.id) return;
+    let isMounted = true;
+
+    const urlValidacion = `${API}/validacion-planilla-txt/${semana_id}/${colaborador.id}`;
+    axios
+      .get(urlValidacion, config)
+      .then((res) => {
+        if (!isMounted) return;
+        const validacionData = res.data.validacion;
+        setDataValidacionTxt(validacionData);
+
+        if (validacionData) {
+          setIsValidado(validacionData.validacion);
+          setIsPagoMasivo(validacionData.enviar_pago_masivo);
+
+          actualizarArregloGlobal(
+            validacionData.enviar_pago_masivo,
+            validacionData,
+          );
+        }
+      })
+      .catch((err) => console.error("Error cargando validación txt:", err));
+
+    return () => {
+      isMounted = false;
+    };
+  }, [semana_id, colaborador?.id, gratificacion?.id]);
+
+  // Mantiene sincronizado selectDatosText si la semana se cierra o cambia el respaldo cargado
+  useEffect(() => {
+    if (!dataValidacionTxt) return;
+    actualizarArregloGlobal(isPagoMasivo, dataValidacionTxt);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [usaRespaldo, neta, gratificacionCerrada?.id]);
+
+  // Si la neta cambia en vivo mientras ya estaba validado o en pago masivo, sincroniza el monto automáticamente
   useEffect(() => {
     if (
       !existeGratificacion ||
       !dataValidacionTxt?.id ||
       isFinalizado ||
+      usaRespaldo ||
       (!isValidado && !isPagoMasivo)
     ) {
       return;
@@ -145,7 +199,7 @@ const TbodyValidacionGratificaciones = ({
         );
       })
       .catch((err) => console.error("Error sincronizando monto TXT:", err));
-  }, [neta, existeGratificacion]);
+  }, [neta, existeGratificacion, isFinalizado, usaRespaldo]);
 
   const handlePatch = (nuevoValidacion, nuevoPagoMasivo) => {
     if (!existeGratificacion) {
