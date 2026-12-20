@@ -327,7 +327,7 @@ const TablaPlantilla = ({
                             size="sm"
                             onPress={() => handleOpenModalPagado(semana)}
                           >
-                            PAGADO
+                            FINALIZAR
                           </Button>
                         )}
 

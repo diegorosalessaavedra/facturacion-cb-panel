@@ -24,7 +24,7 @@ const ResumenPlanilla = () => {
 
   const [dataFiltros, setDataFiltros] = useState({
     empresa: new Set(["Granjas Peruanas"]),
-    regimen: new Set(["TRABAJADOR EN PLANILLA"]),
+    regimen: new Set(["PLANILLA"]),
   });
   const [selectModal, setSelectModal] = useState("");
   const [selectColaborador, setSelectColaborador] = useState(new Set([]));

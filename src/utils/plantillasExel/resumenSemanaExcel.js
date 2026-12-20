@@ -234,7 +234,7 @@ export const generarExcelResumenPlanilla = (colaboradores, dataSemana) => {
           const esAdministrativo =
             colab.cargo_laboral?.agrupacion_cargo === "ADMINISTRATIVOS" ||
             colab.cargo_laboral_id === 2;
-          const grupo = esAdministrativo ? "ADMINISTRATIVOS" : "OPERATIVOS";
+          const grupo = esAdministrativo ? "ADM" : "OP";
 
           const nombreCompleto =
             `${colab.apellidos_colaborador || ""} ${colab.nombre_colaborador || ""}`.trim();
@@ -277,7 +277,7 @@ export const generarExcelResumenPlanilla = (colaboradores, dataSemana) => {
 
         // --- FILA FINAL: TOTALES ---
         wsData.push([
-          { v: "TOTALES GENERALES:", t: "s", s: STYLES.TOTAL_LABEL }, // REGIMEN (Esta y las sigs 5 celdas se combinarán)
+          { v: "TOTALES", t: "s", s: STYLES.TOTAL_LABEL }, // REGIMEN (Esta y las sigs 5 celdas se combinarán)
           { v: "", t: "s", s: STYLES.TOTAL_LABEL }, // GRUPO
           { v: "", t: "s", s: STYLES.TOTAL_LABEL }, // APELLIDOS
           { v: "", t: "s", s: STYLES.TOTAL_LABEL }, // DNI
@@ -305,7 +305,7 @@ export const generarExcelResumenPlanilla = (colaboradores, dataSemana) => {
         ws["!merges"] = [
           { s: { r: 0, c: 0 }, e: { r: 0, c: 12 } }, // Título ocupa de A a M
           { s: { r: 1, c: 0 }, e: { r: 1, c: 12 } }, // Subtítulo ocupa de A a M
-          { s: { r: rowTotalesIndex, c: 0 }, e: { r: rowTotalesIndex, c: 5 } }, // Texto "TOTALES GENERALES" ocupa columnas A hasta F
+          { s: { r: rowTotalesIndex, c: 0 }, e: { r: rowTotalesIndex, c: 5 } }, // Texto "TOTALES" ocupa columnas A hasta F
         ];
 
         // Ajustar anchos de columnas

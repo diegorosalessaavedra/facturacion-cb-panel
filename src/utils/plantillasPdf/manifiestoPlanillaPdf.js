@@ -146,7 +146,7 @@ export const generarPDFManifiestoPlanilla = (
   const foot = [
     [
       {
-        content: "TOTALES GENERALES",
+        content: "TOTALES",
         colSpan: 7,
         styles: {
           halign: "center",

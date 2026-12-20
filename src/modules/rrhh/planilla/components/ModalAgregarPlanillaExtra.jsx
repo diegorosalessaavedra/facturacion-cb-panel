@@ -16,7 +16,6 @@ import config from "../../../../utils/getToken";
 const TIPOS_SEMANA_EXTRA = [
   { key: "CTS", label: "CTS" },
   { key: "GRATIFICACIONES", label: "GRATIFICACIONES" },
-  { key: "OTROS", label: "OTROS" },
 ];
 
 const ModalAgregarPlanillaExtra = ({

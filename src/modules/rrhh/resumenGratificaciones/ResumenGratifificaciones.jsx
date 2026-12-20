@@ -21,7 +21,7 @@ const ResumenGratifificaciones = () => {
 
   const [dataFiltros, setDataFiltros] = useState({
     empresa: new Set(["Granjas Peruanas"]),
-    regimen: new Set(["TRABAJADOR EN PLANILLA"]),
+    regimen: new Set(["PLANILLA"]),
   });
 
   // Estado exclusivo para filtrar la tabla desde el Autocomplete
@@ -103,8 +103,6 @@ const ResumenGratifificaciones = () => {
       (col) => String(col.id) === String(filtroColaborador),
     );
   }, [colaboradores, filtroColaborador]);
-
-  console.log(selectDatosText);
 
   return (
     <main className="w-full h-screen bg-slate-50 p-4 md:pt-[90px] overflow-hidden flex flex-col">

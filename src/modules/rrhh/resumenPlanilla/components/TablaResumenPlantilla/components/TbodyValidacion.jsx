@@ -32,7 +32,6 @@ const TbodyValidacion = ({
 
   const usaSemanaCerrada = Boolean(isFinalizado && semanaCerrada);
 
-  // Congela los datos bancarios y personales del colaborador para el TXT BCP si la semana está cerrada
   const colaboradorEfectivo = usaSemanaCerrada
     ? {
         ...colaborador,

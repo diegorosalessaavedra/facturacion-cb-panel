@@ -150,7 +150,7 @@ const FiltroPrestamos = ({
             isDisabled={totalSeleccionados === 0}
           >
             <FileText size={16} />
-            TXT BCP
+            DESCARGAR TXT
           </Button>
         </div>
       </div>

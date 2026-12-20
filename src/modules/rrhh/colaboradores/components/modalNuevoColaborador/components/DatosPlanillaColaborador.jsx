@@ -30,11 +30,8 @@ const DatosPlanillaColaborador = ({ register }) => {
             radius="sm"
             size="sm"
           >
-            <SelectItem
-              key="TRABAJADOR EN PLANILLA"
-              value="TRABAJADOR EN PLANILLA"
-            >
-              TRABAJADOR EN PLANILLA
+            <SelectItem key="PLANILLA" value="PLANILLA">
+              PLANILLA
             </SelectItem>
             <SelectItem key="LOCADORES" value="LOCADORES">
               LOCADORES
@@ -49,6 +46,7 @@ const DatosPlanillaColaborador = ({ register }) => {
             label="Asignación Familiar"
             placeholder="..."
             {...register("asignacion_familiar")}
+            startContent={<span className="text-sm font-bold">S/</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -62,6 +60,7 @@ const DatosPlanillaColaborador = ({ register }) => {
             label="AFP Integra"
             placeholder="..."
             {...register("afp_integra")}
+            startContent={<span className="text-sm font-bold">%</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -79,6 +78,7 @@ const DatosPlanillaColaborador = ({ register }) => {
             label="AFP Prima"
             placeholder="..."
             {...register("afp_prima")}
+            startContent={<span className="text-sm font-bold">%</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -92,6 +92,7 @@ const DatosPlanillaColaborador = ({ register }) => {
             label="AFP Profuturo"
             placeholder="..."
             {...register("afp_profuturo")}
+            startContent={<span className="text-sm font-bold">%</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -105,6 +106,7 @@ const DatosPlanillaColaborador = ({ register }) => {
             label="AFP Habitat"
             placeholder="..."
             {...register("afp_habitat")}
+            startContent={<span className="text-sm font-bold">%</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -122,6 +124,7 @@ const DatosPlanillaColaborador = ({ register }) => {
             label="ONP"
             placeholder="..."
             {...register("onp")}
+            startContent={<span className="text-sm font-bold">%</span>}
             radius="sm"
             size="sm"
             onInput={onInputNumber}
@@ -162,6 +165,7 @@ const DatosPlanillaColaborador = ({ register }) => {
             label="Valor Diario"
             placeholder="..."
             {...register("valor_diario")}
+            startContent={<span className="text-sm font-bold">S/</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -175,6 +179,7 @@ const DatosPlanillaColaborador = ({ register }) => {
             label="Bono Extraordinario (Aeropuerto y Viajes) - L y J"
             placeholder="..."
             {...register("bono_extraordinario")}
+            startContent={<span className="text-sm font-bold">S/</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -185,9 +190,10 @@ const DatosPlanillaColaborador = ({ register }) => {
             labelPlacement="outside"
             type="text"
             variant="bordered"
-            label="Valor por Hora Ordinaria"
+            label="Valor por Hora"
             placeholder="..."
             {...register("valor_por_hora")}
+            startContent={<span className="text-sm font-bold">S/</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}

@@ -86,11 +86,8 @@ const FiltroResumenPlanilla = ({
             setDataFiltros({ ...dataFiltros, regimen: keys })
           }
         >
-          <SelectItem
-            key="TRABAJADOR EN PLANILLA"
-            textValue="TRABAJADOR EN PLANILLA"
-          >
-            <p className="text-[11px]">TRABAJADOR EN PLANILLA</p>
+          <SelectItem key="PLANILLA" textValue="PLANILLA">
+            <p className="text-[11px]">PLANILLA</p>
           </SelectItem>
           <SelectItem key="LOCADORES" textValue="LOCADORES">
             <p className="text-[11px]">LOCADORES</p>
@@ -133,7 +130,7 @@ const FiltroResumenPlanilla = ({
           isDisabled={totalSeleccionados === 0}
         >
           <FileText size={16} />
-          TXT BCP
+          DESCARGAR TXT
         </Button>
       </div>
 

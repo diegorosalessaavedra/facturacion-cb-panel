@@ -137,7 +137,7 @@ const GrupoColaboradorAdministrativo = ({
         <td className="border-r border-slate-300 p-1">{sumHoras}</td>
         <td className="border-r border-slate-300 p-1">{sumMinutos}</td>
         <td className="border-r border-slate-300 p-1 text-blue-400">
-          {sumTurnos.toFixed(2)}
+          {sumTurnos}
         </td>
         <td className="border-r border-slate-300 p-1 text-teal-400">
           S/ {sumPlanilla.toFixed(2)}

@@ -211,7 +211,7 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
         totalesGrupo.totalPagar += totalPagar;
         totalesGrupo.adicionales += adicionales;
 
-        const grupo = esAdministrativo ? "ADMINISTRATIVOS" : "OPERATIVOS";
+        const grupo = esAdministrativo ? "ADM" : "OP";
         const nombreCompleto =
           `${colab.apellidos_colaborador || ""} ${colab.nombre_colaborador || ""}`.trim();
 
@@ -235,11 +235,10 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
         ];
       });
 
-      // --- FILA DE TOTALES GENERALES POR HOJA ---
       const footRows = [
         [
           {
-            content: "TOTALES GENERALES:",
+            content: "TOTALES",
             colSpan: 6,
             styles: {
               halign: "right",

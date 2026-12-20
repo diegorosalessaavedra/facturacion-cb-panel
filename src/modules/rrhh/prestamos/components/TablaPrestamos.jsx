@@ -112,7 +112,7 @@ const TablaPrestamos = ({
                 TIPO <br /> DESEMBOLSO
               </th>
               <th className="border-r border-slate-200 p-2 font-semibold uppercase text-[10px] tracking-wider text-slate-100">
-                TRABAJADOR
+                COLABORADOR
               </th>
               <th className="border-r border-slate-200 p-2 font-semibold uppercase text-[10px] tracking-wider text-slate-100">
                 DESEMBOLSO
@@ -251,7 +251,7 @@ const TablaPrestamos = ({
                           size="sm"
                           onPress={() => handleDescargarFormato(prestamo)}
                         >
-                          FORMATO <br /> CONTRATO
+                          CONTRATO
                         </Button>
                         <Button
                           className="min-h-10 bg-purple-800 text-slate-100 text-[10px] font-bold"

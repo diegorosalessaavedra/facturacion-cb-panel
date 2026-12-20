@@ -169,15 +169,15 @@ const ResumenGratificacionesHeader = ({
         {dataSemana && (
           <div className="relative z-10 shrink-0 w-full md:w-auto flex flex-wrap items-center justify-end gap-2">
             <Button
-              color="warning"
+              color="danger"
               variant="shadow"
               startContent={<FaFilePdf size={14} />}
               isDisabled={selectDatosPdf.length === 0}
-              className="font-bold text-slate-900 w-full md:w-auto"
+              className="font-bold bg-red-600 text-slate-100 w-full md:w-auto"
               size="sm"
               onPress={handleDescargarPdfManifiesto}
             >
-              PDF Manifiesto ({selectDatosPdf.length})
+              NOMINA ({selectDatosPdf.length})
             </Button>
 
             <Button

@@ -329,7 +329,7 @@ const TablaResumenPlantilla = ({
                 colSpan={7}
                 className="text-right font-extrabold pr-4 text-slate-100 rounded-bl-xl"
               >
-                TOTALES GENERALES:
+                TOTALES
               </td>
               <td className="text-center font-bold text-green-400 border-r border-slate-300">
                 {formatMoney(granTotal.bruto)}

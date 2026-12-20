@@ -32,11 +32,8 @@ const EditarDatosPlanillaColaborador = ({ register, selectColaborador }) => {
             radius="sm"
             size="sm"
           >
-            <SelectItem
-              key="TRABAJADOR EN PLANILLA"
-              value="TRABAJADOR EN PLANILLA"
-            >
-              TRABAJADOR EN PLANILLA
+            <SelectItem key="PLANILLA" value="PLANILLA">
+              PLANILLA
             </SelectItem>
             <SelectItem key="LOCADORES" value="LOCADORES">
               LOCADORES
@@ -52,6 +49,7 @@ const EditarDatosPlanillaColaborador = ({ register, selectColaborador }) => {
             placeholder="..."
             {...register("asignacion_familiar")}
             defaultValue={selectColaborador?.asignacion_familiar}
+            startContent={<span className="text-sm font-bold">S/</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -66,6 +64,7 @@ const EditarDatosPlanillaColaborador = ({ register, selectColaborador }) => {
             placeholder="..."
             {...register("afp_integra")}
             defaultValue={selectColaborador?.afp_integra}
+            startContent={<span className="text-sm font-bold">%</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -84,6 +83,7 @@ const EditarDatosPlanillaColaborador = ({ register, selectColaborador }) => {
             placeholder="..."
             {...register("afp_prima")}
             defaultValue={selectColaborador?.afp_prima}
+            startContent={<span className="text-sm font-bold">%</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -98,6 +98,7 @@ const EditarDatosPlanillaColaborador = ({ register, selectColaborador }) => {
             placeholder="..."
             {...register("afp_profuturo")}
             defaultValue={selectColaborador?.afp_profuturo}
+            startContent={<span className="text-sm font-bold">%</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -112,6 +113,7 @@ const EditarDatosPlanillaColaborador = ({ register, selectColaborador }) => {
             placeholder="..."
             {...register("afp_habitat")}
             defaultValue={selectColaborador?.afp_habitat}
+            startContent={<span className="text-sm font-bold">%</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -130,6 +132,7 @@ const EditarDatosPlanillaColaborador = ({ register, selectColaborador }) => {
             placeholder="..."
             {...register("onp")}
             defaultValue={selectColaborador?.onp}
+            startContent={<span className="text-sm font-bold">%</span>}
             radius="sm"
             size="sm"
             onInput={onInputNumber}
@@ -172,6 +175,7 @@ const EditarDatosPlanillaColaborador = ({ register, selectColaborador }) => {
             placeholder="..."
             {...register("valor_diario")}
             defaultValue={selectColaborador?.valor_diario}
+            startContent={<span className="text-sm font-bold">S/</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -186,6 +190,7 @@ const EditarDatosPlanillaColaborador = ({ register, selectColaborador }) => {
             placeholder="..."
             {...register("bono_extraordinario")}
             defaultValue={selectColaborador?.bono_extraordinario}
+            startContent={<span className="text-sm font-bold">S/</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}
@@ -196,10 +201,11 @@ const EditarDatosPlanillaColaborador = ({ register, selectColaborador }) => {
             labelPlacement="outside"
             type="text"
             variant="bordered"
-            label="Valor por Hora Ordinaria"
+            label="Valor por Hora"
             placeholder="..."
             {...register("valor_por_hora")}
             defaultValue={selectColaborador?.valor_por_hora}
+            startContent={<span className="text-sm font-bold">S/</span>}
             radius="sm"
             size="sm"
             onInput={onInputPrice}

@@ -32,7 +32,6 @@ const TbodyValidacionGratificaciones = ({
   const usaRespaldo = Boolean(isFinalizado && gratificacionCerrada);
   const existeGratificacion = usaRespaldo || Boolean(gratificacion?.id);
 
-  // Congela los datos personales y bancarios del colaborador para el TXT BCP cuando está cerrada
   const colaboradorEfectivo = usaRespaldo
     ? {
         ...colaborador,

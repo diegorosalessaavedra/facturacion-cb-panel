@@ -34,8 +34,8 @@ const obtenerTextosPago = (semana, mesName, yearName) => {
         titulo: "Confirmar Pago de Gratificación",
         articulo: "de la",
         etiqueta: detalle ? `Gratificación (${detalle})` : "Gratificación",
-        descripcion:
-          "Esta acción actualizará el estado de la planilla de gratificaciones en el sistema y no requiere adjuntar archivos en este paso.",
+        // descripcion:
+        //   "Esta acción actualizará el estado de la planilla de gratificaciones en el sistema y no requiere adjuntar archivos en este paso.",
       };
     }
 
@@ -44,8 +44,8 @@ const obtenerTextosPago = (semana, mesName, yearName) => {
         titulo: "Confirmar Pago de CTS",
         articulo: "de la",
         etiqueta: etiquetaMesAnio ? `CTS (${etiquetaMesAnio})` : "CTS",
-        descripcion:
-          "Esta acción actualizará el estado de la planilla de CTS en el sistema y no requiere adjuntar archivos en este paso.",
+        // descripcion:
+        //   "Esta acción actualizará el estado de la planilla de CTS en el sistema y no requiere adjuntar archivos en este paso.",
       };
 
     case "OTROS":
@@ -53,8 +53,8 @@ const obtenerTextosPago = (semana, mesName, yearName) => {
         titulo: "Confirmar Pago de Otros",
         articulo: "del periodo",
         etiqueta: etiquetaMesAnio ? `Otros (${etiquetaMesAnio})` : "Otros",
-        descripcion:
-          "Esta acción actualizará el estado de este periodo de otros pagos en el sistema y no requiere adjuntar archivos en este paso.",
+        // descripcion:
+        //   "Esta acción actualizará el estado de este periodo de otros pagos en el sistema y no requiere adjuntar archivos en este paso.",
       };
 
     case "NORMAL":
@@ -63,8 +63,8 @@ const obtenerTextosPago = (semana, mesName, yearName) => {
         titulo: "Confirmar Pago",
         articulo: "de la",
         etiqueta: `Semana ${semana?.numero_semana ?? ""}`.trim(),
-        descripcion:
-          "Esta acción actualizará el estado de la planilla en el sistema y no requiere adjuntar archivos en este paso.",
+        // descripcion:
+        //   "Esta acción actualizará el estado de la planilla en el sistema y no requiere adjuntar archivos en este paso.",
       };
   }
 };

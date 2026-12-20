@@ -141,8 +141,6 @@ const ResumenPlanillaHeader = ({
             </div>
 
             <p className="text-slate-300 text-sm font-medium">
-              Filtra y selecciona una semana para ingresar a la plantilla de la
-              planilla.{" "}
               {dias && dias.length > 0 && (
                 <span className="text-amber-400 text-[10px] font-bold ml-1">
                   {formatDateES(dias[0]?.dia_plantilla)} -{" "}
@@ -156,15 +154,15 @@ const ResumenPlanillaHeader = ({
         {dataSemana && (
           <div className="relative z-10 shrink-0 w-full md:w-auto flex flex-wrap items-center justify-end gap-2">
             <Button
-              color="warning"
+              color="danger"
               variant="shadow"
               startContent={<FaFilePdf size={14} />}
               isDisabled={selectDatosPdf.length === 0}
-              className="font-bold text-slate-900 w-full md:w-auto"
+              className="font-bold bg-red-600 text-slate-100 w-full md:w-auto"
               size="sm"
               onPress={handleDescargarPdfManifiesto}
             >
-              PDF Manifiesto ({selectDatosPdf.length})
+              NOMINA ({selectDatosPdf.length})
             </Button>
 
             <Button
