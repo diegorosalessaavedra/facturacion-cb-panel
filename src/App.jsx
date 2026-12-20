@@ -109,6 +109,11 @@ const AdministrarEliminacionContrato = lazy(
 const ColaboradoresDeBaja = lazy(
   () => import("./modules/rrhh/colaboradoresDeBaja/ColaboradoresDeBaja"),
 );
+
+const EliminarColaborador = lazy(
+  () => import("./modules/rrhh/colaboradores/EliminarColaborador"),
+);
+
 const CargoLaboral = lazy(
   () => import("./modules/rrhh/cargoLaboral/CargoLaboral"),
 );
@@ -473,6 +478,11 @@ function App() {
               </ProtectedRouteWrapper>
             }
           />
+          <Route
+            path="/rrhh/colaboradores/eliminar/:id"
+            element={<EliminarColaborador />}
+          />
+
           <Route
             path="/rrhh/cargo-laboral"
             element={

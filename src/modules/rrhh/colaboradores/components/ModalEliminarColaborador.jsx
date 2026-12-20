@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Button,
   Modal,
   ModalBody,
   ModalContent,
+  ModalFooter,
   ModalHeader,
+  Textarea,
 } from "@nextui-org/react";
 import axios from "axios";
 import { toast } from "sonner";
@@ -18,24 +20,47 @@ const ModalEliminarColaborador = ({
   handleFindColaboradores,
   selectColaborador,
 }) => {
+  const [motivo, setMotivo] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleDelete = () => {
+  // Limpia el motivo al cerrar el modal o cambiar de colaborador
+  useEffect(() => {
+    if (!isOpen) {
+      setMotivo("");
+    }
+  }, [isOpen, selectColaborador?.id]);
+
+  const handleSolicitarEliminacion = () => {
+    const motivoLimpio = motivo.trim();
+
+    if (!motivoLimpio) {
+      toast.error("Debe ingresar el motivo de la eliminación.");
+      return;
+    }
+
+    if (!selectColaborador?.id) return;
+
     setLoading(true);
-    const url = `${import.meta.env.VITE_URL_API}/rrhh/colaboradores/${
-      selectColaborador.id
-    }`;
+    const url = `${import.meta.env.VITE_URL_API}/rrhh/colaboradores/notificar-eliminacion/${selectColaborador.id}`;
+    const toastId = toast.loading("Enviando solicitud de eliminación...");
 
     axios
-      .delete(url, config)
-      .then(() => {
-        handleFindColaboradores(), onOpenChange(false);
-        toast.success(`El colaborador  se elimino correctamente`);
+      .post(url, { motivo: motivoLimpio }, config)
+      .then((res) => {
+        toast.success(
+          res.data?.message ||
+            "Solicitud enviada correctamente al gerente por correo.",
+          { id: toastId, duration: 5000 },
+        );
+        setMotivo("");
+        if (handleFindColaboradores) handleFindColaboradores();
+        onOpenChange(false);
       })
       .catch((err) => {
         toast.error(
           err?.response?.data?.message ||
-            "Hubo un error al eliminar al colaborador "
+            "Hubo un error al enviar la solicitud de eliminación.",
+          { id: toastId },
         );
       })
       .finally(() => setLoading(false));
@@ -47,40 +72,78 @@ const ModalEliminarColaborador = ({
       onOpenChange={onOpenChange}
       backdrop="blur"
       size="xl"
+      isDismissable={!loading}
     >
       <ModalContent>
-        <ModalHeader className="flex flex-col gap-1 text-base">
-          Eliminar colaborador {selectColaborador.nombre_colaborador}
-        </ModalHeader>
-        <ModalBody>
-          {loading && <Loading />}
-          <div className="w-full flex flex-col  gap-4">
-            <p>
-              ¿Estás seguro de que deseas eliminar al colaborador{" "}
-              <strong>
-                {selectColaborador.nombre_colaborador}{" "}
-                {selectColaborador.apellidos_colaborador}
-              </strong>
-              ? Esta acción no se puede deshacer y el colaborador será eliminado
-              permanentemente de la base de datos.
-            </p>
-            <div className="w-full flex items-center justify-end gap-3 p-4">
+        {(onClose) => (
+          <>
+            <ModalHeader className="flex flex-col gap-1 text-base font-bold text-slate-800">
+              Solicitar eliminación de colaborador
+            </ModalHeader>
+
+            <ModalBody>
+              {loading && <Loading />}
+
+              <div className="w-full flex flex-col gap-4">
+                <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-slate-700">
+                  <p>
+                    Se enviará una solicitud por correo al gerente para
+                    autorizar la eliminación de{" "}
+                    <strong className="text-slate-900">
+                      {selectColaborador?.apellidos_colaborador}{" "}
+                      {selectColaborador?.nombre_colaborador}
+                    </strong>{" "}
+                    {selectColaborador?.dni_colaborador && (
+                      <span>(DNI: {selectColaborador.dni_colaborador})</span>
+                    )}
+                    .
+                  </p>
+                  <p className="text-xs text-red-700 mt-1">
+                    El colaborador no será eliminado hasta que el gerente
+                    apruebe la solicitud.
+                  </p>
+                </div>
+
+                <Textarea
+                  label="Motivo de la eliminación"
+                  labelPlacement="outside"
+                  placeholder="Describa claramente por qué solicita eliminar a este colaborador..."
+                  variant="bordered"
+                  isRequired
+                  minRows={3}
+                  maxRows={6}
+                  value={motivo}
+                  onValueChange={setMotivo}
+                  isDisabled={loading}
+                />
+              </div>
+            </ModalBody>
+
+            <ModalFooter className="flex items-center justify-end gap-3">
               <Button
-                color="primary"
+                color="default"
+                variant="flat"
                 type="button"
+                isDisabled={loading}
                 onPress={() => {
-                  onOpenChange();
-                  reset();
+                  setMotivo("");
+                  onClose();
                 }}
               >
                 Cancelar
               </Button>
-              <Button color="danger" onPress={handleDelete}>
-                Eliminar
+              <Button
+                color="danger"
+                className="font-bold"
+                isLoading={loading}
+                isDisabled={loading || !motivo.trim()}
+                onPress={handleSolicitarEliminacion}
+              >
+                Enviar Solicitud
               </Button>
-            </div>
-          </div>
-        </ModalBody>
+            </ModalFooter>
+          </>
+        )}
       </ModalContent>
     </Modal>
   );

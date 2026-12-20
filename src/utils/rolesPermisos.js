@@ -232,6 +232,7 @@ export const ROUTE_PERMISSIONS = {
     ROLES.RRHH,
   ],
   "/rrhh/colaboradores/administrar-contrato/:id": [ROLES.GERENTE],
+  "/rrhh/colaboradores/eliminar/:id": [ROLES.GERENTE],
   "/rrhh/vacaciones": [ROLES.GERENTE, ROLES.CONTADOR, ROLES.RRHH],
   "/rrhh/colaboradores/solicitudes-vacaciones/:id": [ROLES.GERENTE],
   "/rrhh/calendario-planilla": [ROLES.GERENTE, ROLES.CONTADOR, ROLES.RRHH],
