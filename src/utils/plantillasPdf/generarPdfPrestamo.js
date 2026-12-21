@@ -95,7 +95,7 @@ export const generarPDFPrestamo = (prestamo) => {
     startY: currentY,
     margin: { left: margin, right: margin },
     theme: "grid",
-    head: [["DOC.", "N° DOCUMENTO", "TRABAJADOR", "N° CUENTA BCO", "IMPORTE"]],
+    head: [["DOC.", "N° DOCUMENTO", "TRABAJADOR", "N° CUENTA", "IMPORTE"]],
     body: [
       ["DNI", dniTrabajador, nombreTrabajador, nroCuenta, montoFormateado],
       [
