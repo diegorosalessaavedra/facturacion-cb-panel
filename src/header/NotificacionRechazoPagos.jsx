@@ -179,7 +179,7 @@ const NotificacionRechazoPagos = () => {
                           <h3 className="text-[13px] font-bold text-slate-800 flex items-center gap-1 leading-none">
                             Rechazo de Cobro
                           </h3>
-                          <p className="text-[9px] text-slate-600 font-medium flex items-center gap-1 mt-0.5">
+                          <p className="text-[10px] text-slate-600 font-medium flex items-center gap-1 mt-0.5">
                             <FaRegCalendarAlt className="opacity-70" />
                             Fecha de Pago:{" "}
                             <span className="font-semibold">
@@ -189,7 +189,7 @@ const NotificacionRechazoPagos = () => {
                             </span>
                           </p>
                         </div>
-                        <span className="text-[9px] text-slate-900 bg-amber-500 px-1.5 py-0.5 rounded-md border border-white/80 shadow-sm">
+                        <span className="text-[10px] text-slate-900 bg-amber-500 px-1.5 py-0.5 rounded-md border border-white/80 shadow-sm">
                           {formatDateTime(notificacion.createdAt)}
                         </span>
                       </div>
