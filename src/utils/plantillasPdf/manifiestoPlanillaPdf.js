@@ -211,7 +211,7 @@ export const generarPDFManifiestoPlanilla = (
         "APELLIDOS Y NOMBRES",
         "DNI",
         "BCO",
-        "N° CUENTA BCO",
+        "N° CUENTA",
         "+ BRUTO",
         "+ ASIG.\nFAM",
         "- ONP\nAFP",

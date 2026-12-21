@@ -142,7 +142,7 @@ const ResumenPlanillaHeader = ({
 
             <p className="text-slate-300 text-sm font-medium">
               {dias && dias.length > 0 && (
-                <span className="text-amber-400 text-[10px] font-bold ml-1">
+                <span className="text-amber-400 text-[11px] font-bold ml-1">
                   {formatDateES(dias[0]?.dia_plantilla)} -{" "}
                   {formatDateES(dias[dias.length - 1]?.dia_plantilla)}
                 </span>
