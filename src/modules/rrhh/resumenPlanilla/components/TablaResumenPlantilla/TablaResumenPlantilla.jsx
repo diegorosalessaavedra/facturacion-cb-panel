@@ -267,7 +267,7 @@ const TablaResumenPlantilla = ({
               <th className={thInfo}>APELLIDOS Y NOMBRES</th>
               <th className={thInfo}>DNI</th>
               <th className={thInfo}>BCO</th>
-              <th className={thInfo}>Nº CUENTA BCO</th>
+              <th className={thInfo}>Nº CUENTA</th>
               <th className={thFinance}>
                 <span className="text-sm">+</span> BRUTO
               </th>

@@ -179,7 +179,7 @@ export const generarExcelResumenPlanilla = (colaboradores, dataSemana) => {
           { v: "APELLIDOS Y NOMBRES", s: STYLES.HEADER_DARK },
           { v: "DNI", s: STYLES.HEADER_DARK },
           { v: "BCO", s: STYLES.HEADER_DARK },
-          { v: "Nº CUENTA BCO", s: STYLES.HEADER_DARK },
+          { v: "Nº CUENTA", s: STYLES.HEADER_DARK },
           { v: "BRUTO", s: STYLES.HEADER_GREEN },
           { v: "ASIG. FAM", s: STYLES.HEADER_GREEN },
           { v: "ONP - AFP", s: STYLES.HEADER_GREEN },

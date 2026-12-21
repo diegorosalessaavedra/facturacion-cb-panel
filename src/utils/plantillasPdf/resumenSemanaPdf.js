@@ -301,7 +301,7 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
             "APELLIDOS Y NOMBRES",
             "DNI",
             "BCO",
-            "Nº CUENTA BCO",
+            "Nº CUENTA",
             "+ BRUTO",
             "+ ASIG.\nFAM",
             "- ONP\nAFP",
