@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import TablaEncargados from "./components/TablaEncargados";
 import { Button, useDisclosure } from "@nextui-org/react";
 import axios from "axios";
+import { toast } from "sonner";
 import config from "../../../utils/getToken";
 import { FaPlus } from "react-icons/fa";
 import ModalNuevoEncargado from "./components/ModalNuevoEncargado";
@@ -17,6 +18,22 @@ const Encargados = () => {
     const url = `${import.meta.env.VITE_URL_API}/ajustes/encargado`;
 
     axios.get(url, config).then((res) => setEncargados(res.data.encargados));
+  };
+
+  const handleCambiarStatus = (encargado, status) => {
+    const url = `${import.meta.env.VITE_URL_API}/ajustes/encargado/${encargado.id}`;
+
+    axios
+      .patch(url, { status }, config)
+      .then(() => {
+        handleFindEncargados();
+        toast.success(
+          status === "active"
+            ? "El encargado se activó correctamente"
+            : "El encargado se desactivó correctamente",
+        );
+      })
+      .catch(() => toast.error("Hubo un error al cambiar el estado"));
   };
 
   useEffect(() => {
@@ -43,6 +60,7 @@ const Encargados = () => {
           onOpen={onOpen}
           setSelectModal={setSelectModal}
           setSelectedEncargado={setSelectedEncargado}
+          handleCambiarStatus={handleCambiarStatus}
         />
         {selectModal === "eliminar" && (
           <ModalEliminarEncargado

@@ -51,7 +51,7 @@ const CampoDatosProveedorOrdenCompra = ({
   const fetchEncargados = useCallback(
     async (cargo) => {
       try {
-        const url = `${apiBaseUrl}/ajustes/encargado?cargo=${cargo}`;
+        const url = `${apiBaseUrl}/ajustes/encargado?cargo=${cargo}&status=active`;
         const response = await axios.get(url, config);
         return response.data.encargados || [];
       } catch (error) {

@@ -15,6 +15,7 @@ import {
   selectClassNames,
 } from "../../../../../../assets/classNames";
 import config from "../../../../../../utils/getToken";
+import { conEncargadoActual } from "../../../../../../utils/conEncargadoActual";
 
 const CamposEditarDatosCliente = ({
   register,
@@ -33,7 +34,7 @@ const CamposEditarDatosCliente = ({
   const findvendedores = () => {
     const url = `${
       import.meta.env.VITE_URL_API
-    }/ajustes/encargado?cargo=Vendedor`;
+    }/ajustes/encargado?cargo=Vendedor&status=active`;
 
     axios.get(url, config).then((res) => setVendedores(res.data.encargados));
   };
@@ -237,7 +238,7 @@ const CamposEditarDatosCliente = ({
             })
           }
         >
-          {vendedores.map((vendedor) => (
+          {conEncargadoActual(vendedores, cotizacion.vendedor).map((vendedor) => (
             <SelectItem
               key={vendedor.nombre}
               value={vendedor.nombre}

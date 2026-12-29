@@ -1,4 +1,6 @@
 import {
+  Chip,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -14,6 +16,7 @@ const TablaEncargados = ({
   setSelectModal,
   encargados,
   setSelectedEncargado,
+  handleCambiarStatus,
 }) => {
   return (
     <Table
@@ -40,6 +43,9 @@ const TablaEncargados = ({
           CARGO
         </TableColumn>
         <TableColumn className=" text-xs text-white  bg-blue-700">
+          ESTADO
+        </TableColumn>
+        <TableColumn className=" text-xs text-white  bg-blue-700">
           ACCIONES{" "}
         </TableColumn>
       </TableHeader>
@@ -49,16 +55,39 @@ const TablaEncargados = ({
             <TableCell className="text-xs py-2">{index + 1}</TableCell>
             <TableCell className="text-xs py-2">{encargado.nombre}</TableCell>
             <TableCell className="text-xs py-2">{encargado.cargo}</TableCell>
+            <TableCell className="text-xs py-2">
+              <Chip
+                size="sm"
+                variant="flat"
+                color={encargado.status === "disabled" ? "danger" : "success"}
+              >
+                {encargado.status === "disabled" ? "Desactivado" : "Activo"}
+              </Chip>
+            </TableCell>
 
             <TableCell className="text-xs py-2">
-              <FaTrashAlt
-                className="text-lg text-red-500 cursor-pointer"
-                onClick={() => {
-                  setSelectModal("eliminar");
-                  setSelectedEncargado(encargado);
-                  onOpen();
-                }}
-              />
+              <div className="flex items-center gap-3">
+                <Switch
+                  size="sm"
+                  color="success"
+                  aria-label={`Activar o desactivar a ${encargado.nombre}`}
+                  isSelected={encargado.status !== "disabled"}
+                  onValueChange={(activo) =>
+                    handleCambiarStatus(
+                      encargado,
+                      activo ? "active" : "disabled",
+                    )
+                  }
+                />
+                <FaTrashAlt
+                  className="text-lg text-red-500 cursor-pointer"
+                  onClick={() => {
+                    setSelectModal("eliminar");
+                    setSelectedEncargado(encargado);
+                    onOpen();
+                  }}
+                />
+              </div>
             </TableCell>
           </TableRow>
         ))}

@@ -16,6 +16,7 @@ import {
 import { getTodayDate } from "../../../../../../assets/getTodayDate";
 import axios from "axios";
 import config from "../../../../../../utils/getToken";
+import { conEncargadoActual } from "../../../../../../utils/conEncargadoActual";
 
 const CampoDatosProveedorOrdenCompra = ({
   setSelectModal,
@@ -37,7 +38,7 @@ const CampoDatosProveedorOrdenCompra = ({
   const findAprobados = () => {
     const url = `${
       import.meta.env.VITE_URL_API
-    }/ajustes/encargado?cargo=Autorizado`;
+    }/ajustes/encargado?cargo=Autorizado&status=active`;
 
     axios.get(url, config).then((res) => setAutorizados(res.data.encargados));
   };
@@ -45,7 +46,7 @@ const CampoDatosProveedorOrdenCompra = ({
   const findCompradores = () => {
     const url = `${
       import.meta.env.VITE_URL_API
-    }/ajustes/encargado?cargo=Comprador`;
+    }/ajustes/encargado?cargo=Comprador&status=active`;
 
     axios.get(url, config).then((res) => setCompradores(res.data.encargados));
   };
@@ -294,7 +295,7 @@ const CampoDatosProveedorOrdenCompra = ({
             })
           }
         >
-          {autorizados.map((autorizado) => (
+          {conEncargadoActual(autorizados, ordenCompra.autorizado).map((autorizado) => (
             <SelectItem
               key={autorizado.nombre}
               value={autorizado.nombre}
@@ -323,7 +324,7 @@ const CampoDatosProveedorOrdenCompra = ({
             })
           }
         >
-          {compradores.map((comprador) => (
+          {conEncargadoActual(compradores, ordenCompra.comprador).map((comprador) => (
             <SelectItem
               key={comprador.nombre}
               value={comprador.nombre}

@@ -17,6 +17,7 @@ import { FaPlus } from "react-icons/fa";
 import { getTodayDate } from "../../../../../../assets/getTodayDate";
 import axios from "axios";
 import config from "../../../../../../utils/getToken";
+import { conEncargadoActual } from "../../../../../../utils/conEncargadoActual";
 import { onInputPrice } from "../../../../../../assets/onInputs";
 
 const CamposEditarDatosProveedorOrdenCompra = ({
@@ -54,7 +55,7 @@ const CamposEditarDatosProveedorOrdenCompra = ({
   const fetchEncargados = useCallback(
     async (cargo) => {
       try {
-        const url = `${apiBaseUrl}/ajustes/encargado?cargo=${cargo}`;
+        const url = `${apiBaseUrl}/ajustes/encargado?cargo=${cargo}&status=active`;
         const response = await axios.get(url, config);
         return response.data.encargados || [];
       } catch (error) {
@@ -327,7 +328,7 @@ const CamposEditarDatosProveedorOrdenCompra = ({
           classNames={selectClassNames}
           isLoading={isLoading.autorizados}
         >
-          {autorizados.map((autorizado) => (
+          {conEncargadoActual(autorizados, ordenCompra.autorizado).map((autorizado) => (
             <SelectItem
               key={autorizado.nombre}
               value={autorizado.nombre}
@@ -360,7 +361,7 @@ const CamposEditarDatosProveedorOrdenCompra = ({
           classNames={selectClassNames}
           isLoading={isLoading.compradores}
         >
-          {compradores.map((comprador) => (
+          {conEncargadoActual(compradores, ordenCompra.comprador).map((comprador) => (
             <SelectItem
               key={comprador.nombre}
               value={comprador.nombre}

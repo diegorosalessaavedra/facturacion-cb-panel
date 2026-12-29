@@ -12,7 +12,7 @@ const useEncargadosStore = create((set) => ({
     try {
       const url = `${
         import.meta.env.VITE_URL_API
-      }/ajustes/encargado?cargo=Vendedor`;
+      }/ajustes/encargado?cargo=Vendedor&status=active`;
       const res = await axios.get(url, config);
       set({ encargados: res.data.encargados, isLoading: false });
     } catch (error) {

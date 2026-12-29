@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import config from "../../../../../../utils/getToken";
+import { conEncargadoActual } from "../../../../../../utils/conEncargadoActual";
 import {
   Autocomplete,
   AutocompleteItem,
@@ -38,7 +39,7 @@ const CamposClienteComprobante = ({
   useEffect(() => {
     const url = `${
       import.meta.env.VITE_URL_API
-    }/ajustes/encargado?cargo=Vendedor`;
+    }/ajustes/encargado?cargo=Vendedor&status=active`;
 
     axios.get(url, config).then((res) => setVendedores(res.data.encargados));
   }, []);
@@ -367,7 +368,7 @@ const CamposClienteComprobante = ({
             })
           }
         >
-          {vendedores.map((vendedor) => (
+          {conEncargadoActual(vendedores, selectCotizacion.vendedor).map((vendedor) => (
             <SelectItem
               key={vendedor.nombre}
               value={vendedor.nombre}

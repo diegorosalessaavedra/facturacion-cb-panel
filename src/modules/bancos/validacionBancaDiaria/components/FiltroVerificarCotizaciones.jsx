@@ -18,7 +18,7 @@ const FiltroVerificarCotizaciones = ({
   const [vendedores, setVendedores] = useState([]);
 
   const findvendedores = () => {
-    const url = `${API}/ajustes/encargado?cargo=Vendedor`;
+    const url = `${API}/ajustes/encargado?cargo=Vendedor&status=active`;
 
     axios.get(url, config).then((res) => setVendedores(res.data.encargados));
   };

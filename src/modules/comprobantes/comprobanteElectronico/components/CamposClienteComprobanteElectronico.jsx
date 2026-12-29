@@ -42,7 +42,7 @@ const CamposClienteComprobanteElectronico = ({
   const findvendedores = () => {
     const url = `${
       import.meta.env.VITE_URL_API
-    }/ajustes/encargado?cargo=Vendedor`;
+    }/ajustes/encargado?cargo=Vendedor&status=active`;
 
     axios.get(url, config).then((res) => setVendedores(res.data.encargados));
   };
