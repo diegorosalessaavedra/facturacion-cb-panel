@@ -13,6 +13,7 @@ import { formatNumber } from "../../../../assets/formats";
 import { Link } from "react-router-dom";
 import formatDate from "../../../../hooks/FormatDate";
 import { FaCheck } from "react-icons/fa";
+import { ROLES } from "../../../../utils/rolesPermisos";
 
 const TablaOrdenCompras = ({
   ordenCompras,
@@ -55,9 +56,13 @@ const TablaOrdenCompras = ({
     "CONTADOR",
     "PRACTICANTE CONTABLE",
   ].includes(role);
-  const isCompradorVendedor = role === "COMPRADOR/VENDEDOR";
-  const canEditOrAnular = isAdminContador || isCompradorVendedor;
-  const isGerente = role === "GERENTE";
+  const isComprador = [
+    ROLES.COMPRADOR_VENDEDOR,
+    ROLES.ASISTENTE_COMPRAS,
+  ].includes(role);
+  const canEditOrAnular = isAdminContador || isComprador;
+  // El contador reemplaza al gerente cuando está ausente
+  const puedeValidar = ["GERENTE", "CONTADOR"].includes(role);
 
   return (
     <div className="w-full flex">
@@ -367,7 +372,7 @@ const TablaOrdenCompras = ({
                 </TableCell>
 
                 <TableCell className="text-center">
-                  {isGerente && (
+                  {puedeValidar && (
                     <button
                       className={`m-auto w-5 h-5 border-2 p-0.5 flex items-center justify-center ${
                         ordenCompra.validacion

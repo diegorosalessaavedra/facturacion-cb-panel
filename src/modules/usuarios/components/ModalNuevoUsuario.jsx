@@ -15,6 +15,7 @@ import { useForm } from "react-hook-form";
 import { inputClassNames, selectClassNames } from "../../../assets/classNames";
 import { onInputNumber, onInputPrice } from "../../../assets/onInputs";
 import config from "../../../utils/getToken";
+import { LISTA_ROLES } from "../../../utils/rolesPermisos";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const ModalNuevoUsuario = ({ isOpen, onOpenChange, handleFindUsuarios }) => {
@@ -200,16 +201,9 @@ const ModalNuevoUsuario = ({ isOpen, onOpenChange, handleFindUsuarios }) => {
                   radius="sm"
                   classNames={selectClassNames}
                 >
-                  <SelectItem key="GERENTE">GERENTE</SelectItem>
-                  <SelectItem key="VENDEDOR">VENDEDOR</SelectItem>
-                  <SelectItem key="CONTADOR">CONTADOR</SelectItem>
-                  <SelectItem key="PRACTICANTE CONTABLE">
-                    PRACTICANTE CONTABLE
-                  </SelectItem>
-                  <SelectItem key="COMPRADOR/VENDEDOR">
-                    COMPRADOR/VENDEDOR
-                  </SelectItem>
-                  <SelectItem key="RRHH">RRHH</SelectItem>
+                  {LISTA_ROLES.map((rol) => (
+                    <SelectItem key={rol}>{rol}</SelectItem>
+                  ))}
                 </Select>
               </div>
 

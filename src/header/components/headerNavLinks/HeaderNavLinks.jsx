@@ -15,15 +15,14 @@ import { IoSettingsSharp, IoReceipt } from "react-icons/io5";
 import { BsBank } from "react-icons/bs";
 import { TbReportAnalytics } from "react-icons/tb";
 import { FiShoppingBag } from "react-icons/fi";
+import {
+  ROLES,
+  getRutaInicio,
+  hasPermissionForRoute,
+} from "../../../utils/rolesPermisos";
 
-const ROLES = {
-  GERENTE: "GERENTE",
-  VENDEDOR: "VENDEDOR",
-  CONTADOR: "CONTADOR",
-  PRACTICANTE_CONTABLE: "PRACTICANTE CONTABLE",
-  COMPRADOR_VENDEDOR: "COMPRADOR/VENDEDOR",
-  RRHH: "RRHH",
-};
+// Para estos roles el menú sale directamente de los permisos de cada ruta
+const ROLES_MENU_POR_RUTAS = [ROLES.EJECUTIVA_VENTAS, ROLES.ASISTENTE_COMPRAS];
 
 const HeaderNavLinks = ({
   openListModule,
@@ -89,12 +88,12 @@ const HeaderNavLinks = ({
     };
   }, [userData?.role]);
 
-  const MENU_ITEMS = [
+  const OPCIONES_MENU = [
     {
       title: "Dashboard",
       icon: GrDocumentPerformance,
       path: "/",
-      show: true, // Siempre visible
+      show: getRutaInicio(userData?.role) === "/",
     },
     {
       title: "Ventas",
@@ -267,6 +266,24 @@ const HeaderNavLinks = ({
       ],
     },
   ];
+
+  const role = userData?.role;
+  const menuPorRutas = ROLES_MENU_POR_RUTAS.includes(role);
+
+  const MENU_ITEMS = OPCIONES_MENU.map((item) => {
+    const submenu = item.submenu?.filter((sub) =>
+      hasPermissionForRoute(role, sub.to),
+    );
+    if (!menuPorRutas || item.path === "/") return { ...item, submenu };
+
+    return {
+      ...item,
+      submenu,
+      show: submenu
+        ? submenu.length > 0
+        : hasPermissionForRoute(role, item.path),
+    };
+  });
 
   useEffect(() => {
     const activeItem = MENU_ITEMS.find((item) =>

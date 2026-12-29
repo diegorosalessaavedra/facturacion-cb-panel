@@ -227,7 +227,7 @@ const TablaPrestamos = ({
 
                     <td className="border-r border-slate-200 p-2">
                       {prestamo.estado_prestamo === "PENDIENTE" &&
-                      userRole === "GERENTE" &&
+                      ["GERENTE", "CONTADOR"].includes(userRole) &&
                       prestamo.archivo_adjunto !== null ? (
                         <button
                           onClick={() => handleAutorizarPrestamo(prestamo)}

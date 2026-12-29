@@ -13,6 +13,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import config from "../../../utils/getToken";
+import { LISTA_ROLES } from "../../../utils/rolesPermisos";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { inputClassNames, selectClassNames } from "../../../assets/classNames";
 import { onInputNumber } from "../../../assets/onInputs";
@@ -187,16 +188,9 @@ const ModalEditarUsuario = ({
                     })
                   }
                 >
-                  <SelectItem key="GERENTE">GERENTE</SelectItem>
-                  <SelectItem key="VENDEDOR">VENDEDOR</SelectItem>
-                  <SelectItem key="CONTADOR">CONTADOR</SelectItem>
-                  <SelectItem key="PRACTICANTE CONTABLE">
-                    PRACTICANTE CONTABLE
-                  </SelectItem>
-                  <SelectItem key="COMPRADOR/VENDEDOR">
-                    COMPRADOR/VENDEDOR
-                  </SelectItem>
-                  <SelectItem key="RRHH">RRHH</SelectItem>
+                  {LISTA_ROLES.map((rol) => (
+                    <SelectItem key={rol}>{rol}</SelectItem>
+                  ))}
                 </Select>
               </div>
 

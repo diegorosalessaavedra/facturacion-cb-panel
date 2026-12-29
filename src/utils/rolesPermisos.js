@@ -5,7 +5,14 @@ export const ROLES = {
   PRACTICANTE_CONTABLE: "PRACTICANTE CONTABLE",
   COMPRADOR_VENDEDOR: "COMPRADOR/VENDEDOR",
   RRHH: "RRHH",
+  // Solo Clientes y Agencias
+  EJECUTIVA_VENTAS: "EJECUTIVA DE VENTAS",
+  // Solo Compras, Reporte SOLPED y Proveedores
+  ASISTENTE_COMPRAS: "ASISTENTE DE COMPRAS",
 };
+
+// Lista única para los formularios de usuarios
+export const LISTA_ROLES = Object.values(ROLES);
 
 export const ROUTE_PERMISSIONS = {
   // Rutas de Ventas
@@ -231,10 +238,16 @@ export const ROUTE_PERMISSIONS = {
     ROLES.CONTADOR,
     ROLES.RRHH,
   ],
-  "/rrhh/colaboradores/administrar-contrato/:id": [ROLES.GERENTE],
-  "/rrhh/colaboradores/eliminar/:id": [ROLES.GERENTE],
+  "/rrhh/colaboradores/administrar-contrato/:id": [
+    ROLES.GERENTE,
+    ROLES.CONTADOR,
+  ],
+  "/rrhh/colaboradores/eliminar/:id": [ROLES.GERENTE, ROLES.CONTADOR],
   "/rrhh/vacaciones": [ROLES.GERENTE, ROLES.CONTADOR, ROLES.RRHH],
-  "/rrhh/colaboradores/solicitudes-vacaciones/:id": [ROLES.GERENTE],
+  "/rrhh/colaboradores/solicitudes-vacaciones/:id": [
+    ROLES.GERENTE,
+    ROLES.CONTADOR,
+  ],
   "/rrhh/calendario-planilla": [ROLES.GERENTE, ROLES.CONTADOR, ROLES.RRHH],
   "/rrhh/planilla": [ROLES.GERENTE, ROLES.CONTADOR, ROLES.RRHH],
   "/rrhh/resumen-planilla/:id": [ROLES.GERENTE, ROLES.CONTADOR, ROLES.RRHH],
@@ -314,6 +327,51 @@ export const ROUTE_PERMISSIONS = {
   ],
   // Bancos
 };
+
+// Accesos de los perfiles definidos en el Excel de roles y usuarios.
+const RUTAS_POR_PERFIL = {
+  [ROLES.EJECUTIVA_VENTAS]: ["/clientes/tus-clientes", "/clientes/agencias"],
+  [ROLES.ASISTENTE_COMPRAS]: [
+    "/compras/ordenes-compra",
+    "/compras/nueva-orden-compra",
+    "/compras/editar/orden-compra/:id",
+    "/compras/ee-cc-proveedores",
+    "/reportes/reporte-solped",
+    "/clientes/tus-proveedores",
+  ],
+};
+
+Object.entries(ROUTE_PERMISSIONS).forEach(([ruta, roles]) => {
+  Object.entries(RUTAS_POR_PERFIL).forEach(([rol, rutas]) => {
+    if (rutas.includes(ruta)) roles.push(rol);
+  });
+});
+
+// Perfiles que no ven el Dashboard: entran directo a su primer módulo.
+const INICIO_POR_ROL = {
+  [ROLES.EJECUTIVA_VENTAS]: "/clientes/tus-clientes",
+  [ROLES.ASISTENTE_COMPRAS]: "/compras/ordenes-compra",
+  [ROLES.RRHH]: "/rrhh/colaboradores",
+};
+
+export const getRutaInicio = (role) => INICIO_POR_ROL[role] || "/";
+
+const TODOS_LOS_SISTEMAS = ["despacho", "granjas", "multinacional"];
+
+// Enlaces a otros sistemas que ve cada rol en el menú de perfil.
+const ACCESOS_DIRECTOS = {
+  [ROLES.GERENTE]: TODOS_LOS_SISTEMAS,
+  [ROLES.CONTADOR]: TODOS_LOS_SISTEMAS,
+  [ROLES.PRACTICANTE_CONTABLE]: ["granjas", "multinacional"],
+  [ROLES.VENDEDOR]: ["despacho", "granjas"],
+  [ROLES.COMPRADOR_VENDEDOR]: ["despacho", "granjas"],
+  [ROLES.RRHH]: ["granjas"],
+  [ROLES.EJECUTIVA_VENTAS]: ["despacho", "granjas"],
+  [ROLES.ASISTENTE_COMPRAS]: ["despacho", "granjas"],
+};
+
+export const tieneAccesoDirecto = (role, sistema) =>
+  (ACCESOS_DIRECTOS[role] || []).includes(sistema);
 
 export const hasPermissionForRoute = (userRole, routePath) => {
   // Rutas públicas (siempre accesibles)

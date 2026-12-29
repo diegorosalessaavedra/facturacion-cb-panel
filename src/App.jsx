@@ -7,6 +7,7 @@ import axios from "axios";
 import config from "./utils/getToken";
 import { getTodayDate } from "./assets/getTodayDate";
 import ProtectedRoutes from "./utils/ProtectedRoutes";
+import { getRutaInicio } from "./utils/rolesPermisos";
 import RoleProtectedRoute from "./components/RoleProtectedRoute";
 import Header from "./header/Header";
 import Login from "./modules/login/Login";
@@ -291,7 +292,16 @@ function App() {
         />
 
         <Route element={<ProtectedRoutes />}>
-          <Route path="/" element={<Dasbhoard />} />
+          <Route
+            path="/"
+            element={
+              getRutaInicio(userRole) === "/" ? (
+                <Dasbhoard />
+              ) : (
+                <Navigate to={getRutaInicio(userRole)} replace />
+              )
+            }
+          />
 
           {/* Rutas de Ventas */}
           <Route
@@ -496,7 +506,11 @@ function App() {
           />
           <Route
             path="/rrhh/colaboradores/eliminar/:id"
-            element={<EliminarColaborador />}
+            element={
+              <ProtectedRouteWrapper userRole={userRole}>
+                <EliminarColaborador />
+              </ProtectedRouteWrapper>
+            }
           />
 
           <Route

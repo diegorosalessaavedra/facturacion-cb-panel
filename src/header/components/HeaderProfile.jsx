@@ -9,6 +9,7 @@ import {
 import { FaArrowLeft, FaBoxOpen } from "react-icons/fa";
 import { IoLogOutSharp } from "react-icons/io5";
 import NotificacionRechazoPagos from "../NotificacionRechazoPagos";
+import { tieneAccesoDirecto } from "../../utils/rolesPermisos";
 
 const HeaderProfile = ({ userData }) => {
   const logOut = () => {
@@ -98,55 +99,55 @@ const HeaderProfile = ({ userData }) => {
                 </p>
               </div>
             </DropdownItem>
-            {userData.role !== "RRHH" &&
-              userData.role !== "PRACTICANTE CONTABLE" && (
-                <DropdownItem
-                  key="Despacho"
-                  href="https://despacho-en-tiempo-real.netlify.app"
-                  startContent={
-                    <div className="bg-amber-100 p-2 rounded-sm text-amber-600">
-                      <FaBoxOpen size={16} />
-                    </div>
-                  }
-                >
-                  <span className="font-medium text-xs">
-                    Despacho en tiempo real
-                  </span>
-                </DropdownItem>
-              )}
-            <DropdownItem
-              key="Granjas Peruanas"
-              href="https://facturacion-granjas-peruanas.netlify.app"
-              startContent={
-                <img
-                  className="w-8 h-8 rounded-sm shadow-sm object-contain border border-slate-100"
-                  src="/logo.png"
-                  alt=""
-                />
-              }
-            >
-              <span className="font-medium text-xs">
-                Granjas Peruanas Chickenbaby
-              </span>
-            </DropdownItem>
-            {userData.role !== "VENDEDOR" &&
-              userData.role !== "COMPRADOR/VENDEDOR" && (
-                <DropdownItem
-                  key="Multinacional"
-                  href="https://facturacion-multinacional.netlify.app/#/log-in"
-                  startContent={
-                    <img
-                      className="w-8 h-8 rounded-sm shadow-sm object-contain border border-slate-100"
-                      src="/logoM.jpeg"
-                      alt=""
-                    />
-                  }
-                >
-                  <span className="font-medium text-xs">
-                    Multinacional Service Corp
-                  </span>
-                </DropdownItem>
-              )}
+            {tieneAccesoDirecto(userData.role, "despacho") && (
+              <DropdownItem
+                key="Despacho"
+                href="https://despacho-en-tiempo-real.netlify.app"
+                startContent={
+                  <div className="bg-amber-100 p-2 rounded-sm text-amber-600">
+                    <FaBoxOpen size={16} />
+                  </div>
+                }
+              >
+                <span className="font-medium text-xs">
+                  Despacho en tiempo real
+                </span>
+              </DropdownItem>
+            )}
+            {tieneAccesoDirecto(userData.role, "granjas") && (
+              <DropdownItem
+                key="Granjas Peruanas"
+                href="https://facturacion-granjas-peruanas.netlify.app"
+                startContent={
+                  <img
+                    className="w-8 h-8 rounded-sm shadow-sm object-contain border border-slate-100"
+                    src="/logo.png"
+                    alt=""
+                  />
+                }
+              >
+                <span className="font-medium text-xs">
+                  Granjas Peruanas Chickenbaby
+                </span>
+              </DropdownItem>
+            )}
+            {tieneAccesoDirecto(userData.role, "multinacional") && (
+              <DropdownItem
+                key="Multinacional"
+                href="https://facturacion-multinacional.netlify.app/#/log-in"
+                startContent={
+                  <img
+                    className="w-8 h-8 rounded-sm shadow-sm object-contain border border-slate-100"
+                    src="/logoM.jpeg"
+                    alt=""
+                  />
+                }
+              >
+                <span className="font-medium text-xs">
+                  Multinacional Service Corp
+                </span>
+              </DropdownItem>
+            )}
             {/* Cerrar sesión */}
             <DropdownItem
               key="logout"
