@@ -28,7 +28,7 @@ const Header = ({ userData }) => {
         <Link className="px-2 h-28 flex items-center justify-center" to="/">
           <img
             className="w-full h-fit rounded-md group-hover:h-28   group-hover:w-fit duration-300"
-            src={import.meta.env.VITE_LOGO || "/logo.jpg"}
+            src={import.meta.env.VITE_LOGO || "/gp.png"}
             alt=""
           />
         </Link>
