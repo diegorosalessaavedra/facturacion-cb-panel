@@ -201,7 +201,7 @@ const FiltrosFlujo = ({
         <motion.div variants={itemVariants}>
           <Button
             type="submit"
-            className="bg-amber-400 text-black font-bold ml-4 shadow-md shadow-amber-400/20"
+            className="bg-slate-900 text-white font-bold ml-4 shadow-md shadow-amber-400/20"
             startContent={<Search size={16} />}
             size="sm"
           >

@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import axios from "axios";
 import config from "../../../../../../../utils/getToken";
 import { handleAxiosError } from "../../../../../../../utils/handleAxiosError";
+import { botonColor } from "../../../../../../../assets/classNames";
 
 const EditTimeModal = ({
   isOpen,
@@ -102,11 +103,11 @@ const EditTimeModal = ({
               />
             </ModalBody>
             <ModalFooter>
-              <Button color="danger" variant="light" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
               <Button
-                color="primary"
+                className={botonColor.editar}
                 isLoading={loading}
                 onPress={handleSolicitarCambio}
               >

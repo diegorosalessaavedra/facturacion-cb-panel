@@ -14,6 +14,7 @@ import { descargarElementoComoImagen } from "./utils/descargarImagen";
 import ExcelReporteOrdenCompra from "../../../assets/exelOrdenCompra";
 import ExcelSimplificadoOrdenesCompra from "../../../assets/exelSimplificadoOrdenCompra";
 import ModalCambiarValidacion from "./components/ModalCambiarValidacion";
+import { botonColor } from "../../../assets/classNames";
 
 const ReportesOrdenesCompra = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -124,7 +125,7 @@ const ReportesOrdenesCompra = () => {
           </div>
           <div className="flex gap-2">
             <Button
-              className="text-white bg-emerald-600"
+              className={botonColor.excel}
               size="sm"
               radius="sm"
               startContent={<PiFileXlsFill className="text-lg" />}
@@ -191,11 +192,10 @@ const ReportesOrdenesCompra = () => {
                   {verSoloSeleccion ? "Ver todos" : "Ver solo seleccionados"}
                 </Button>
                 <Button
-                  color="primary"
                   size="sm"
                   radius="sm"
                   startContent={
-                    !descargandoImagen && <FaRegImage className="text-sm" />
+                    !descargandoImagen && <FaRegImage className={`text-sm ${botonColor.descargar}`} />
                   }
                   isLoading={descargandoImagen}
                   onPress={handleDescargarImagen}

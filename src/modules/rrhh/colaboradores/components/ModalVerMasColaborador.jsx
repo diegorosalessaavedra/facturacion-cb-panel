@@ -15,6 +15,7 @@ import { BsFillCake2Fill, BsPersonVcardFill } from "react-icons/bs";
 import { RiMapPin5Fill } from "react-icons/ri";
 import formatDate from "../../../../hooks/FormatDate";
 import generateColaboradorPdf from "../../../../assets/plantillapdfcolaboradores";
+import { botonColor } from "../../../../assets/classNames";
 
 const laravelUrl = import.meta.env.VITE_LARAVEL_URL;
 
@@ -300,11 +301,11 @@ const ModalVerMasColaborador = ({
               </div>
             </ModalBody>
             <ModalFooter>
-              <Button color="danger" variant="light" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cerrar
               </Button>
               <Button
-                color="primary"
+                className={botonColor.pdf}
                 onPress={() =>
                   generateColaboradorPdf(selectColaborador, laravelUrl)
                 }

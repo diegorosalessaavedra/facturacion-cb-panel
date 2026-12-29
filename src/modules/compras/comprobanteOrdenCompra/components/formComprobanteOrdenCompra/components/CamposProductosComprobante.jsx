@@ -12,6 +12,7 @@ import {
   formatCantidad,
   formatNumber,
 } from "../../../../../../assets/formats";
+import { tablaClassNames } from "../../../../../../assets/classNames";
 
 const CamposProductosComprobante = ({ selectCotizacion }) => {
   const total = selectCotizacion.productos.reduce(
@@ -28,36 +29,25 @@ const CamposProductosComprobante = ({ selectCotizacion }) => {
         <Table
           aria-label="Tabla de itinerarios"
           color="default"
-          isStriped
           classNames={{
-            base: "min-w-full  overflow-hidden  p-2 ",
-            wrapper: "p-0",
+            ...tablaClassNames,
+            base: "min-w-full overflow-hidden p-2",
           }}
           radius="sm"
           isCompact={true}
           isHeaderSticky
         >
           <TableHeader>
-            <TableColumn className=" text-xs text-white  bg-blue-700 ">
-              #
-            </TableColumn>
+            <TableColumn>#</TableColumn>
 
-            <TableColumn className=" text-xs text-white  bg-blue-700 ">
-              Nombre
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700 ">
-              Cantidad
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700 ">
-              Stock
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700 ">
-              Precio Total
-            </TableColumn>
+            <TableColumn>Nombre</TableColumn>
+            <TableColumn>Cantidad</TableColumn>
+            <TableColumn>Stock</TableColumn>
+            <TableColumn>Precio Total</TableColumn>
           </TableHeader>
           <TableBody>
             {selectCotizacion?.productos?.map((producto, index) => (
-              <TableRow key={producto.id}>
+              <TableRow className="group" key={producto.id}>
                 <TableCell className="min-w-[80px] text-xs sticky left-[0px] z-10 bg-white">
                   {index + 1}
                 </TableCell>

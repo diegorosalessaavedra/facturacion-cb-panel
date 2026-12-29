@@ -21,6 +21,7 @@ import { formatNumber } from "../../../../assets/formats";
 import { API_DOC } from "../../../../utils/api";
 import formatDate from "../../../../hooks/FormatDate";
 import { formatDateTime } from "../../../../utils/formatDateTime";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalVerHistorialValidacionPago = ({
   isOpen,
@@ -276,10 +277,8 @@ const ModalVerHistorialValidacionPago = ({
                                       target="_blank"
                                       rel="noreferrer"
                                       size="sm"
-                                      color="primary"
-                                      variant="flat"
                                       startContent={<FiFileText />}
-                                      className="h-7 text-[10px]"
+                                      className={`h-7 text-[10px] ${botonColor.ver}`}
                                     >
                                       Ver Voucher
                                     </Button>
@@ -304,10 +303,9 @@ const ModalVerHistorialValidacionPago = ({
 
             <ModalFooter>
               <Button
-                color="primary"
+                className={botonColor.cancelar}
                 onPress={onClose}
                 size="sm"
-                variant="flat"
               >
                 Cerrar
               </Button>

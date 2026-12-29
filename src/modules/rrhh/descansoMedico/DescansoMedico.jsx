@@ -1,11 +1,11 @@
 import { useDisclosure } from "@nextui-org/react";
 import { useEffect, useState } from "react";
-import { FaWpforms } from "react-icons/fa";
 import axios from "axios";
 import config from "../../../utils/getToken";
 import ModalAgregarDescansoMedico from "./components/ModalAgregarDescansoMedico";
 import ModalVerDMedicos from "./components/modalVerDMedicos/ModalVerDMedicos";
 import TablaDescansoMedicos from "./components/TablaDescansoMedicos";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
 
 const DescansoMedico = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -35,12 +35,7 @@ const DescansoMedico = () => {
   return (
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-auto">
       <div className="w-full h-full bg-white flex flex-col gap-4 py-4 rounded-md overflow-hidden">
-        <div className="flex items-center justify-between px-4 ">
-          <div className="flex items-center gap-2 text-slate-600">
-            <FaWpforms className="text-2xl" />
-            <h2>Descansos Medicos de los colaboradores</h2>
-          </div>
-        </div>
+        <EncabezadoModulo titulo="Descansos médicos de los colaboradores" />
         <TablaDescansoMedicos
           onOpen={onOpen}
           descansoMedicos={descansoMedicos}

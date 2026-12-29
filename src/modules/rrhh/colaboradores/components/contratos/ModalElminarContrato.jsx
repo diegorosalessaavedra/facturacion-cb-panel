@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import Loading from "../../../../../hooks/Loading";
 import config from "../../../../../utils/getToken";
-import { inputClassNames } from "../../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../../assets/classNames";
 import { FiAlertTriangle } from "react-icons/fi";
 
 const ModalSolicitarEliminarContrato = ({
@@ -125,18 +125,16 @@ const ModalSolicitarEliminarContrato = ({
 
             <ModalFooter>
               <Button
-                variant="light"
                 onPress={() => {
                   setMotivo("");
                   onClose();
                 }}
-                className="text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium transition-all"
+                className={`transition-all ${botonColor.cancelar}`}
               >
                 Cancelar
               </Button>
               <Button
-                color="danger"
-                className="font-medium shadow-lg shadow-danger/20"
+                className={`shadow-lg ${botonColor.eliminar}`}
                 onPress={solicitarEliminacion}
                 isLoading={loading}
               >

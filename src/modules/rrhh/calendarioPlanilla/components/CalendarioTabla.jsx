@@ -69,7 +69,6 @@ const CalendarioTabla = ({
                         <Button
                           size="sm"
                           isIconOnly
-                          variant="flat"
                           color="success"
                           className="h-7 w-7"
                           onPress={() =>
@@ -81,7 +80,6 @@ const CalendarioTabla = ({
                         <Button
                           size="sm"
                           isIconOnly
-                          variant="light"
                           color="danger"
                           className="h-7 w-7"
                           onPress={() => onDeleteAction("mes", mes.id)}
@@ -130,7 +128,6 @@ const CalendarioTabla = ({
                             <Button
                               size="sm"
                               isIconOnly
-                              variant="flat"
                               color="success"
                               className="h-7 w-7"
                               onPress={() =>
@@ -142,7 +139,6 @@ const CalendarioTabla = ({
                             <Button
                               size="sm"
                               isIconOnly
-                              variant="light"
                               color="danger"
                               className="h-7 w-7"
                               onPress={() => onDeleteAction("mes", mes.id)}
@@ -160,7 +156,6 @@ const CalendarioTabla = ({
                           <Button
                             size="sm"
                             isIconOnly
-                            variant="flat"
                             color="success"
                             className="h-7 w-7"
                             onPress={() =>
@@ -172,7 +167,6 @@ const CalendarioTabla = ({
                           <Button
                             size="sm"
                             isIconOnly
-                            variant="light"
                             color="danger"
                             className="h-7 w-7"
                             onPress={() => onDeleteAction("semana", semana.id)}
@@ -211,7 +205,6 @@ const CalendarioTabla = ({
                             <Button
                               size="sm"
                               isIconOnly
-                              variant="flat"
                               color="success"
                               className="h-7 w-7"
                               onPress={() =>
@@ -223,7 +216,6 @@ const CalendarioTabla = ({
                             <Button
                               size="sm"
                               isIconOnly
-                              variant="light"
                               color="danger"
                               className="h-7 w-7"
                               onPress={() => onDeleteAction("mes", mes.id)}
@@ -246,7 +238,6 @@ const CalendarioTabla = ({
                             <Button
                               size="sm"
                               isIconOnly
-                              variant="flat"
                               color="success"
                               className="h-7 w-7"
                               onPress={() =>
@@ -258,7 +249,6 @@ const CalendarioTabla = ({
                             <Button
                               size="sm"
                               isIconOnly
-                              variant="light"
                               color="danger"
                               className="h-7 w-7"
                               onPress={() =>
@@ -293,7 +283,6 @@ const CalendarioTabla = ({
                       <Button
                         size="sm"
                         isIconOnly
-                        variant="light"
                         color="danger"
                         onPress={() => onDeleteAction("dia", dia.id)}
                       >

@@ -7,6 +7,8 @@ import TablaCentroCostos from "./components/TablaCentroCostos";
 import ModalNuevoCentroCostos from "./components/ModalNuevoCentroCostos";
 import ModalEditarCentroCostos from "./components/ModalEditarCentroCostos";
 import ModalEliminarCentroCostos from "./components/ModalEliminarCentroCostos";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const CentroCostos = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -28,11 +30,10 @@ const CentroCostos = () => {
 
   return (
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-hidden">
-      <div className="w-full h-full bg-white flex flex-col gap-4 rounded-md  overflow-y-auto overflow-x-hidden">
-        <div className="w-full px-6 py-4 bg-blue-600 flex items-center     justify-between">
-          <h2 className=" text-white font-normal text-lg">Centro Costos</h2>
+      <div className="w-full h-full bg-white flex flex-col gap-4 py-4 rounded-md overflow-y-auto overflow-x-hidden">
+        <EncabezadoModulo titulo="Centro Costos">
           <Button
-            className="bg-white"
+            className={botonColor.crear}
             size="sm"
             startContent={<FaPlus />}
             onPress={() => {
@@ -41,7 +42,7 @@ const CentroCostos = () => {
           >
             Nuevo
           </Button>
-        </div>
+        </EncabezadoModulo>
         <TablaCentroCostos
           centroCostos={centroCostos}
           onOpen={onOpen}

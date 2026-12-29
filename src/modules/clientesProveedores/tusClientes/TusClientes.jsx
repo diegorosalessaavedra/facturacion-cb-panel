@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { FaPlus, FaWpforms } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import { Button, useDisclosure } from "@nextui-org/react";
 import axios from "axios";
 import config from "../../../utils/getToken";
@@ -10,6 +10,8 @@ import ModalEditarClientes from "./components/ModalEditarClientes/ModalEditarCli
 import FiltrarClientes from "./components/FiltrarClientes";
 import { API } from "../../../utils/api";
 import ClientesRevendedor from "./components/ClientesRevendedor";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const TusClientes = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -121,21 +123,16 @@ const TusClientes = () => {
   return (
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-hidden">
       <div className="w-full h-full bg-white flex flex-col gap-2 py-4 px-4 rounded-md overflow-y-auto">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 px-3 text-slate-600">
-            <FaWpforms className="text-2xl" />
-            <h2>Listado de Clientes</h2>
-          </div>
+        <EncabezadoModulo titulo="Listado de Clientes">
           <Button
-            className="bg-slate-950"
+            size="sm"
+            className={botonColor.crear}
             onPress={handleNuevoClick}
-            color="primary"
-            variant="solid"
             startContent={<FaPlus />}
           >
             Nuevo
           </Button>
-        </div>
+        </EncabezadoModulo>
 
         <FiltrarClientes
           setDataFilter={handleDataFilter}

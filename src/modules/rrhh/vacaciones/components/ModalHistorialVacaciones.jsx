@@ -13,6 +13,7 @@ import {
 import { FiFileText, FiMail, FiAlertCircle } from "react-icons/fi";
 import formatDate from "../../../../hooks/FormatDate";
 import { API, API_DOC } from "../../../../utils/api";
+import { botonColor } from "../../../../assets/classNames";
 import config from "../../../../utils/getToken"; // Asumiendo que usas tu config de token habitual
 
 const ModalHistorialVacaciones = ({
@@ -190,7 +191,7 @@ const ModalHistorialVacaciones = ({
                               <td className="py-3 px-2">
                                 <Button
                                   size="sm"
-                                  className="bg-gradient-to-b from-slate-800 to-black text-white font-bold text-[9px] h-7 px-4 shadow-md"
+                                  className={`text-[9px] h-7 px-4 shadow-md ${botonColor.crear}`}
                                   onPress={() => handleOpenConfirm(vac)}
                                   // Opcional: Deshabilitar el botón si ya está aceptado/rechazado
                                   // isDisabled={vac.pendiente_autorizacion !== "PENDIENTE"}
@@ -230,7 +231,7 @@ const ModalHistorialVacaciones = ({
               </ModalBody>
 
               <ModalFooter>
-                <Button color="danger" variant="light" onPress={onClose}>
+                <Button className={botonColor.cancelar} onPress={onClose}>
                   Cerrar Historial
                 </Button>
               </ModalFooter>
@@ -316,18 +317,16 @@ const ModalHistorialVacaciones = ({
 
               <ModalFooter>
                 <Button
-                  color="default"
-                  variant="light"
+                  className={botonColor.cancelar}
                   onPress={handleCloseConfirm}
                   isDisabled={isSending}
                 >
                   Cancelar
                 </Button>
                 <Button
-                  color="primary"
                   onPress={handleConfirmSend}
                   isLoading={isSending}
-                  className="font-bold font-sm"
+                  className={`font-sm ${botonColor.crear}`}
                 >
                   Confirmar Envío
                 </Button>

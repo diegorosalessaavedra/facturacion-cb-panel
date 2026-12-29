@@ -1,6 +1,5 @@
 import { Button } from "@nextui-org/react";
 import React, { useEffect, useState } from "react";
-import { FaWpforms } from "react-icons/fa";
 import axios from "axios";
 import config from "../../../utils/getToken";
 import { getTodayDate, getTodayDate2 } from "../../../assets/getTodayDate";
@@ -9,6 +8,8 @@ import FiltrarReporteCotizaciones from "./components/FiltrarReporteCotizaciones"
 import { PiFileXlsFill } from "react-icons/pi";
 import formatDate from "../../../hooks/FormatDate";
 import ExcelReporteCotizacion from "../../../assets/exelCotizaciones";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const ReportesCotizaciones = () => {
   const [loading, setLoading] = useState(true);
@@ -37,15 +38,10 @@ const ReportesCotizaciones = () => {
   return (
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-hidden">
       <div className="w-full h-full bg-white flex flex-col gap-4 py-4 rounded-md overflow-hidden">
-        <div className="flex items-center justify-between px-4 ">
-          <div className="flex items-center gap-2 text-slate-600">
-            <FaWpforms className="text-2xl" />
-            <h2>Reporte de Cotizaciones</h2>
-          </div>
+        <EncabezadoModulo titulo="Reporte de Cotizaciones">
           <Button
-            className="text-white"
-            color="success"
-            variant="solid"
+            size="sm"
+            className={botonColor.excel}
             startContent={<PiFileXlsFill className="text-xl" />}
             radius="sm"
             onClick={() =>
@@ -59,7 +55,7 @@ const ReportesCotizaciones = () => {
           >
             Descargar
           </Button>
-        </div>
+        </EncabezadoModulo>
         <FiltrarReporteCotizaciones
           fechaInicio={fechaInicio}
           setFechaInicio={setFechaInicio}

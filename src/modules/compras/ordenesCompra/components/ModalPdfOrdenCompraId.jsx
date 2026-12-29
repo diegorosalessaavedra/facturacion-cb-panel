@@ -18,6 +18,7 @@ import { LOGO_EMPRESA } from "../../../../assets/logoEmpresa";
 import axios from "axios";
 import config from "../../../../utils/getToken";
 import plantillaOrdenCompraPdf from "../../../../assets/ordenCompraPdf";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalPdfOrdenCompraId = ({ onOpenChange, isOpen, id }) => {
   const [ordenCompra, setOrdenCompra] = useState();
@@ -292,11 +293,11 @@ const ModalPdfOrdenCompraId = ({ onOpenChange, isOpen, id }) => {
 
             {/* Botones del modal */}
             <ModalFooter>
-              <Button color="danger" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
               <Button
-                color="primary"
+                className={botonColor.pdf}
                 onPress={() => plantillaOrdenCompraPdf(ordenCompra)}
               >
                 Descargar PDF

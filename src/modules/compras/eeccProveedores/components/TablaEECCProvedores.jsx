@@ -9,6 +9,7 @@ import formatDate from "../../../../hooks/FormatDate";
 import { numberPeru } from "../../../../assets/onInputs";
 import { descargarExcelProveedor } from "../../../../utils/plantillasExel/exportExcelProveedor";
 import { SaveIcon } from "lucide-react";
+import { botonColor } from "../../../../assets/classNames";
 
 const TablaEECCProvedores = ({
   selectProveedor,
@@ -469,8 +470,7 @@ const TablaEECCProvedores = ({
         {!loading && rows.length > 0 && (
           <footer className="w-full p-4 flex justify-end gap-2 shrink-0">
             <Button
-              color="success"
-              variant="flat"
+              className={botonColor.excel}
               onPress={() => {
                 descargarExcelProveedor(
                   rows,

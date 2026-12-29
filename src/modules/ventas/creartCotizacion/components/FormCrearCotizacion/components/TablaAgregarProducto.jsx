@@ -19,6 +19,7 @@ import {
 } from "../../../../../../assets/formats";
 import config from "../../../../../../utils/getToken";
 import axios from "axios";
+import { botonColor } from "../../../../../../assets/classNames";
 
 const TablaAgregarProducto = ({
   productos,
@@ -111,8 +112,7 @@ const TablaAgregarProducto = ({
         />
       )}
       <Button
-        className="ml-2 w-32 h-9"
-        color="primary"
+        className={`ml-2 w-32 h-9 ${botonColor.crear}`}
         size="sm"
         onPress={() => {
           onOpen();
@@ -196,7 +196,7 @@ const TablaAgregarProducto = ({
                       <TableCell className="text-xs py-2">
                         <div className="flex items-center gap-2">
                           <FaEdit
-                            className="text-xl text-blue-500 cursor-pointer"
+                            className="text-xl text-amber-500 cursor-pointer"
                             onClick={() => {
                               setSelectModal("editar");
                               setSelectProduct(producto);

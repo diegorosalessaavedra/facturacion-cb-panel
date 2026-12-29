@@ -13,6 +13,7 @@ import axios from "axios";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
 import { API } from "../../../../utils/api";
 import config from "../../../../utils/getToken";
+import { botonColor } from "../../../../assets/classNames";
 
 const obtenerTextosPago = (semana, mesName, yearName) => {
   const tipo = semana?.tipo_semana?.toUpperCase() || "NORMAL";
@@ -139,15 +140,14 @@ const ModalPagadoSemana = ({
             </ModalBody>
             <ModalFooter className="flex justify-between gap-3 mt-2">
               <Button
-                variant="flat"
                 onPress={onClose}
                 isDisabled={loading}
-                className="w-full text-slate-700 bg-slate-200 hover:bg-slate-300 font-bold"
+                className={`w-full ${botonColor.cancelar}`}
               >
                 Cancelar
               </Button>
               <Button
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                className={`w-full ${botonColor.guardar}`}
                 onPress={handleConfirmar}
                 isLoading={loading}
               >

@@ -1,6 +1,6 @@
 import { Button, useDisclosure } from "@nextui-org/react";
 import React, { useEffect, useState } from "react";
-import { FaPlus, FaWpforms } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import TablaCotizaciones from "./components/TablaCotizaciones";
 import axios from "axios";
@@ -12,6 +12,8 @@ import { getTodayDate, getTodayDate2 } from "../../../assets/getTodayDate";
 import ModalAnularCotizacion from "./components/ModalAnularCotizacion";
 import Loading from "../../../hooks/Loading";
 import ModalPdfComprobanteElectronico from "../comprobantesCotizacion/components/ModalPdfComprobanteElectronico";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const Cotizaciones = ({ userData }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -86,17 +88,17 @@ const Cotizaciones = ({ userData }) => {
       {loading && <Loading />}
 
       <div className="w-full h-full bg-white flex flex-col gap-3 py-4 rounded-md overflow-hidden">
-        <div className="flex items-center justify-between px-4 ">
-          <div className="flex items-center gap-2 text-slate-600">
-            <FaWpforms className="text-2xl" />
-            <h2>Cotizaciones</h2>
-          </div>
+        <EncabezadoModulo titulo="Cotizaciones">
           <Link to="/ventas/crear-cotizacion">
-            <Button color="primary" variant="solid" startContent={<FaPlus />}>
+            <Button
+              className={botonColor.crear}
+              size="sm"
+              startContent={<FaPlus />}
+            >
               Nuevo
             </Button>
           </Link>
-        </div>
+        </EncabezadoModulo>
 
         {/* Pasamos solo 3 props en lugar de 11 */}
         <div className="w-full px-6">

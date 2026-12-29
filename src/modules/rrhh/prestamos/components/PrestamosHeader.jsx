@@ -1,6 +1,7 @@
 import React from "react";
 import { Button } from "@nextui-org/react";
 import { FiPlus } from "react-icons/fi";
+import { botonColor } from "../../../../assets/classNames";
 
 const PrestamosHeader = ({
   onOpen,
@@ -29,7 +30,7 @@ const PrestamosHeader = ({
         <Button
           size="sm"
           radius="sm"
-          className="bg-amber-500 text-slate-800 font-semibold"
+          className={botonColor.crearEnCabecera}
           startContent={<FiPlus size={18} />}
           onPress={() => onOpen()}
         >

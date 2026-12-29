@@ -11,6 +11,7 @@ import React from "react";
 import { toast } from "sonner";
 import config from "../../../../utils/getToken";
 import { formatWithLeadingZeros } from "../../../../assets/formats";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalAnularCotizacion = ({
   isOpen,
@@ -60,12 +61,11 @@ const ModalAnularCotizacion = ({
               </p>
             </ModalBody>
             <ModalFooter>
-              <Button color="primary" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
               <Button
-                className="text-white"
-                color="warning"
+                className={botonColor.eliminar}
                 onClick={deletePost}
               >
                 Anular

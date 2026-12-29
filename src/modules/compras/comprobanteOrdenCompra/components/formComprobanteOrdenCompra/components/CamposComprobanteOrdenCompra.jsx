@@ -9,10 +9,7 @@ import {
   Textarea,
 } from "@nextui-org/react";
 import { FaPlus } from "react-icons/fa";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../../../assets/classNames";
 import { getTodayDate } from "../../../../../../assets/getTodayDate";
 import axios from "axios";
 import config from "../../../../../../utils/getToken";
@@ -65,9 +62,8 @@ const CampoDatosProveedorOrdenCompra = ({
       <div className="flex gap-4">
         <div className="relative w-full">
           <Button
-            className="absolute top-[-12px] right-0 scale-85"
+            className={`absolute top-[-12px] right-0 scale-85 ${botonColor.crear}`}
             size="sm"
-            color="primary"
             onClick={() => {
               onOpen();
               setSelectModal("proveedor");

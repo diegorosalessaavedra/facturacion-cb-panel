@@ -13,7 +13,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import config from "../../../../../utils/getToken";
-import { inputClassNames } from "../../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../../assets/classNames";
 import { handleAxiosError } from "../../../../../utils/handleAxiosError";
 import { onInputNumber, onInputPrice } from "../../../../../assets/onInputs";
 
@@ -137,9 +137,8 @@ const ModalEditarUit = ({ isOpen, onOpenChange, handleFindUit, selectUit }) => {
             <ModalFooter className="flex items-center justify-end gap-2">
               <Button
                 type="button"
-                variant="light"
                 radius="md"
-                className="text-slate-600 font-medium hover:bg-slate-200/60"
+                className={botonColor.cancelar}
                 isDisabled={isSubmitting}
                 onPress={() => {
                   reset();
@@ -153,7 +152,7 @@ const ModalEditarUit = ({ isOpen, onOpenChange, handleFindUit, selectUit }) => {
                 radius="md"
                 isLoading={isSubmitting}
                 startContent={!isSubmitting && <FiSave size={15} />}
-                className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-semibold shadow-sm"
+                className={`shadow-sm ${botonColor.editar}`}
               >
                 Actualizar UIT
               </Button>

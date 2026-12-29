@@ -7,7 +7,7 @@ import {
   Input,
   Textarea,
 } from "@nextui-org/react";
-import { inputClassNames } from "../../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../../assets/classNames";
 import { API } from "../../../../../utils/api";
 import axios from "axios";
 import config from "../../../../../utils/getToken";
@@ -93,7 +93,7 @@ const UpdateConceptoRendicion = ({
 
               <div className="w-full flex items-center justify-end gap-3 ">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPress={() => {
                     reset();
@@ -102,7 +102,7 @@ const UpdateConceptoRendicion = ({
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

@@ -11,6 +11,7 @@ import {
 import React from "react";
 import { formatNumber } from "../../../../assets/formats";
 import formatDate from "../../../../hooks/FormatDate";
+import { tablaClassNames } from "../../../../assets/classNames";
 
 const TablaReporteCotizaciones = ({ cotizaciones, loading }) => {
   return (
@@ -22,51 +23,34 @@ const TablaReporteCotizaciones = ({ cotizaciones, loading }) => {
           <Table
             aria-label="Tabla de itinerarios"
             color="default"
-            isStriped
             classNames={{
-              base: "min-w-full  max-h-[80vh] overflow-scroll  p-4 ",
-              wrapper: "p-0",
+              ...tablaClassNames,
+              base: "min-w-full max-h-[80vh] overflow-scroll p-4",
             }}
             radius="sm"
             isCompact={true}
             isHeaderSticky
           >
             <TableHeader>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                #
-              </TableColumn>
+              <TableColumn>#</TableColumn>
 
-              <TableColumn className="text-xs text-white  bg-blue-700">
+              <TableColumn>
                 Fecha <br />
                 Emisión
               </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                Cliente
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                Vendedor
-              </TableColumn>
+              <TableColumn>Cliente</TableColumn>
+              <TableColumn>Vendedor</TableColumn>
 
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                Estado
-              </TableColumn>
+              <TableColumn>Estado</TableColumn>
 
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                T.Gravado
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                T.Igv
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                Total
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                Saldo
-              </TableColumn>
+              <TableColumn>T.Gravado</TableColumn>
+              <TableColumn>T.Igv</TableColumn>
+              <TableColumn>Total</TableColumn>
+              <TableColumn>Saldo</TableColumn>
             </TableHeader>
             <TableBody>
               {cotizaciones?.map((ordenCompra, index) => (
-                <TableRow key={ordenCompra.id}>
+                <TableRow className="group" key={ordenCompra.id}>
                   <TableCell className=" text-xs  ">{index + 1}</TableCell>
                   <TableCell className=" min-w-[90px]   text-xs  ">
                     {formatDate(ordenCompra.fechaEmision)}

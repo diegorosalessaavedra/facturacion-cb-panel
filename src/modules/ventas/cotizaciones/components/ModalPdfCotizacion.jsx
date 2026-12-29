@@ -18,6 +18,7 @@ import {
 import { LOGO_EMPRESA } from "../../../../assets/logoEmpresa";
 import axios from "axios";
 import config from "../../../../utils/getToken";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalPdfCotizacion = ({ onOpenChange, isOpen, idCotizacion }) => {
   const [cotizacion, setCotizacion] = useState(null);
@@ -242,11 +243,11 @@ const ModalPdfCotizacion = ({ onOpenChange, isOpen, idCotizacion }) => {
 
             {/* Botones del modal */}
             <ModalFooter>
-              <Button color="danger" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
               <Button
-                color="primary"
+                className={botonColor.pdf}
                 onClick={() =>
                   plantillaCotizacionPdf(cotizacion, cuentasBancarias)
                 }

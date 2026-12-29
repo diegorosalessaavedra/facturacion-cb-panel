@@ -11,6 +11,7 @@ import config from "../../../../../utils/getToken";
 import Loading from "../../../../../hooks/Loading";
 import ModalNuevoCliente from "../../../../clientesProveedores/tusClientes/components/ModalNuevoCliente/ModalNuevoCliente";
 import ModalPdfCotizacion from "../../../cotizaciones/components/ModalPdfCotizacion";
+import { botonColor } from "../../../../../assets/classNames";
 
 const FormCrearCotizacion = ({ userData }) => {
   const {
@@ -113,7 +114,7 @@ const FormCrearCotizacion = ({ userData }) => {
           setProductos={setProductos}
         />
         <div className="w-full flex items-center justify-end">
-          <Button type="submit" color="primary">
+          <Button className={botonColor.guardar} type="submit">
             Guardar
           </Button>
         </div>

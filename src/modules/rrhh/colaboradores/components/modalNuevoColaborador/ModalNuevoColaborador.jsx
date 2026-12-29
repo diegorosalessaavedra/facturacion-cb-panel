@@ -15,7 +15,7 @@ import DatosPesonalesColaborador from "./components/DatosPesonalesColaborador";
 import EducacionCargoLaboral from "./components/EducacionCargoLaboral";
 import Loading from "../../../../../hooks/Loading";
 import { FaPlus, FaTrash } from "react-icons/fa"; // Importamos FaTrash para el botón de eliminar
-import { inputClassNames } from "../../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../../assets/classNames";
 import DatosPlanillaColaborador from "./components/DatosPlanillaColaborador";
 
 const ModalNuevoColaborador = ({
@@ -216,9 +216,8 @@ const ModalNuevoColaborador = ({
               <h3>Agregar documentos complementarios</h3>
               {/* Botón para agregar nuevos campos de archivo */}
               <Button
-                color="primary"
                 onPress={handleAddArchivo}
-                className="w-fit" // Ajusta el ancho del botón
+                className={`w-fit ${botonColor.adjuntar}`} // Ajusta el ancho del botón
               >
                 <FaPlus /> Agregar Archivo
               </Button>
@@ -275,7 +274,7 @@ const ModalNuevoColaborador = ({
 
               <div className="w-full flex items-center justify-end gap-3 p-4">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPress={() => {
                     onOpenChange();
@@ -285,7 +284,7 @@ const ModalNuevoColaborador = ({
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

@@ -12,6 +12,7 @@ import {
 import axios from "axios";
 import { toast } from "sonner";
 import config from "../../../../utils/getToken";
+import { botonColor } from "../../../../assets/classNames";
 
 const TIPOS_SEMANA_EXTRA = [
   { key: "CTS", label: "CTS" },
@@ -131,11 +132,11 @@ const ModalAgregarPlanillaExtra = ({
             </ModalBody>
 
             <ModalFooter>
-              <Button color="danger" variant="light" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
               <Button
-                color="primary"
+                className={botonColor.guardar}
                 isLoading={loading}
                 isDisabled={!tipoSemana || !mesPlantillaId}
                 onPress={() => handleSubmit(onClose)}

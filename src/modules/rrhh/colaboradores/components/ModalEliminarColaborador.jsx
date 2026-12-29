@@ -13,6 +13,7 @@ import { toast } from "sonner";
 
 import config from "../../../../utils/getToken";
 import Loading from "../../../../hooks/Loading";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalEliminarColaborador = ({
   isOpen,
@@ -121,8 +122,7 @@ const ModalEliminarColaborador = ({
 
             <ModalFooter className="flex items-center justify-end gap-3">
               <Button
-                color="default"
-                variant="flat"
+                className={botonColor.cancelar}
                 type="button"
                 isDisabled={loading}
                 onPress={() => {
@@ -133,8 +133,7 @@ const ModalEliminarColaborador = ({
                 Cancelar
               </Button>
               <Button
-                color="danger"
-                className="font-bold"
+                className={botonColor.crear}
                 isLoading={loading}
                 isDisabled={loading || !motivo.trim()}
                 onPress={handleSolicitarEliminacion}

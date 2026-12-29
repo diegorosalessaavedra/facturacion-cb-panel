@@ -12,6 +12,7 @@ import {
 } from "@nextui-org/react";
 import { toast } from "sonner";
 import { generarTxtBcp } from "../../../../utils/txt/exportTxtBcp";
+import { botonColor } from "../../../../assets/classNames";
 
 const SUBTIPOS_PLANILLA = [
   { key: "X", label: "X - QUINTA CATEGORÍA", prefijoGlosa: "PAGO DE HABERES" },
@@ -163,10 +164,10 @@ const ModalTxtPlanilla = ({
               </p>
             </ModalBody>
             <ModalFooter>
-              <Button color="danger" variant="light" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
-              <Button color="primary" onPress={handleDescargarTxt}>
+              <Button className={botonColor.descargar} onPress={handleDescargarTxt}>
                 Descargar TXT
               </Button>
             </ModalFooter>

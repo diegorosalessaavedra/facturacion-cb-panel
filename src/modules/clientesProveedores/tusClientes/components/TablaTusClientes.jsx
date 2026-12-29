@@ -156,7 +156,7 @@ const TablaTusClientes = ({
                         setSelectProveedor(cliente);
                         onOpen();
                       }}
-                      className="p-2 bg-amber-50 text-amber-500 rounded-lg hover:bg-amber-500 hover:text-white transition-all duration-200 shadow-sm"
+                      className="p-2 bg-accion-editar text-slate-900 rounded-lg hover:opacity-80 transition-all duration-200 shadow-sm"
                       title="Editar cliente"
                     >
                       <FaEdit className="text-lg" />
@@ -168,7 +168,7 @@ const TablaTusClientes = ({
                         setSelectProveedor(cliente);
                         onOpen();
                       }}
-                      className="p-2 bg-red-50 text-red-500 rounded-lg hover:bg-red-500 hover:text-white transition-all duration-200 shadow-sm"
+                      className="p-2 bg-accion-eliminar text-white rounded-lg hover:opacity-80 transition-all duration-200 shadow-sm"
                       title="Eliminar cliente"
                     >
                       <FaTrashAlt className="text-lg" />
@@ -181,7 +181,7 @@ const TablaTusClientes = ({
                           setSelectProveedor(cliente);
                           onOpen();
                         }}
-                        className="p-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition-all duration-200 shadow-sm"
+                        className="p-2 bg-accion-ver text-white rounded-lg hover:opacity-80 transition-all duration-200 shadow-sm"
                         title="Gestionar clientes asociados"
                       >
                         <FaUsers className="text-lg" />

@@ -7,6 +7,7 @@ import plantillaComprobantePdf from "../../../assets/ComprobantePdf";
 import { LOGO_EMPRESA } from "../../../assets/logoEmpresa";
 import { formatNumber } from "../../../assets/formats";
 import formatDate from "../../../hooks/FormatDate";
+import { botonColor } from "../../../assets/classNames";
 
 const DescargarComprobante = () => {
   const { id, firma } = useParams();
@@ -81,9 +82,8 @@ const DescargarComprobante = () => {
               </p>
             </div>
             <Button
-              color="primary"
               radius="sm"
-              className="w-full"
+              className={`w-full ${botonColor.pdf}`}
               isLoading={descargando}
               startContent={!descargando && <FaFileDownload />}
               onPress={() => {

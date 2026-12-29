@@ -15,6 +15,7 @@ import {
 import config from "../../../utils/getToken";
 import { API, API_DOC } from "../../../utils/api";
 import { handleAxiosError } from "../../../utils/handleAxiosError";
+import { botonColor } from "../../../assets/classNames";
 
 // Función de ayuda para formatear fechas si no tienes el hook a la mano
 const formatDateStr = (dateString) => {
@@ -243,19 +244,16 @@ const AdministrarSolicitudVacaciones = () => {
 
             <div className="w-full flex flex-col gap-3 mt-2">
               <Button
-                color="success"
                 size="lg"
-                className="w-full font-bold text-white shadow-lg shadow-green-500/30"
+                className={`w-full shadow-lg ${botonColor.guardar}`}
                 isLoading={loadingAction}
                 onPress={() => handleUpdateStatus("ACEPTADO")}
               >
                 Aprobar Solicitud
               </Button>
               <Button
-                color="danger"
-                variant="flat"
                 size="lg"
-                className="w-full font-bold"
+                className={`w-full ${botonColor.eliminar}`}
                 isDisabled={loadingAction}
                 onPress={() => handleUpdateStatus("RECHAZADO")}
               >

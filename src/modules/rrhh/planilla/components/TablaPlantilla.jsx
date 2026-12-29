@@ -11,6 +11,7 @@ import { generarPDFResumenGratificaciones } from "../../../../utils/plantillasPd
 import ModalCpSemana from "./ModalCpSemana";
 import ModalEliminarSemana from "./ModalEliminarSemana";
 import ModalPagadoSemana from "./ModalPagadoSemana";
+import { botonColor } from "../../../../assets/classNames";
 
 const TablaPlantilla = ({
   selectYear,
@@ -283,7 +284,7 @@ const TablaPlantilla = ({
                         }`}
                       >
                         <Button
-                          className="bg-slate-900 text-slate-50 text-[10px] font-bold"
+                          className={`text-[10px] ${botonColor.ver}`}
                           size="sm"
                         >
                           ENTRAR
@@ -291,7 +292,7 @@ const TablaPlantilla = ({
                       </Link>
 
                       <Button
-                        className="bg-red-500 text-slate-900 text-[10px] font-bold"
+                        className={`text-[10px] ${botonColor.pdf}`}
                         size="sm"
                         isLoading={loadingPdfId === semana.id}
                         onPress={() => handlePdfButton(semana.id, semana)}
@@ -300,7 +301,7 @@ const TablaPlantilla = ({
                       </Button>
 
                       <Button
-                        className="bg-sky-500 text-slate-900 text-[10px] font-bold"
+                        className={`text-[10px] ${botonColor.adjuntar}`}
                         size="sm"
                         onPress={() => handleOpenModalCp(semana)}
                       >
@@ -310,8 +311,7 @@ const TablaPlantilla = ({
                       {semana.estado_planilla !== "EN PROCESO" && (
                         <Button
                           color="danger"
-                          variant="flat"
-                          className="text-[10px] font-bold border border-danger-200"
+                          className="text-[10px] font-bold"
                           size="sm"
                           onPress={() => handleNotificarReapertura(semana.id)}
                           isLoading={loadingId === semana.id}
@@ -323,7 +323,7 @@ const TablaPlantilla = ({
                       {semana.estado_planilla !== "EN PROCESO" &&
                         semana.estado_planilla !== "PAGADO" && (
                           <Button
-                            className="bg-emerald-600 text-slate-100 text-[10px] font-bold"
+                            className={`text-[10px] ${botonColor.guardar}`}
                             size="sm"
                             onPress={() => handleOpenModalPagado(semana)}
                           >
@@ -333,8 +333,7 @@ const TablaPlantilla = ({
 
                       {esSemanaExtra && (
                         <Button
-                          color="danger"
-                          className="text-[10px] font-bold"
+                          className={`text-[10px] ${botonColor.eliminar}`}
                           size="sm"
                           onPress={() => handleOpenModalEliminar(semana)}
                         >

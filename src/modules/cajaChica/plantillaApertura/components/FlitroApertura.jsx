@@ -4,10 +4,7 @@ import { PiUserFill } from "react-icons/pi";
 import { FiFileText } from "react-icons/fi";
 import { Search, FileSpreadsheet } from "lucide-react"; // Cambié Excel por FileSpreadsheet
 import { toast } from "sonner";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../assets/classNames";
 import ExcelReporteAperturas from "../../../../utils/plantillasExel/ExcelReporteAperturas";
 
 // Asegúrate de importar tu función generadora de Excel
@@ -178,7 +175,7 @@ const FlitroApertura = ({
       {/* 3. Contenedor derecho: Botón de Excel empujado a la derecha */}
       <motion.div variants={itemVariants} className="flex-shrink-0">
         <Button
-          className="bg-green-600 text-white font-bold shadow-md shadow-green-600/20 hover:bg-green-700 transition-colors"
+          className={`shadow-md transition-colors ${botonColor.excel}`}
           startContent={<FileSpreadsheet size={18} />}
           onPress={handleExportar}
           size="md"

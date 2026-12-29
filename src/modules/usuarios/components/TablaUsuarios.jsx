@@ -10,6 +10,7 @@ import {
   Tooltip,
 } from "@nextui-org/react";
 import { FaEdit, FaTrashAlt } from "react-icons/fa";
+import { tablaClassNames } from "../../../assets/classNames";
 
 const TablaUsuarios = ({
   onOpen,
@@ -26,45 +27,28 @@ const TablaUsuarios = ({
         <Table
           aria-label="Tabla de itinerarios"
           color="default"
-          isStriped
           classNames={{
-            base: "min-w-full  overflow-hidden  p-4 ",
-            wrapper: "p-0",
+            ...tablaClassNames,
+            base: "min-w-full max-h-[75vh] overflow-auto p-4",
           }}
           radius="sm"
           isCompact={true}
           isHeaderSticky
         >
           <TableHeader>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              #
-            </TableColumn>
+            <TableColumn>#</TableColumn>
 
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              NOMBRE
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              DNI
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              CORREO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              TELÉFONO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              ROL
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              ESTADO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              ACCIONES
-            </TableColumn>
+            <TableColumn>NOMBRE</TableColumn>
+            <TableColumn>DNI</TableColumn>
+            <TableColumn>CORREO</TableColumn>
+            <TableColumn>TELÉFONO</TableColumn>
+            <TableColumn>ROL</TableColumn>
+            <TableColumn>ESTADO</TableColumn>
+            <TableColumn>ACCIONES</TableColumn>
           </TableHeader>
           <TableBody>
             {usuarios?.map((usuario, index) => (
-              <TableRow key={usuario.id}>
+              <TableRow className="group" key={usuario.id}>
                 <TableCell className="text-xs py-2">{index + 1}</TableCell>
                 <TableCell className="text-xs py-2">{usuario.nombre}</TableCell>
                 <TableCell className="text-xs py-2">{usuario.dni}</TableCell>
@@ -79,7 +63,7 @@ const TablaUsuarios = ({
                     <Tooltip content="Editar">
                       <span>
                         <FaEdit
-                          className="text-xl text-blue-500 cursor-pointer"
+                          className="text-xl text-amber-500 cursor-pointer"
                           onClick={() => {
                             setSelectModal("editar");
                             setSelectUsuario(usuario);

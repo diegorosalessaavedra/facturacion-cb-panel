@@ -8,7 +8,7 @@ import {
   Input,
 } from "@nextui-org/react";
 import { useForm } from "react-hook-form";
-import { inputClassNames } from "../../../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../../../assets/classNames";
 import axios from "axios";
 import config from "../../../../../../utils/getToken";
 import { toast } from "sonner";
@@ -77,7 +77,7 @@ const ModalNuevoMetodoGasto = ({
 
               <div className="w-full flex items-center justify-end gap-3 p-4">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPress={onOpenChange}
                   onClick={() => {
@@ -89,7 +89,7 @@ const ModalNuevoMetodoGasto = ({
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

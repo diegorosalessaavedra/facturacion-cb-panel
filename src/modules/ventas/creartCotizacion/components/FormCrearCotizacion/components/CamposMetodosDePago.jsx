@@ -75,7 +75,7 @@ const CamposMetodosDePago = ({ arrayPagos, setArrayPagos }) => {
 
   return (
     <div className="w-full">
-      <ul className="w-full bg-blue-100 flex p-4 gap-4 items-center justify-between border-y-2 border-blue-500 ">
+      <ul className="w-full bg-slate-900 text-white rounded-lg flex p-4 gap-4 items-center justify-between">
         <li className="min-w-32 w-[15%] font-semibold text-sm ml-2">
           Método de pago
         </li>
@@ -86,7 +86,7 @@ const CamposMetodosDePago = ({ arrayPagos, setArrayPagos }) => {
         <li className="min-w-32 w-[15%] font-semibold text-sm ml-2">Monto</li>
         <li className="min-w-32 w-[15%] font-semibold text-sm ml-2">Fecha</li>
         <li
-          className="min-w-32 w-[10%] font-semibold text-sm cursor-pointer text-blue-600"
+          className="min-w-32 w-[10%] font-semibold text-sm cursor-pointer text-amber-400"
           onClick={handleAddPago}
         >
           [Agregar]

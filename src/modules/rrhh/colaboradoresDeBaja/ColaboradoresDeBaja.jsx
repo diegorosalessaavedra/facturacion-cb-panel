@@ -1,12 +1,14 @@
 import { Button, Modal, useDisclosure } from "@nextui-org/react";
 import { useEffect, useMemo, useState } from "react";
-import { FaPlus, FaWpforms } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import axios from "axios";
 import config from "../../../utils/getToken";
 import FiltrarColaboradores from "../colaboradores/components/FiltrarColaboradores";
 import TablaColaboradoresDeBaja from "./components/TablaColaboradoresDeBaja";
 import ModalQuitarBajaColaborador from "./components/ModalQuitarBajaColaborador";
 import ModalHistorialColaborador from "./components/modalHistorialColaborador/ModalHistorialColaborador";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const ColaboradoresDeBaja = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -52,23 +54,19 @@ const ColaboradoresDeBaja = () => {
   return (
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-auto">
       <div className="w-full h-full bg-white flex flex-col gap-4 py-4 rounded-md overflow-hidden">
-        <div className="flex items-center justify-between px-4 ">
-          <div className="flex items-center gap-2 text-slate-800">
-            <FaWpforms className="text-2xl" />
-            <h2 className="font-semibold">Colaboradores dados de baja</h2>
-          </div>
+        <EncabezadoModulo titulo="Colaboradores dados de baja">
           <Button
+            className={botonColor.crear}
+            size="sm"
             onPress={() => {
               setSelectModal("nuevo");
               onOpen();
             }}
-            color="primary"
-            variant="solid"
             startContent={<FaPlus />}
           >
             Nuevo
           </Button>
-        </div>
+        </EncabezadoModulo>
         {filtrarColaboradores}
 
         <TablaColaboradoresDeBaja

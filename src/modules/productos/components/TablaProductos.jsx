@@ -9,6 +9,7 @@ import {
 } from "@nextui-org/react";
 import { MdEdit } from "react-icons/md";
 import { FaTrashAlt } from "react-icons/fa";
+import { tablaClassNames } from "../../../assets/classNames";
 
 const TablaProductos = ({
   productos,
@@ -45,19 +46,15 @@ const TablaProductos = ({
 
   return (
     <Table
-      isStriped
       classNames={{
-        base: "w-full  overflow-auto  px-4 ",
-        wrapper: "p-0",
+        ...tablaClassNames,
+        base: "w-full overflow-auto px-4",
       }}
       aria-label="Tabla de productos"
     >
       <TableHeader columns={columns}>
         {(column) => (
-          <TableColumn
-            key={column.key}
-            className=" min-w-14 text-xs text-white bg-blue-700"
-          >
+          <TableColumn key={column.key} className="min-w-14">
             {column.label}
           </TableColumn>
         )}
@@ -65,7 +62,7 @@ const TablaProductos = ({
 
       <TableBody>
         {productos.map((producto, index) => (
-          <TableRow key={producto.id}>
+          <TableRow className="group" key={producto.id}>
             {(columnKey) => {
               switch (columnKey) {
                 case "index":

@@ -1,16 +1,11 @@
-import React from "react";
-import { FaWpforms } from "react-icons/fa";
+import EncabezadoModulo from "../../../../components/EncabezadoModulo";
 
-const SectionOneGenerarNotaCreditoDebito = ({ comprobanteElectronico }) => {
-  return (
-    <section className="flex  gap-4 px-4 ">
-      <FaWpforms className="text-2xl" />
-      <h2>
-        Nueva Nota {comprobanteElectronico?.serie}-
-        {comprobanteElectronico?.numeroSerie}
-      </h2>
-    </section>
-  );
-};
+const SectionOneGenerarNotaCreditoDebito = ({ comprobanteElectronico }) => (
+  <EncabezadoModulo
+    titulo={`Nueva Nota ${comprobanteElectronico?.serie ?? ""}-${
+      comprobanteElectronico?.numeroSerie ?? ""
+    }`}
+  />
+);
 
 export default SectionOneGenerarNotaCreditoDebito;

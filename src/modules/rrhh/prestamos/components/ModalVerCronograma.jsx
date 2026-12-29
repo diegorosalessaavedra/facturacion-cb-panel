@@ -15,7 +15,7 @@ import {
   TableCell,
   Divider,
 } from "@nextui-org/react";
-import { inputClassNames } from "../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../assets/classNames";
 import formatDate from "../../../../hooks/FormatDate";
 
 const ModalVerCronograma = ({ isOpen, onOpenChange, prestamo }) => {
@@ -172,9 +172,8 @@ const ModalVerCronograma = ({ isOpen, onOpenChange, prestamo }) => {
 
                     <div className="flex justify-end mt-4">
                       <Button
-                        variant="flat"
                         onPress={onClose}
-                        className="w-full md:w-auto px-8 text-slate-700 bg-slate-100 hover:bg-slate-200 font-medium"
+                        className={`w-full md:w-auto px-8 ${botonColor.cancelar}`}
                       >
                         Cerrar Detalles
                       </Button>

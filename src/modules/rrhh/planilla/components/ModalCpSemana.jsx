@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
 import { API, API_DOC } from "../../../../utils/api";
 import config from "../../../../utils/getToken";
+import { botonColor } from "../../../../assets/classNames";
 
 const obtenerTextosPeriodo = (semana, mesName, yearName) => {
   const tipo = semana?.tipo_semana?.toUpperCase() || "NORMAL";
@@ -216,8 +217,7 @@ const ModalCpSemana = ({
                         {textos.mensajeExistente}
                       </p>
                       <Button
-                        color="primary"
-                        variant="shadow"
+                        className={botonColor.ver}
                         onPress={handleVerAdjunto}
                       >
                         Ver Archivo Actual
@@ -264,8 +264,7 @@ const ModalCpSemana = ({
 
                         <Button
                           type="submit"
-                          color={cpAdjunto ? "warning" : "success"}
-                          className="font-bold text-white"
+                          className={botonColor.adjuntar}
                           isLoading={loadingSubmit}
                           isDisabled={!selectedFileName}
                         >

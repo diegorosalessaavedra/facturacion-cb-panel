@@ -74,7 +74,8 @@ const LoginForm = () => {
             classNames={{
               inputWrapper:
                 "min-h-11 bg-slate-900/50 border-1.5 border-slate-600 group-data-[focus=true]:border-amber-500 transition-colors",
-              label: "pb-1 text-slate-100 font-semibold",
+              label:
+                "pb-1 text-slate-100 group-data-[filled-within=true]:text-slate-100 font-semibold",
               input: "text-slate-100 placeholder:text-slate-500",
             }}
             labelPlacement="outside"
@@ -104,7 +105,8 @@ const LoginForm = () => {
             classNames={{
               inputWrapper:
                 "min-h-11 bg-slate-900/50 border-1.5 border-slate-600 group-data-[focus=true]:border-amber-500 transition-colors",
-              label: "pb-1 text-slate-100 font-semibold",
+              label:
+                "pb-1 text-slate-100 group-data-[filled-within=true]:text-slate-100 font-semibold",
               input: "text-slate-100 placeholder:text-slate-500",
             }}
             labelPlacement="outside"

@@ -9,6 +9,7 @@ import ModalEliminarProveedor from "./components/ModalEliminarProveedor";
 import ModalEditarProveedor from "./components/ModalEditarProveedor/ModalEditarProveedor";
 import FiltrarClientes from "../tusClientes/components/FiltrarClientes";
 import { handleAxiosError } from "../../../utils/handleAxiosError";
+import { botonColor } from "../../../assets/classNames";
 
 const TusProveedores = ({ userRole }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -70,9 +71,8 @@ const TusProveedores = ({ userRole }) => {
               setSelectModal("nuevo");
               onOpen();
             }}
-            color="primary"
             startContent={<FaPlus />}
-            className="font-medium w-full sm:w-auto bg-slate-900"
+            className={`w-full sm:w-auto ${botonColor.crear}`}
           >
             Nuevo Proveedor
           </Button>

@@ -14,10 +14,7 @@ import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 
 import config from "../../../../utils/getToken";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../assets/classNames";
 import Loading from "../../../../hooks/Loading";
 import { onInputNumber } from "../../../../assets/onInputs";
 
@@ -252,9 +249,8 @@ const ModalAgregarVaciones = ({
 
               <div className="w-full flex items-center justify-end gap-3 p-4 mt-2">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
-                  variant="light"
                   onPress={() => {
                     onOpenChange(false);
                     handleLimpiarFormulario();
@@ -263,7 +259,7 @@ const ModalAgregarVaciones = ({
                   Cancelar
                 </Button>
                 <Button
-                  color="primary"
+                  className={botonColor.guardar}
                   type="submit"
                   isLoading={loading}
                   // Se deshabilita el botón si los días no cumplen el requerimiento

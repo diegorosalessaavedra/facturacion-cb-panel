@@ -1,6 +1,7 @@
 import { Button, Tooltip } from "@nextui-org/react";
 import { FiEdit, FiEye, FiPlus, FiInbox } from "react-icons/fi";
 import { formatearMontoPe } from "../../../../assets/formats";
+import { botonColor } from "../../../../assets/classNames";
 
 const TablaUit = ({ uits, setSelectModal, onOpen, setSelectUit }) => {
   const handleNuevaUit = () => {
@@ -35,7 +36,7 @@ const TablaUit = ({ uits, setSelectModal, onOpen, setSelectUit }) => {
         <Button
           size="sm"
           radius="sm"
-          className="bg-amber-500 text-slate-900 font-semibold shadow-sm transition-all"
+          className={`shadow-sm transition-all ${botonColor.crear}`}
           startContent={<FiPlus size={16} />}
           onPress={handleNuevaUit}
         >
@@ -96,7 +97,7 @@ const TablaUit = ({ uits, setSelectModal, onOpen, setSelectUit }) => {
                           size="sm"
                           radius="md"
                           variant="flat"
-                          className="bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 h-7 w-7 min-w-7 transition-colors"
+                          className="bg-accion-editar text-slate-900 h-7 w-7 min-w-7 transition-colors"
                           onPress={() => handleEditarUit(uit)}
                           aria-label="Editar UIT"
                         >
@@ -110,7 +111,7 @@ const TablaUit = ({ uits, setSelectModal, onOpen, setSelectUit }) => {
                           size="sm"
                           radius="md"
                           variant="flat"
-                          className="bg-sky-50 hover:bg-sky-100 text-sky-600 h-7 w-7 min-w-7 transition-colors"
+                          className="bg-accion-ver text-white h-7 w-7 min-w-7 transition-colors"
                           onPress={() => handleVerTramos(uit)}
                           aria-label="Ver tramos"
                         >

@@ -8,6 +8,7 @@ import {
 } from "@nextui-org/react";
 import React from "react";
 import { FaTrashAlt } from "react-icons/fa";
+import { tablaClassNames } from "../../../../../../assets/classNames";
 
 const TablaMetodosPagos = ({
   onOpen,
@@ -19,33 +20,24 @@ const TablaMetodosPagos = ({
     <Table
       aria-label="Tabla de itinerarios"
       color="default"
-      isStriped
       classNames={{
-        base: "min-w-full  overflow-hidden  p-4 ",
-        wrapper: "p-0",
+        ...tablaClassNames,
+        base: "min-w-full overflow-hidden p-4",
       }}
       radius="sm"
       isCompact={true}
       isHeaderSticky
     >
       <TableHeader>
-        <TableColumn className=" text-xs text-white  bg-blue-700">
-          #
-        </TableColumn>
+        <TableColumn>#</TableColumn>
 
-        <TableColumn className=" text-xs text-white  bg-blue-700">
-          DESCRIPCIÓN
-        </TableColumn>
-        <TableColumn className=" text-xs text-white  bg-blue-700">
-          CONDICIÓN DE PAGO
-        </TableColumn>
-        <TableColumn className=" text-xs text-white  bg-blue-700">
-          ACCIONES{" "}
-        </TableColumn>
+        <TableColumn>DESCRIPCIÓN</TableColumn>
+        <TableColumn>CONDICIÓN DE PAGO</TableColumn>
+        <TableColumn>ACCIONES</TableColumn>
       </TableHeader>
       <TableBody>
         {metodosPagos?.map((pago, index) => (
-          <TableRow key={pago.id}>
+          <TableRow className="group" key={pago.id}>
             <TableCell className="text-xs py-2">{index + 1}</TableCell>
             <TableCell className="text-xs py-2">{pago.descripcion}</TableCell>
             <TableCell className="text-xs py-2">{pago.condicionPago}</TableCell>

@@ -8,6 +8,7 @@ import {
   TableRow,
 } from "@nextui-org/react";
 import { FaEdit, FaPlus, FaTrashAlt } from "react-icons/fa";
+import { botonColor } from "../../../../assets/classNames";
 
 const TablaConceptosRendicion = ({
   conceptos,
@@ -20,12 +21,11 @@ const TablaConceptosRendicion = ({
       <article className="flex items-start justify-between">
         <h2 className="font-semibold text-md">CONCEPTOS DE RENDICIÓN</h2>
         <Button
-          className="bg-slate-900"
+          className={botonColor.crear}
           onPress={() => {
             setSelectModal("create_concepto");
             onOpen();
           }}
-          color="primary"
           size="sm"
           startContent={<FaPlus />}
         >
@@ -74,7 +74,7 @@ const TablaConceptosRendicion = ({
               <TableCell className="text-[11px] py-2">
                 <div className="flex gap-2 items-center">
                   <FaEdit
-                    className="text-xl text-blue-500 cursor-pointer"
+                    className="text-xl text-amber-500 cursor-pointer"
                     onClick={() => {
                       setSelectModal("update_concepto");
                       setSelectConcepto(concepto);

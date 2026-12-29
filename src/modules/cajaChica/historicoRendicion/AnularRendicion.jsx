@@ -6,6 +6,7 @@ import { CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
 import config from "../../../utils/getToken";
 import { API } from "../../../utils/api";
 import { handleAxiosError } from "../../../utils/handleAxiosError";
+import { botonColor } from "../../../assets/classNames";
 
 const AnularRendicion = () => {
   const { id, codigo } = useParams();
@@ -60,8 +61,7 @@ const AnularRendicion = () => {
               requiere confirmación.
             </p>
             <Button
-              color="danger"
-              className="w-full font-bold shadow-lg shadow-red-500/30"
+              className={`w-full shadow-lg ${botonColor.eliminar}`}
               isLoading={loading}
               onPress={handleRemoveRendicion}
             >

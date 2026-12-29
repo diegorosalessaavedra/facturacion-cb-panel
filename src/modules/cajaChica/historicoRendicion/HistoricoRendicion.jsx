@@ -11,6 +11,7 @@ import TablaHistoricoRendicion from "./components/TablaHistoricoRendicion";
 import { Button } from "@nextui-org/react";
 import { generarExcelRendiciones } from "../../../utils/plantillasPdf/generarExcelRendiciones";
 import { Download } from "lucide-react";
+import { botonColor } from "../../../assets/classNames";
 
 const HistoricoRendicion = () => {
   const [loading, setLoading] = useState(false);
@@ -108,8 +109,7 @@ const HistoricoRendicion = () => {
             </div>
           </div>
           <Button
-            color="success"
-            className="text-white font-semibold shadow-md"
+            className={`shadow-md ${botonColor.excel}`}
             startContent={<Download size={18} />}
             onPress={() =>
               generarExcelRendiciones(

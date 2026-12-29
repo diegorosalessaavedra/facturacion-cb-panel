@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { Button, Spinner } from "@nextui-org/react";
 import { Eye } from "lucide-react";
 import formatDate from "../../../../hooks/FormatDate";
+import { botonColor } from "../../../../assets/classNames";
 
 const TablaVacaciones = ({
   onOpen,
@@ -213,9 +214,7 @@ const TablaVacaciones = ({
                     {diasDisponibles > 0 ? (
                       <Button
                         size="sm"
-                        variant="flat"
-                        color="primary"
-                        className="h-7 text-[10px] font-bold w-full"
+                        className={`h-7 text-[10px] w-full ${botonColor.crear}`}
                         onPress={() => {
                           setSelectModal("nuevo");
                           setSelectColaborador(colab);
@@ -246,8 +245,7 @@ const TablaVacaciones = ({
                   <div className={`${cellData} gap-2 px-2`}>
                     <Button
                       size="sm"
-                      color="warning"
-                      className="font-bold h-8 text-[9px] w-full"
+                      className={`h-8 text-[9px] w-full ${botonColor.ver}`}
                       startContent={<Eye size={12} />}
                       onPress={() => {
                         setSelectColaborador(colab);

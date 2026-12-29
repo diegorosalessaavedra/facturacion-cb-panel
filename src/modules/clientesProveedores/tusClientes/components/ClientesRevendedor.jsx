@@ -24,6 +24,7 @@ import {
   IdCard,
   UsersRound,
 } from "lucide-react";
+import { botonColor } from "../../../../assets/classNames";
 
 const ClientesRevendedor = ({
   isOpen,
@@ -192,7 +193,7 @@ const ClientesRevendedor = ({
               {/* 🟢 Green para el botón de Asociar */}
               <Button
                 radius="md"
-                className="bg-green-600 hover:bg-green-700 text-white font-bold shrink-0 h-[44px] px-6 shadow-md shadow-green-600/20 transition-all"
+                className={`shrink-0 h-[44px] px-6 shadow-md transition-all ${botonColor.guardar}`}
                 isLoading={isLoadingAdd}
                 onClick={handleAsociar}
                 isDisabled={!selectedClientId}

@@ -11,6 +11,7 @@ import HistorialContratos from "./components/HistorialContratos";
 import HistorialMemos from "./components/HistorialMemos";
 import HistorialDescansoMedico from "./components/HistorialDescansoMedico";
 import HistorialVacaciones from "./components/HistorialVacaciones";
+import { botonColor } from "../../../../../assets/classNames";
 
 const tabs = [
   { key: "contratos", title: "Contratos" },
@@ -75,7 +76,7 @@ const ModalHistorialColaborador = ({
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button color="primary" type="button" onPress={onOpenChange}>
+          <Button className={botonColor.cancelar} type="button" onPress={onOpenChange}>
             Cerrar
           </Button>
         </ModalFooter>

@@ -22,6 +22,7 @@ import config from "../../../../utils/getToken";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
 import { formatDateES } from "../../../../utils/formatDateTime";
 import { generarPDFManifiestoPlanilla } from "../../../../utils/plantillasPdf/manifiestoPlanillaPdf";
+import { botonColor } from "../../../../assets/classNames";
 
 const ResumenPlanillaHeader = ({
   fetchDataSemana,
@@ -154,11 +155,9 @@ const ResumenPlanillaHeader = ({
         {dataSemana && (
           <div className="relative z-10 shrink-0 w-full md:w-auto flex flex-wrap items-center justify-end gap-2">
             <Button
-              color="danger"
-              variant="shadow"
               startContent={<FaFilePdf size={14} />}
               isDisabled={selectDatosPdf.length === 0}
-              className="font-bold bg-red-600 text-slate-100 w-full md:w-auto"
+              className={`w-full md:w-auto ${botonColor.pdf}`}
               size="sm"
               onPress={handleDescargarPdfManifiesto}
             >
@@ -212,11 +211,9 @@ const ResumenPlanillaHeader = ({
 
               <ModalFooter className="pt-0">
                 <Button
-                  color="default"
-                  variant="flat"
                   onPress={onClose}
                   isDisabled={loading}
-                  className="font-medium"
+                  className={botonColor.cancelar}
                 >
                   Cancelar
                 </Button>

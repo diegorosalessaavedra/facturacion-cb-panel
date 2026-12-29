@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { API } from "../../../../utils/api";
 import config from "../../../../utils/getToken";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalEliminarSemana = ({
   isOpen,
@@ -78,14 +79,14 @@ const ModalEliminarSemana = ({
             </ModalBody>
             <ModalFooter>
               <Button
-                variant="light"
+                className={botonColor.cancelar}
                 onPress={onClose}
                 isDisabled={loadingDelete}
               >
                 Cancelar
               </Button>
               <Button
-                color="danger"
+                className={botonColor.eliminar}
                 onPress={handleEliminarSemana}
                 isLoading={loadingDelete}
               >

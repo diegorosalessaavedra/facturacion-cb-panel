@@ -11,6 +11,7 @@ import TablaEditarProducto from "./components/TablaEditarProducto";
 import Loading from "../../../../../hooks/Loading";
 import { Link } from "react-router-dom";
 import ModalNuevoCliente from "../../../../clientesProveedores/tusClientes/components/ModalNuevoCliente/ModalNuevoCliente";
+import { botonColor } from "../../../../../assets/classNames";
 
 const FormEditarCotizacion = ({ userData, cotizacion }) => {
   const {
@@ -150,11 +151,11 @@ const FormEditarCotizacion = ({ userData, cotizacion }) => {
         />
         <div className="w-full flex gap-4 items-center justify-end">
           <Link to="/ventas/cotizaciones">
-            <Button type="button" color="danger">
+            <Button className={botonColor.cancelar} type="button">
               Cancelar
             </Button>
           </Link>
-          <Button type="submit" color="primary">
+          <Button className={botonColor.guardar} type="submit">
             Guardar
           </Button>
         </div>

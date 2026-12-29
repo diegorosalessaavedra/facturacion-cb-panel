@@ -22,10 +22,7 @@ import {
   FiEye,
 } from "react-icons/fi";
 import { formatNumber } from "../../../../assets/formats";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../assets/classNames";
 import { useForm } from "react-hook-form";
 import config from "../../../../utils/getToken";
 import { toast } from "sonner";
@@ -375,7 +372,7 @@ const ModalVerPago = ({
                         /* Botón para previsualizar NUEVA imagen seleccionada */
                         <Button
                           isIconOnly
-                          color="primary"
+                          color="secondary"
                           onPress={handlePreviewNewVoucher}
                           title="Ver nueva imagen seleccionada"
                           radius="md"
@@ -390,7 +387,7 @@ const ModalVerPago = ({
                           href={`${API_DOC}/solped/${savedVoucherLink}`} // Asume que API_DOC está definido en tu entorno
                           target="_blank"
                           rel="noopener noreferrer"
-                          color="warning"
+                          color="secondary"
                           title="Ver voucher guardado"
                           radius="md"
                           className="h-full px-2 min-w-[40px] shadow-sm"
@@ -443,22 +440,19 @@ const ModalVerPago = ({
                   {!isRejecting ? (
                     <>
                       <Button
-                        color="danger"
-                        variant="flat"
                         onPress={() => setIsRejecting(true)}
-                        className="font-bold text-xs"
+                        className={`text-xs ${botonColor.eliminar}`}
                         size="sm"
                       >
                         Rechazar
                       </Button>
 
                       <Button
-                        color="success"
                         isLoading={loading}
                         onPress={handleSubmit((data) =>
                           onSubmit(data, "Conforme"),
                         )}
-                        className="font-bold text-white text-xs"
+                        className={`text-xs ${botonColor.guardar}`}
                         size="sm"
                       >
                         Validar
@@ -467,13 +461,11 @@ const ModalVerPago = ({
                   ) : (
                     <>
                       <Button
-                        color="default"
-                        variant="flat"
                         onPress={() => {
                           setIsRejecting(false);
                           reset({ observaciones_rechazo: "" });
                         }}
-                        className="font-bold text-xs"
+                        className={`text-xs ${botonColor.cancelar}`}
                         size="sm"
                         isDisabled={loading}
                       >
@@ -481,12 +473,11 @@ const ModalVerPago = ({
                       </Button>
 
                       <Button
-                        color="danger"
                         isLoading={loading}
                         onPress={handleSubmit((data) =>
                           onSubmit(data, "Rechazado"),
                         )}
-                        className="font-bold text-white text-xs"
+                        className={`text-xs ${botonColor.eliminar}`}
                         size="sm"
                       >
                         Confirmar Rechazo
@@ -499,7 +490,7 @@ const ModalVerPago = ({
 
             <ModalFooter>
               <Button
-                color="primary"
+                className={botonColor.cancelar}
                 onPress={() => {
                   onClose();
                   reset();

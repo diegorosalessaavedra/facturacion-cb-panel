@@ -6,6 +6,8 @@ import { Button, useDisclosure } from "@nextui-org/react";
 import { FaPlus } from "react-icons/fa";
 import ModalNuevoMetodoGasto from "./components/ModalNuevoMetodoGasto";
 import ModalEliminarMetodoGasto from "./components/ModalEliminarMetodoGasto ";
+import EncabezadoModulo from "../../../../../components/EncabezadoModulo";
+import { botonColor } from "../../../../../assets/classNames";
 
 const MetodosGastos = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -27,10 +29,9 @@ const MetodosGastos = () => {
 
   return (
     <div>
-      <div className="w-full px-6 py-4 bg-blue-600 flex items-center     justify-between">
-        <h2 className=" text-white font-normal text-lg">Métodos de gasto</h2>
+      <EncabezadoModulo titulo="Métodos de gasto">
         <Button
-          className="bg-white"
+          className={botonColor.crear}
           size="sm"
           startContent={<FaPlus />}
           onClick={() => {
@@ -39,7 +40,7 @@ const MetodosGastos = () => {
         >
           Nuevo
         </Button>
-      </div>
+      </EncabezadoModulo>
       <TablaMetodosGastos
         metodosGastos={metodosGastos}
         onOpen={onOpen}

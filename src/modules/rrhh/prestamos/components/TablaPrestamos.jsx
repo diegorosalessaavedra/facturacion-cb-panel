@@ -12,6 +12,7 @@ import { generarDocumentoWordPrestamo } from "../../../../utils/pantillasWord/ge
 import formatDate from "../../../../hooks/FormatDate";
 import ModalSubirFormato from "./crudPrestamo/ModalSubirFormato";
 import { generarPDFPrestamo } from "../../../../utils/plantillasPdf/generarPdfPrestamo";
+import { botonColor } from "../../../../assets/classNames";
 
 const TablaPrestamos = ({
   prestamos,
@@ -217,7 +218,7 @@ const TablaPrestamos = ({
 
                     <td className="border-r border-slate-200 p-2">
                       <Button
-                        className="bg-green-500 hover:bg-green-600 text-slate-900 text-[10px] font-bold h-7"
+                        className={`text-[10px] h-7 ${botonColor.ver}`}
                         size="sm"
                         onPress={() => handleVerCronograma(prestamo)}
                       >
@@ -247,14 +248,14 @@ const TablaPrestamos = ({
                     <td className="border-r border-slate-200 p-2">
                       <div className="flex justify-center gap-2">
                         <Button
-                          className="min-h-10 bg-slate-800 text-slate-100 text-[10px] font-bold"
+                          className={`min-h-10 text-[10px] ${botonColor.descargar}`}
                           size="sm"
                           onPress={() => handleDescargarFormato(prestamo)}
                         >
                           CONTRATO
                         </Button>
                         <Button
-                          className="min-h-10 bg-purple-800 text-slate-100 text-[10px] font-bold"
+                          className={`min-h-10 text-[10px] ${botonColor.adjuntar}`}
                           size="sm"
                           onPress={() => handleSubirFormato(prestamo)}
                         >
@@ -266,14 +267,14 @@ const TablaPrestamos = ({
                     <td className="border-r border-slate-200 p-2">
                       <div className="flex justify-center gap-2">
                         <Button
-                          className="bg-red-500 hover:bg-red-600 text-white text-[10px] font-bold h-7"
+                          className={`text-[10px] h-7 ${botonColor.pdf}`}
                           size="sm"
                           onPress={() => handleDescargarPDF(prestamo)}
                         >
                           PDF
                         </Button>
                         <Button
-                          className="bg-amber-400 hover:bg-amber-500 text-slate-900 text-[10px] font-bold h-7"
+                          className={`text-[10px] h-7 ${botonColor.adjuntar}`}
                           size="sm"
                           onPress={() => handleSubirSustento(prestamo)}
                         >
@@ -286,7 +287,7 @@ const TablaPrestamos = ({
                       <div className="flex justify-center gap-1">
                         <Button
                           isIconOnly
-                          className="bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 h-7 w-7 min-w-7"
+                          className="bg-accion-editar text-slate-900 h-7 w-7 min-w-7"
                           size="sm"
                           onPress={() => handleEditarPrestamo(prestamo)}
                           aria-label="Editar"
@@ -296,7 +297,7 @@ const TablaPrestamos = ({
 
                         <Button
                           isIconOnly
-                          className="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 h-7 w-7 min-w-7"
+                          className="bg-accion-eliminar text-white h-7 w-7 min-w-7"
                           size="sm"
                           onPress={() => handleEliminarPrestamo(prestamo)}
                           aria-label="Eliminar"

@@ -14,6 +14,7 @@ import { Link } from "react-router-dom";
 import formatDate from "../../../../hooks/FormatDate";
 import { FaCheck } from "react-icons/fa";
 import { ROLES } from "../../../../utils/rolesPermisos";
+import { botonColor } from "../../../../assets/classNames";
 
 const TablaOrdenCompras = ({
   ordenCompras,
@@ -155,7 +156,7 @@ const TablaOrdenCompras = ({
                         : ordenCompra.estadoPago === "PENDIENTE" ||
                             ordenCompra.estadoPago === "ANULADO"
                           ? "danger"
-                          : "primary"
+                          : "success"
                     }
                   >
                     {ordenCompra.estadoPago}
@@ -210,10 +211,10 @@ const TablaOrdenCompras = ({
                     <Button
                       className={`scale-85 text-white ${
                         ordenCompra.prioridad_solped === "Alta"
-                          ? "bg-red-500"
+                          ? "bg-accion-eliminar"
                           : ordenCompra.prioridad_solped === "Mediana"
-                            ? "bg-amber-500"
-                            : "bg-green-500"
+                            ? "bg-accion-editar text-slate-900"
+                            : "bg-accion-guardar"
                       }`}
                       size="sm"
                       onPress={() => {
@@ -232,9 +233,8 @@ const TablaOrdenCompras = ({
                         rel="noreferrer"
                       >
                         <Button
-                          className="scale-85 shadow-sm"
+                          className={`scale-85 shadow-sm ${botonColor.ver}`}
                           size="sm"
-                          color="danger"
                         >
                           Ver COMP. P
                         </Button>
@@ -252,9 +252,8 @@ const TablaOrdenCompras = ({
                             to={`/compras/comprobante-orden-compra/${ordenCompra.id}`}
                           >
                             <Button
-                              className="scale-85"
+                              className={`scale-85 ${botonColor.crear}`}
                               size="sm"
-                              color="primary"
                             >
                               Generar Comprobante
                             </Button>
@@ -263,9 +262,8 @@ const TablaOrdenCompras = ({
                       : isAdminContador && (
                           <div className="flex">
                             <Button
-                              className="scale-85 text-white"
+                              className={`scale-85 ${botonColor.ver}`}
                               size="sm"
-                              color="success"
                               onPress={() => {
                                 setSelectOrdenCompra(ordenCompra);
                                 setSelectModal("verComprobante");
@@ -275,9 +273,8 @@ const TablaOrdenCompras = ({
                               Ver Comprobante
                             </Button>
                             <Button
-                              className="scale-85 text-white"
+                              className={`scale-85 ${botonColor.editar}`}
                               size="sm"
-                              color="warning"
                               onPress={() => {
                                 setSelectOrdenCompra(ordenCompra);
                                 setSelectModal("editarComprobante");
@@ -295,9 +292,8 @@ const TablaOrdenCompras = ({
                           to={`/compras/editar/orden-compra/${ordenCompra.id}`}
                         >
                           <Button
-                            className="scale-85"
+                            className={`scale-85 ${botonColor.editar}`}
                             size="sm"
-                            color="primary"
                           >
                             Editar
                           </Button>
@@ -306,9 +302,8 @@ const TablaOrdenCompras = ({
                         {tieneComprobante &&
                           ordenCompra.comprobante?.status === "Activo" && (
                             <Button
-                              className="scale-85 text-white"
+                              className={`scale-85 ${botonColor.eliminar}`}
                               size="sm"
-                              color="warning"
                               onPress={() => {
                                 setSelectOrdenCompra(ordenCompra.comprobante);
                                 setSelectModal("anular");
@@ -321,9 +316,8 @@ const TablaOrdenCompras = ({
 
                         {ordenCompra.status === "Activo" && (
                           <Button
-                            className="scale-85"
+                            className={`scale-85 ${botonColor.eliminar}`}
                             size="sm"
-                            color="danger"
                             onPress={() => {
                               setSelectOrdenCompra(ordenCompra);
                               setSelectModal("anular_solped");
@@ -338,9 +332,8 @@ const TablaOrdenCompras = ({
 
                     {canEditOrAnular && (
                       <Button
-                        className="scale-85 text-white"
+                        className={`scale-85 ${botonColor.adjuntar}`}
                         size="sm"
-                        color="danger"
                         onPress={() => {
                           setSelectOrdenCompra(ordenCompra);
                           setSelectModal("adjuntar_solped");

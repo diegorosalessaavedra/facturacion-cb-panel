@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@nextui-org/react";
+import { tablaClassNames, botonColor } from "../../../../assets/classNames";
 
 const TablaSolicitudesVacaciones = ({
   loading,
@@ -24,46 +25,31 @@ const TablaSolicitudesVacaciones = ({
         <Table
           aria-label="Tabla de itinerarios"
           color="default"
-          isStriped
           classNames={{
-            base: "min-w-full   h-[75vh]   p-4 ",
-            wrapper: "p-0",
+            ...tablaClassNames,
+            base: "min-w-full h-[75vh] p-4",
           }}
           radius="sm"
           isCompact={true}
           isHeaderSticky
         >
           <TableHeader>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              #
-            </TableColumn>
+            <TableColumn>#</TableColumn>
 
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              NOMBRE Y APELLIDO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
+            <TableColumn>NOMBRE Y APELLIDO</TableColumn>
+            <TableColumn>
               FECHA DE <br /> SOLICITUD
             </TableColumn>
 
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              ARCHIVO ADJUNTO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              FECHA DE INICO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              FECHA FINAL
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              DIAS TOTALES
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              ESTADO
-            </TableColumn>
+            <TableColumn>ARCHIVO ADJUNTO</TableColumn>
+            <TableColumn>FECHA DE INICO</TableColumn>
+            <TableColumn>FECHA FINAL</TableColumn>
+            <TableColumn>DIAS TOTALES</TableColumn>
+            <TableColumn>ESTADO</TableColumn>
           </TableHeader>
           <TableBody>
             {solicitudesVacaciones?.map((vacacionesSolicitada, index) => (
-              <TableRow key={vacacionesSolicitada.id}>
+              <TableRow className="group" key={vacacionesSolicitada.id}>
                 <TableCell className="text-xs py-2">{index + 1}</TableCell>
                 <TableCell className="text-xs py-2">
                   {vacacionesSolicitada.colaborador.nombre_colaborador}{" "}
@@ -81,7 +67,7 @@ const TablaSolicitudesVacaciones = ({
                     }`}
                     target="_blank"
                   >
-                    <Button size="sm" color="primary">
+                    <Button className={botonColor.ver} size="sm">
                       Ver archivo
                     </Button>
                   </a>
@@ -101,11 +87,11 @@ const TablaSolicitudesVacaciones = ({
                     className={`text-white text-xs ${
                       vacacionesSolicitada.pendiente_autorizacion ===
                       "PENDIENTE"
-                        ? "bg-amber-400"
+                        ? "bg-accion-editar text-slate-900"
                         : vacacionesSolicitada.pendiente_autorizacion ===
                           "ACEPTADO"
-                        ? "bg-green-600"
-                        : "bg-red-600"
+                        ? "bg-accion-guardar"
+                        : "bg-accion-eliminar"
                     }`}
                     size="sm"
                     onPress={() => {

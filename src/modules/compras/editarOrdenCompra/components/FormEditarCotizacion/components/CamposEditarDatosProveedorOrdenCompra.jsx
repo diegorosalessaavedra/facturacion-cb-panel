@@ -8,10 +8,7 @@ import {
   SelectItem,
   Textarea,
 } from "@nextui-org/react";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../../../assets/classNames";
 
 import { FaPlus } from "react-icons/fa";
 import { getTodayDate } from "../../../../../../assets/getTodayDate";
@@ -150,9 +147,8 @@ const CamposEditarDatosProveedorOrdenCompra = ({
       <div className="flex gap-4 justify-between">
         <div className="relative w-full">
           <Button
-            className="absolute top-[-12px] right-0 scale-85 z-10"
+            className={`absolute top-[-12px] right-0 scale-85 z-10 ${botonColor.crear}`}
             size="sm"
-            color="primary"
             onPress={handleOpenProveedorModal}
             isIconOnly={false}
           >

@@ -85,7 +85,7 @@ const EditarDatosPesonalesColaborador = ({
     <div className="w-full flex flex-col gap-4 border-b-2 border-neutral-300 pb-4">
       {/* DATOS PERSONALES */}
       <section className="flex flex-col gap-2">
-        <h3 className="font-semibold text-sm text-blue-800">
+        <h3 className="font-semibold text-sm text-slate-800">
           Datos personales del colaborador:
         </h3>
         <div className="flex gap-4">
@@ -214,7 +214,7 @@ const EditarDatosPesonalesColaborador = ({
 
       {/* UBIGEO */}
       <section className="flex flex-col gap-2">
-        <h3 className="font-semibold text-sm text-blue-800">
+        <h3 className="font-semibold text-sm text-slate-800">
           Lugar de Residencia:
         </h3>
         <div className="flex gap-2">
@@ -265,7 +265,7 @@ const EditarDatosPesonalesColaborador = ({
 
       {/* CONTACTO DE EMERGENCIA */}
       <section className="flex flex-col gap-2">
-        <h3 className="font-semibold text-sm text-blue-800">
+        <h3 className="font-semibold text-sm text-slate-800">
           Contacto de emergencia del colaborador:
         </h3>
         <div className="flex gap-2">
@@ -316,7 +316,7 @@ const EditarDatosPesonalesColaborador = ({
 
       {/* SEGUNDO CONTACTO DE EMERGENCIA */}
       <section className="flex flex-col gap-2">
-        <h3 className="font-semibold text-sm text-blue-800">
+        <h3 className="font-semibold text-sm text-slate-800">
           Segundo contacto de emergencia del colaborador:
         </h3>
         <div className="flex gap-2">

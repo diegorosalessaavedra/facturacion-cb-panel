@@ -14,6 +14,7 @@ import config from "../../../../utils/getToken";
 import { toast } from "sonner";
 import { API } from "../../../../utils/api";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalReiniciarPago = ({
   isOpen,
@@ -127,12 +128,10 @@ const ModalReiniciarPago = ({
 
             <ModalFooter className="flex justify-between w-full">
               <Button
-                variant="flat"
-                color="default"
                 onPress={onClose}
                 size="sm"
                 isDisabled={loading}
-                className="font-medium text-slate-700"
+                className={botonColor.cancelar}
               >
                 Cancelar
               </Button>

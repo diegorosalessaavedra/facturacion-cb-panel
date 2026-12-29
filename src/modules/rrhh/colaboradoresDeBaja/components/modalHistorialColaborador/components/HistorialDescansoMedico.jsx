@@ -12,6 +12,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import config from "../../../../../../utils/getToken";
 import Loading from "../../../../../../hooks/Loading";
+import { tablaClassNames, botonColor } from "../../../../../../assets/classNames";
 
 const HistorialDescansoMedico = ({ colaboradorId }) => {
   const [descansosMedicos, setDescansosMedicos] = useState([]);
@@ -41,41 +42,26 @@ const HistorialDescansoMedico = ({ colaboradorId }) => {
       <Table
         aria-label="Tabla de itinerarios"
         color="default"
-        isStriped
         classNames={{
-          base: "min-w-full  max-h-[75vh]  p-4 ",
-          wrapper: "p-0",
+          ...tablaClassNames,
+          base: "min-w-full max-h-[75vh] p-4",
         }}
         radius="sm"
         isCompact={true}
         isHeaderSticky
       >
         <TableHeader>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            #
-          </TableColumn>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            DIAGNOSTICO
-          </TableColumn>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            PERIODO DE INICIO
-          </TableColumn>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            PERIODO FINAL
-          </TableColumn>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            VER DOCUMENTO
-          </TableColumn>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            ESTADO
-          </TableColumn>
-          {/* <TableColumn className=" text-xs text-white  bg-blue-700">
-                  ACCIONES
-                </TableColumn> */}
+          <TableColumn>#</TableColumn>
+          <TableColumn>DIAGNOSTICO</TableColumn>
+          <TableColumn>PERIODO DE INICIO</TableColumn>
+          <TableColumn>PERIODO FINAL</TableColumn>
+          <TableColumn>VER DOCUMENTO</TableColumn>
+          <TableColumn>ESTADO</TableColumn>
+          {/* <TableColumn>ACCIONES</TableColumn> */}
         </TableHeader>
         <TableBody>
           {descansosMedicos?.map((descanzoMedico, index) => (
-            <TableRow key={descanzoMedico.id}>
+            <TableRow className="group" key={descanzoMedico.id}>
               <TableCell className="text-xs py-2">{index + 1}</TableCell>
               <TableCell className="text-xs py-2">
                 {descanzoMedico.titulo_descanso_medico}
@@ -94,7 +80,7 @@ const HistorialDescansoMedico = ({ colaboradorId }) => {
                   target="_blank"
                 >
                   {" "}
-                  <Button size="sm" color="primary">
+                  <Button className={botonColor.ver} size="sm">
                     Ver documento
                   </Button>
                 </a>

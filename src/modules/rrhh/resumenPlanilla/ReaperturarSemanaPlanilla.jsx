@@ -7,6 +7,7 @@ import { CheckCircle2, AlertTriangle, Loader2, Info } from "lucide-react";
 import { toast } from "sonner";
 import { API } from "../../../utils/api";
 import config from "../../../utils/getToken";
+import { botonColor } from "../../../assets/classNames";
 
 const ReaperturarSemanaPlanilla = () => {
     const { id } = useParams();
@@ -141,8 +142,7 @@ const ReaperturarSemanaPlanilla = () => {
                         )}
 
                         <Button
-                            color="danger"
-                            className="w-full font-bold shadow-lg shadow-red-500/30 mt-2"
+                            className={`w-full shadow-lg mt-2 ${botonColor.guardar}`}
                             isLoading={loadingPatch}
                             onPress={handleReaperturar}
                         >

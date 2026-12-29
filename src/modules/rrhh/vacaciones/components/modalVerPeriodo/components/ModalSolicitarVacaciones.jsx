@@ -14,7 +14,7 @@ import { useForm } from "react-hook-form";
 import { today, getLocalTimeZone } from "@internationalized/date";
 import config from "../../../../../../utils/getToken";
 import Loading from "../../../../../../hooks/Loading";
-import { inputClassNames } from "../../../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../../../assets/classNames";
 
 const ModalSolicitarVacaciones = ({
   isOpen,
@@ -129,7 +129,7 @@ const ModalSolicitarVacaciones = ({
 
               <div className="w-full flex items-center justify-end gap-3 p-4">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPress={() => {
                     onOpenChange();
@@ -138,7 +138,7 @@ const ModalSolicitarVacaciones = ({
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

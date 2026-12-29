@@ -12,6 +12,7 @@ import CamposMetodosDePago from "../../ventas/creartCotizacion/components/FormCr
 import ModalNuevoCliente from "../../clientesProveedores/tusClientes/components/ModalNuevoCliente/ModalNuevoCliente";
 import { handleAxiosError } from "../../../utils/handleAxiosError";
 import ModalPdfComprobanteElectronico from "../../ventas/comprobantesCotizacion/components/ModalPdfComprobanteElectronico";
+import { botonColor } from "../../../assets/classNames";
 
 const ComprobanteElectronico = ({ userData }) => {
   const {
@@ -168,7 +169,7 @@ const ComprobanteElectronico = ({ userData }) => {
               isMerma={dataSelects.tipoComprobante === "MERMA"}
             />
             <div className="w-full items-center justify-center flex gap-4">
-              <Button type="submit" color="primary">
+              <Button className={botonColor.guardar} type="submit">
                 Guardar
               </Button>
             </div>

@@ -1,7 +1,7 @@
 import React from "react";
 import { Select, SelectItem, Button, useDisclosure } from "@nextui-org/react";
 import { FileText } from "lucide-react";
-import { selectClassNames } from "../../../../assets/classNames";
+import { selectClassNames, botonColor } from "../../../../assets/classNames";
 import ModalTxtPlanilla from "./ModalTxtPlanilla";
 
 const toCentavos = (monto) => {
@@ -122,10 +122,8 @@ const FiltroResumenPlanilla = ({
 
         {/* Botón TXT */}
         <Button
-          color="primary"
-          variant="shadow"
           size="sm"
-          className="font-bold tracking-wide flex items-center gap-2 h-[35px]"
+          className={`tracking-wide flex items-center gap-2 h-[35px] ${botonColor.descargar}`}
           onPress={onOpen}
           isDisabled={totalSeleccionados === 0}
         >

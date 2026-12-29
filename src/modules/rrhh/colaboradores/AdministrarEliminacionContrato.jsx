@@ -14,6 +14,7 @@ import {
 import config from "../../../utils/getToken";
 import { API } from "../../../utils/api";
 import { handleAxiosError } from "../../../utils/handleAxiosError";
+import { botonColor } from "../../../assets/classNames";
 
 const AdministrarEliminacionContrato = () => {
   const { id } = useParams();
@@ -188,18 +189,16 @@ const AdministrarEliminacionContrato = () => {
 
             <div className="w-full flex flex-col gap-3 mt-2">
               <Button
-                color="danger"
                 size="lg"
-                className="w-full font-bold shadow-lg shadow-red-500/30"
+                className={`w-full shadow-lg ${botonColor.eliminar}`}
                 isLoading={loadingDelete}
                 onPress={handleDeleteContrato}
               >
                 Confirmar y Eliminar
               </Button>
               <Button
-                variant="light"
                 size="lg"
-                className="w-full font-medium text-slate-600 hover:bg-slate-100"
+                className={`w-full ${botonColor.cancelar}`}
                 isDisabled={loadingDelete}
                 onPress={() => navigate("/rrhh/colaboradores")}
               >

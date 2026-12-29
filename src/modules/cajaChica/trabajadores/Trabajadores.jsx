@@ -4,12 +4,14 @@ import { handleAxiosError } from "../../../utils/handleAxiosError";
 import config from "../../../utils/getToken";
 import axios from "axios";
 import { API } from "../../../utils/api";
-import { FaPlus, FaUsers } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import TablaTrabajadores from "./components/TablaTrabajadores";
 import CreateTrabajador from "./components/crudTrabajador/CreateTrabajador";
 import UpdateTrabajador from "./components/crudTrabajador/UpdateTrabajador";
 import DeleteTrabajador from "./components/crudTrabajador/DeleteTrabajador";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const Trabajadores = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -41,23 +43,19 @@ const Trabajadores = () => {
     <main className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-hidden">
       {loading && <LoadingSpinner />}
       <div className="w-full h-full bg-white flex flex-col gap-2 p-4 rounded-md overflow-hidden">
-        <div className="flex items-center justify-between px-4">
-          <div className="flex items-center gap-2 text-slate-600">
-            <FaUsers className="text-2xl" />
-            <h2>COLABORADORES</h2>
-          </div>
+        <EncabezadoModulo titulo="Colaboradores">
           <Button
-            className="bg-slate-900"
+            size="sm"
+            className={botonColor.crear}
             onPress={() => {
               setSelectModal("create");
               onOpen();
             }}
-            color="primary"
             startContent={<FaPlus />}
           >
             Colaborador
           </Button>
-        </div>
+        </EncabezadoModulo>
 
         <TablaTrabajadores
           trabajadores={trabajadores}

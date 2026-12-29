@@ -8,10 +8,7 @@ import {
 } from "@nextui-org/react";
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import {
-  inputClassNames,
-  preventNonNumericInput,
-} from "../../../../../assets/classNames";
+import { inputClassNames, preventNonNumericInput, botonColor } from "../../../../../assets/classNames";
 import axios from "axios";
 import config from "../../../../../utils/getToken";
 import { toast } from "sonner";
@@ -247,7 +244,7 @@ const ModalEditarProveedor = ({
               </div>
               <div className="w-full flex items-center justify-end gap-3 p-4">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPres={() => {
                     setNumero("");
@@ -259,7 +256,7 @@ const ModalEditarProveedor = ({
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

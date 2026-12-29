@@ -7,6 +7,8 @@ import config from "../../../utils/getToken";
 import { FaPlus } from "react-icons/fa";
 import ModalNuevoEncargado from "./components/ModalNuevoEncargado";
 import ModalEliminarEncargado from "./components/ModalEliminarEncargado";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const Encargados = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -41,11 +43,10 @@ const Encargados = () => {
   }, []);
   return (
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-hidden">
-      <div className="w-full h-full bg-white flex flex-col gap-4 rounded-md  overflow-y-auto overflow-x-hidden">
-        <div className="w-full px-6 py-4 bg-blue-600 flex items-center     justify-between">
-          <h2 className=" text-white font-normal text-lg">Encargados</h2>
+      <div className="w-full h-full bg-white flex flex-col gap-4 py-4 rounded-md overflow-y-auto overflow-x-hidden">
+        <EncabezadoModulo titulo="Encargados">
           <Button
-            className="bg-white"
+            className={botonColor.crear}
             size="sm"
             startContent={<FaPlus />}
             onClick={() => {
@@ -54,7 +55,7 @@ const Encargados = () => {
           >
             Nuevo
           </Button>
-        </div>
+        </EncabezadoModulo>
         <TablaEncargados
           encargados={encargados}
           onOpen={onOpen}

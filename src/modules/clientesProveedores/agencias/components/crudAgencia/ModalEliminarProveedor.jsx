@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import config from "../../../../../utils/getToken";
 import Loading from "../../../../../hooks/Loading";
 import { useState } from "react";
+import { botonColor } from "../../../../../assets/classNames";
 
 const ModalDeleteAgencia = ({
   isOpen,
@@ -55,10 +56,10 @@ const ModalDeleteAgencia = ({
               {selectAgencia?.nombre_agencia}? Esta acción no se podrá deshacer.
             </p>
             <div className="w-full flex items-center justify-end gap-3 p-4">
-              <Button color="danger" type="button" onPress={onOpenChange}>
+              <Button className={botonColor.cancelar} type="button" onPress={onOpenChange}>
                 Cancelar
               </Button>
-              <Button color="primary" onPress={() => handleDelete()}>
+              <Button className={botonColor.eliminar} onPress={() => handleDelete()}>
                 Eliminar
               </Button>
             </div>

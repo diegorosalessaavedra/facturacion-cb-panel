@@ -11,10 +11,7 @@ import {
 import axios from "axios";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../assets/classNames";
 import config from "../../../../utils/getToken";
 
 const ModalEditarCargoLaboral = ({
@@ -112,7 +109,7 @@ const ModalEditarCargoLaboral = ({
 
               <div className="w-full flex items-center justify-end gap-3 p-4">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPress={() => {
                     onOpenChange();
@@ -121,7 +118,7 @@ const ModalEditarCargoLaboral = ({
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

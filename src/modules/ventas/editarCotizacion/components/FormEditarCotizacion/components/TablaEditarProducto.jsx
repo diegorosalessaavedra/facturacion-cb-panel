@@ -19,6 +19,7 @@ import {
   formatPrecio,
 } from "../../../../../../assets/formats";
 import config from "../../../../../../utils/getToken";
+import { tablaClassNames, botonColor } from "../../../../../../assets/classNames";
 
 const TablaEditarProducto = ({
   productos,
@@ -107,8 +108,7 @@ const TablaEditarProducto = ({
         />
       )}
       <Button
-        className="ml-2 w-32 h-9"
-        color="primary"
+        className={`ml-2 w-32 h-9 ${botonColor.crear}`}
         size="sm"
         onPress={() => {
           onOpen();
@@ -120,10 +120,9 @@ const TablaEditarProducto = ({
       <Table
         aria-label="Tabla de itinerarios"
         color="default"
-        isStriped
         classNames={{
-          base: "min-w-full  overflow-hidden  p-2 ",
-          wrapper: "p-0",
+          ...tablaClassNames,
+          base: "min-w-full overflow-hidden p-2",
         }}
         radius="sm"
         isCompact={true}
@@ -131,17 +130,14 @@ const TablaEditarProducto = ({
       >
         <TableHeader columns={columns}>
           {(column) => (
-            <TableColumn
-              key={column.key}
-              className=" min-w-14 text-xs text-white bg-blue-700"
-            >
+            <TableColumn key={column.key} className="min-w-14">
               {column.label}
             </TableColumn>
           )}
         </TableHeader>
         <TableBody>
           {productos?.map((producto, index) => (
-            <TableRow key={producto.id}>
+            <TableRow className="group" key={producto.id}>
               {(columnKey) => {
                 switch (columnKey) {
                   case "index":
@@ -192,7 +188,7 @@ const TablaEditarProducto = ({
                       <TableCell className="text-xs py-2">
                         <div className="flex items-center gap-2">
                           <FaEdit
-                            className="text-xl text-blue-500 cursor-pointer"
+                            className="text-xl text-amber-500 cursor-pointer"
                             onClick={() => {
                               setSelectModal("editar");
                               setSelectProduct(producto);

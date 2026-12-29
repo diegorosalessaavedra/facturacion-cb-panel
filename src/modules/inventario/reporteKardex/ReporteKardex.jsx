@@ -5,6 +5,7 @@ import TablaReporteKardex from "./components/TablaReporteKardex";
 import FiltroReporteKardex from "./components/FiltroReporteKardex";
 import Loading from "../../../hooks/Loading";
 import { getTodayDate, getTodayDate2 } from "../../../assets/getTodayDate";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
 
 const ReporteKardex = () => {
   const [productos, setProductos] = useState([]);
@@ -37,10 +38,8 @@ const ReporteKardex = () => {
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-hidden">
       {loading && <Loading />}
 
-      <div className="w-full h-full bg-white flex flex-col gap-4 rounded-md  overflow-y-auto overflow-x-hidden">
-        <div className="w-full px-6 py-3 bg-blue-600 flex items-center     justify-between">
-          <h2 className=" text-white font-normal text-lg">Consulta kardex</h2>
-        </div>
+      <div className="w-full h-full bg-white flex flex-col gap-4 py-4 rounded-md overflow-y-auto overflow-x-hidden">
+        <EncabezadoModulo titulo="Consulta kardex" />
         <FiltroReporteKardex
           fechaInicio={fechaInicio}
           setFechaInicio={setFechaInicio}

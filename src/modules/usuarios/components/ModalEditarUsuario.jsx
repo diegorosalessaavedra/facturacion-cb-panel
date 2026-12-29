@@ -15,7 +15,7 @@ import { useForm } from "react-hook-form";
 import config from "../../../utils/getToken";
 import { LISTA_ROLES } from "../../../utils/rolesPermisos";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { inputClassNames, selectClassNames } from "../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../assets/classNames";
 import { onInputNumber } from "../../../assets/onInputs";
 
 const ModalEditarUsuario = ({
@@ -240,9 +240,9 @@ const ModalEditarUsuario = ({
                       aria-label="toggle password visibility"
                     >
                       {isVisible ? (
-                        <FaEyeSlash className="text-2xl text-blue-600 pointer-events-none flex-shrink-0" />
+                        <FaEyeSlash className="text-2xl text-slate-500 pointer-events-none flex-shrink-0" />
                       ) : (
-                        <FaEye className="text-2xl text-blue-600 pointer-events-none flex-shrink-0" />
+                        <FaEye className="text-2xl text-slate-500 pointer-events-none flex-shrink-0" />
                       )}
                     </button>
                   }
@@ -251,14 +251,14 @@ const ModalEditarUsuario = ({
 
               <div className="w-full flex items-center justify-end gap-3 p-4">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPress={onOpenChange}
                   onClick={() => reset()}
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

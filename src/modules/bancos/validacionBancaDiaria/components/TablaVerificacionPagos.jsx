@@ -12,6 +12,7 @@ import ModalReiniciarPago from "./ModalReiniciarPago";
 import HistorialDeChat from "./HistorialDeChat";
 import { MessageCircle, RotateCcw, History, CheckCircle2 } from "lucide-react";
 import LoadingSpinner from "../../../../components/LoadingSpinner";
+import { botonColor } from "../../../../assets/classNames";
 
 const TablaVerificacionPagos = ({
   cotizaciones,
@@ -163,7 +164,7 @@ const TablaVerificacionPagos = ({
                                 isIconOnly
                                 size="sm"
                                 variant="flat" // Usamos flat para acciones secundarias
-                                className="h-7 w-7 min-w-7 bg-amber-400 text-slate-50 hover:text-white transition-all"
+                                className="h-7 w-7 min-w-7 bg-accion-crear text-white transition-all"
                                 onPress={() => handleVerChat(pago)}
                               >
                                 <MessageCircle size={15} />
@@ -182,7 +183,7 @@ const TablaVerificacionPagos = ({
                                 isIconOnly
                                 size="sm"
                                 variant="flat"
-                                className="h-7 w-7 min-w-7 bg-blue-100 text-blue-600 hover:bg-blue-600 hover:text-white transition-all"
+                                className="h-7 w-7 min-w-7 bg-accion-ver text-white hover:text-white transition-all"
                                 onPress={() => handleVerHistorial(pago)}
                               >
                                 <History size={15} />
@@ -201,7 +202,7 @@ const TablaVerificacionPagos = ({
                                 isIconOnly
                                 size="sm"
                                 variant="flat"
-                                className="h-7 w-7 min-w-7 bg-orange-100 text-orange-600 hover:bg-orange-600 hover:text-white transition-all"
+                                className="h-7 w-7 min-w-7 bg-orange-600 text-white hover:text-white transition-all"
                                 onPress={() => handleReiniciar(pago)}
                               >
                                 <RotateCcw size={15} />
@@ -219,7 +220,7 @@ const TablaVerificacionPagos = ({
                               <Button
                                 isIconOnly
                                 size="sm"
-                                className="h-7 w-7 min-w-7 bg-green-500 text-white shadow-md shadow-green-200 hover:bg-green-600 transition-transform active:scale-90"
+                                className={`h-7 w-7 min-w-7 shadow-md transition-transform active:scale-90 ${botonColor.guardar}`}
                                 onPress={() => handleSeeMore(pago)}
                               >
                                 <CheckCircle2 size={16} strokeWidth={2.5} />

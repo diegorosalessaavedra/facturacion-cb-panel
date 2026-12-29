@@ -14,6 +14,7 @@ import { FaEdit, FaTrashAlt } from "react-icons/fa";
 import { IoDocumentTextSharp } from "react-icons/io5";
 import { GoAlertFill } from "react-icons/go";
 import { MdDangerous } from "react-icons/md";
+import { tablaClassNames, botonColor } from "../../../../assets/classNames";
 
 const TablaColaboradores = ({
   onOpen,
@@ -47,62 +48,34 @@ const TablaColaboradores = ({
         <Table
           aria-label="Tabla de itinerarios"
           color="default"
-          isStriped
           classNames={{
+            ...tablaClassNames,
             base: "min-w-full p-4",
-            wrapper: "p-0 max-h-[calc(100vh-290px)] overflow-y-auto",
+            wrapper: `${tablaClassNames.wrapper} max-h-[calc(100vh-290px)] overflow-y-auto`,
           }}
           radius="sm"
           isCompact={true}
           isHeaderSticky
         >
           <TableHeader>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              #
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              EMPRESA
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              NOMBRE Y APELLIDOS
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              DNI
-            </TableColumn>
-            {/* <TableColumn className=" text-xs text-white  bg-blue-700">
-              TELÉFONO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              CORREO
-            </TableColumn> */}
-            {/* <TableColumn className=" text-xs text-white  bg-blue-700">
-              DIRRECCIÓN DE DOMICILIO
-            </TableColumn> */}
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              CARGO LABORAL
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              DIAS POR VENCER{" "}
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              CONTRATOS
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              MEMOS
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              SUELDOS
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              VER PERFIL
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              ACCIONES
-            </TableColumn>
+            <TableColumn>#</TableColumn>
+            <TableColumn>EMPRESA</TableColumn>
+            <TableColumn>NOMBRE Y APELLIDOS</TableColumn>
+            <TableColumn>DNI</TableColumn>
+            {/* <TableColumn>TELÉFONO</TableColumn>
+            <TableColumn>CORREO</TableColumn> */}
+            {/* <TableColumn>DIRRECCIÓN DE DOMICILIO</TableColumn> */}
+            <TableColumn>CARGO LABORAL</TableColumn>
+            <TableColumn>DIAS POR VENCER</TableColumn>
+            <TableColumn>CONTRATOS</TableColumn>
+            <TableColumn>MEMOS</TableColumn>
+            <TableColumn>SUELDOS</TableColumn>
+            <TableColumn>VER PERFIL</TableColumn>
+            <TableColumn>ACCIONES</TableColumn>
           </TableHeader>
           <TableBody>
             {colaboradores?.map((colaborador, index) => (
-              <TableRow key={colaborador.id}>
+              <TableRow className="group" key={colaborador.id}>
                 <TableCell className="text-xs py-2">{index + 1}</TableCell>
                 <TableCell className="text-xs py-2">
                   {colaborador.empresa}
@@ -192,8 +165,7 @@ const TablaColaboradores = ({
                       onOpen();
                     }}
                     size="sm"
-                    color="primary"
-                    className="bg-neutral-900"
+                    className={botonColor.crear}
                   >
                     Ver perfil
                   </Button>
@@ -203,7 +175,7 @@ const TablaColaboradores = ({
                     <Tooltip content="Editar" size="sm" showArrow={true}>
                       <span>
                         <FaEdit
-                          className="text-xl text-blue-500 cursor-pointer"
+                          className="text-xl text-amber-500 cursor-pointer"
                           onClick={() => {
                             setSelectModal("editar");
                             setSelectColaborador(colaborador);

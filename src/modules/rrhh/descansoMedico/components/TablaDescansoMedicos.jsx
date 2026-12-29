@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@nextui-org/react";
+import { tablaClassNames, botonColor } from "../../../../assets/classNames";
 
 const TablaDescansoMedicos = ({
   onOpen,
@@ -24,43 +25,30 @@ const TablaDescansoMedicos = ({
         <Table
           aria-label="Tabla de itinerarios"
           color="default"
-          isStriped
           classNames={{
-            base: "min-w-full  h-[75vh]  p-4 ",
-            wrapper: "p-0",
+            ...tablaClassNames,
+            base: "min-w-full h-[75vh] p-4",
           }}
           radius="sm"
           isCompact={true}
           isHeaderSticky
         >
           <TableHeader>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              #
-            </TableColumn>
+            <TableColumn>#</TableColumn>
 
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              NOMBRE Y APELLIDO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              DNI
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              TELÉFONO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              CORREO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              DESCANSOS MEDICOS
-            </TableColumn>
-            <TableColumn className=" text-xs text-center text-white  bg-blue-700">
+            <TableColumn>NOMBRE Y APELLIDO</TableColumn>
+            <TableColumn>DNI</TableColumn>
+            <TableColumn>TELÉFONO</TableColumn>
+            <TableColumn>CORREO</TableColumn>
+            <TableColumn>DESCANSOS MEDICOS</TableColumn>
+            <TableColumn className="text-center">
               AGREGAR <br />
               DESCANSO MEDICO
             </TableColumn>
           </TableHeader>
           <TableBody>
             {descansoMedicos?.map((colaborador, index) => (
-              <TableRow key={colaborador.id}>
+              <TableRow className="group" key={colaborador.id}>
                 <TableCell className="text-xs py-2">{index + 1}</TableCell>
                 <TableCell className="text-xs py-2">
                   {colaborador.apellidos_colaborador}{" "}
@@ -77,13 +65,13 @@ const TablaDescansoMedicos = ({
                 </TableCell>
                 <TableCell className="text-xs py-2 text-center">
                   <Button
+                    className={botonColor.ver}
                     onPress={() => {
                       setSelectModal("verMas");
                       setSelectColaborador(colaborador);
                       onOpen();
                     }}
                     size="sm"
-                    color="primary"
                   >
                     Ver D. Medicos
                   </Button>
@@ -96,8 +84,7 @@ const TablaDescansoMedicos = ({
                       onOpen();
                     }}
                     size="sm"
-                    color="primary"
-                    className="bg-neutral-900"
+                    className={botonColor.crear}
                   >
                     Agregar D. Medico
                   </Button>

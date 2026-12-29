@@ -12,10 +12,7 @@ import {
   SelectItem,
 } from "@nextui-org/react";
 import { useState, useEffect, useCallback, useMemo } from "react";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../../../assets/classNames";
 import axios from "axios";
 import config from "../../../../../../utils/getToken";
 import {
@@ -374,12 +371,12 @@ const ModalAgregarProducto = ({
             </ModalBody>
 
             <ModalFooter>
-              <Button color="danger" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
 
               <Button
-                color="primary"
+                className={botonColor.guardar}
                 onPress={pushProduct}
                 isDisabled={!isFormValid}
               >

@@ -1,6 +1,6 @@
 import { Button, useDisclosure } from "@nextui-org/react";
 import React, { useEffect, useState } from "react";
-import { FaPlus, FaWpforms } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import config from "../../../utils/getToken";
@@ -16,6 +16,8 @@ import ModalAdjuntarSolped from "./components/ModalAdjuntarSolped";
 import ModalCambiarValidacion from "./components/ModalCambiarValidacion";
 import DescargarLayout from "../../../hooks/DescargarTxt";
 import ModalAnularOrdenCompra from "./components/ModalAnularOrdenCompra";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const OrdenesCompra = ({ userData }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -66,14 +68,14 @@ const OrdenesCompra = ({ userData }) => {
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-hidden">
       {loading && <Loading />}
       <div className="w-full h-full bg-white flex flex-col gap-4 py-4 rounded-md overflow-x-hidden overflow-y-auto">
-        <div className="flex items-center justify-between px-4 ">
-          <div className="flex items-center gap-2 text-slate-600">
-            <FaWpforms className="text-2xl" />
-            <h2>Status SOLPED</h2>
-          </div>
+        <EncabezadoModulo titulo="Status SOLPED">
           <div className="flex gap-2">
             <Link to="/compras/nueva-orden-compra">
-              <Button color="primary" variant="solid" startContent={<FaPlus />}>
+              <Button
+                className={botonColor.crear}
+                size="sm"
+                startContent={<FaPlus />}
+              >
                 Nuevo
               </Button>
             </Link>
@@ -82,7 +84,7 @@ const OrdenesCompra = ({ userData }) => {
               handleFindOrdenCompras={handleFindOrdenCompras}
             />
           </div>
-        </div>
+        </EncabezadoModulo>
 
         {/* 2. Pasamos el estado de filtros y su setter */}
         <FiltrarOrdenesCompra

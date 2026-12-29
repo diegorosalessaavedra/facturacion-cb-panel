@@ -82,7 +82,7 @@ const CamposMetodosPagoComprobante = ({ arrayPagos, setArrayPagos }) => {
         <li className=" font-semibold text-sm ml-2">Monto</li>
         <li className=" font-semibold text-sm ml-2">Fecha</li>
         <li
-          className=" font-semibold text-sm cursor-pointer text-blue-600"
+          className=" font-semibold text-sm cursor-pointer text-amber-600"
           onClick={handleAddPago}
         >
           [Agregar]

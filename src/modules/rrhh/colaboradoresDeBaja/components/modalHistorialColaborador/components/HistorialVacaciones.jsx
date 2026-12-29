@@ -11,6 +11,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import config from "../../../../../../utils/getToken";
 import Loading from "../../../../../../hooks/Loading";
+import { tablaClassNames, botonColor } from "../../../../../../assets/classNames";
 
 const HistorialVacaciones = ({ colaboradorId }) => {
   const [solicitudesVacaciones, setSolicitudesVacaciones] = useState([]);
@@ -40,43 +41,30 @@ const HistorialVacaciones = ({ colaboradorId }) => {
       <Table
         aria-label="Tabla de itinerarios"
         color="default"
-        isStriped
         classNames={{
-          base: "min-w-full  overflow-hidden  p-4 ",
-          wrapper: "p-0",
+          ...tablaClassNames,
+          base: "min-w-full overflow-hidden p-4",
         }}
         radius="sm"
         isCompact={true}
         isHeaderSticky
       >
         <TableHeader>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            #
-          </TableColumn>
+          <TableColumn>#</TableColumn>
 
-          <TableColumn className=" text-xs text-white  bg-blue-700">
+          <TableColumn>
             FECHA DE <br /> SOLICITUD
           </TableColumn>
 
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            ARCHIVO ADJUNTO
-          </TableColumn>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            FECHA DE INICO
-          </TableColumn>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            FECHA FINAL
-          </TableColumn>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            DIAS TOTALES
-          </TableColumn>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            ESTADO
-          </TableColumn>
+          <TableColumn>ARCHIVO ADJUNTO</TableColumn>
+          <TableColumn>FECHA DE INICO</TableColumn>
+          <TableColumn>FECHA FINAL</TableColumn>
+          <TableColumn>DIAS TOTALES</TableColumn>
+          <TableColumn>ESTADO</TableColumn>
         </TableHeader>
         <TableBody>
           {solicitudesVacaciones?.map((vacacionesSolicitada, index) => (
-            <TableRow key={vacacionesSolicitada.id}>
+            <TableRow className="group" key={vacacionesSolicitada.id}>
               <TableCell className="text-xs py-2">{index + 1}</TableCell>
 
               <TableCell className="text-xs py-2">
@@ -90,7 +78,7 @@ const HistorialVacaciones = ({ colaboradorId }) => {
                   }`}
                   target="_blank"
                 >
-                  <Button size="sm" color="primary">
+                  <Button className={botonColor.ver} size="sm">
                     Ver archivo
                   </Button>
                 </a>

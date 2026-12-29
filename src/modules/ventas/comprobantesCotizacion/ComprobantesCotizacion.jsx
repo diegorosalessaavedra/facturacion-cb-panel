@@ -1,6 +1,6 @@
 import { Button, useDisclosure } from "@nextui-org/react";
 import React, { useEffect, useState } from "react";
-import { FaPlus, FaWpforms } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import config from "../../../utils/getToken";
@@ -10,6 +10,8 @@ import TablaComprobantesCotizacion from "./components/TablaComprobantesCotizacio
 import ExcelComprobantesCotizacion from "../../../assets/excelComprobantesCotizacion";
 import { PiFileXlsFill } from "react-icons/pi";
 import ModalPdfComprobanteElectronico from "./components/ModalPdfComprobanteElectronico";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const ComprobantesCotizacion = ({ userData }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -69,16 +71,12 @@ const ComprobantesCotizacion = ({ userData }) => {
   return (
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-hidden">
       <div className="w-full h-full bg-white flex flex-col gap-3 py-4 rounded-md overflow-hidden">
-        <div className="flex items-center justify-between px-4 ">
-          <div className="flex items-center gap-2 text-slate-600">
-            <FaWpforms className="text-2xl" />
-            <h2>Facturas y boletas emitidas</h2>
-          </div>
+        <EncabezadoModulo titulo="Facturas y boletas emitidas">
           <div className="flex gap-2">
             <Link to="/ventas/crear-cotizacion">
               <Button
-                color="primary"
-                variant="solid"
+                className={botonColor.crear}
+                size="sm"
                 radius="sm"
                 startContent={<FaPlus />}
               >
@@ -86,7 +84,7 @@ const ComprobantesCotizacion = ({ userData }) => {
               </Button>
             </Link>
           </div>
-        </div>
+        </EncabezadoModulo>
         <div className="flex items-end justify-between gap-4 px-4">
           <FiltrarCotizaciones
             selectFiltro={selectFiltro}
@@ -100,9 +98,7 @@ const ComprobantesCotizacion = ({ userData }) => {
             handleFindComprobantes={handleFindComprobantes}
           />
           <Button
-            className=" text-white "
-            color="success"
-            variant="solid"
+            className={botonColor.excel}
             radius="sm"
             startContent={<PiFileXlsFill className=" text-2xl" />}
             onPress={handleExportExcel}

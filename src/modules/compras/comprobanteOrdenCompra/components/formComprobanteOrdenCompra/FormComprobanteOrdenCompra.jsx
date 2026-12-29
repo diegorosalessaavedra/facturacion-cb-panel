@@ -11,6 +11,7 @@ import ModalNuevoProveedor from "../../../../clientesProveedores/tusProveedores/
 import Loading from "../../../../../hooks/Loading";
 import ModalPdfComprobanteOrdenCompra from "./components/ModalPdfComprobanteOrdenCompra";
 import { toast } from "sonner";
+import { botonColor } from "../../../../../assets/classNames";
 
 const FormComprobanteOrdenCompra = ({ ordenCompra, userData, id }) => {
   const {
@@ -162,11 +163,11 @@ const FormComprobanteOrdenCompra = ({ ordenCompra, userData, id }) => {
         />
         <div className="w-full flex gap-4 items-center justify-end">
           <Link to="/compras/ordenes-compra">
-            <Button type="button" color="danger">
+            <Button className={botonColor.cancelar} type="button">
               Cancelar
             </Button>
           </Link>
-          <Button type="submit" color="primary">
+          <Button className={botonColor.guardar} type="submit">
             Guardar
           </Button>
         </div>

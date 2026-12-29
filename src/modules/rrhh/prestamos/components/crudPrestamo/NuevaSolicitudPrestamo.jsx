@@ -27,7 +27,7 @@ import { FiTrash2 } from "react-icons/fi";
 import { handleAxiosError } from "../../../../../utils/handleAxiosError";
 import { API } from "../../../../../utils/api";
 import config from "../../../../../utils/getToken";
-import { inputClassNames } from "../../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../../assets/classNames";
 import { onInputNumber, onInputPrice } from "../../../../../assets/onInputs";
 
 const NuevaSolicitudPrestamo = ({
@@ -369,15 +369,14 @@ const NuevaSolicitudPrestamo = ({
 
                     <div className="flex gap-3 mt-4">
                       <Button
-                        variant="flat"
                         onPress={onClose}
-                        className="w-full text-slate-700 bg-slate-100 hover:bg-slate-200 font-medium"
+                        className={`w-full ${botonColor.cancelar}`}
                       >
                         Cerrar
                       </Button>
                       <Button
                         onPress={generarBorrador}
-                        className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold shadow-sm"
+                        className={`w-full shadow-sm ${botonColor.crear}`}
                       >
                         Generar Cronograma
                       </Button>
@@ -487,7 +486,7 @@ const NuevaSolicitudPrestamo = ({
                                 <Button
                                   isIconOnly
                                   size="sm"
-                                  className="bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-600 h-6 w-6 min-w-6"
+                                  className="bg-accion-eliminar text-white h-6 w-6 min-w-6"
                                   onPress={() => handleEliminarCuota(index)}
                                   aria-label="Eliminar cuota"
                                 >
@@ -503,7 +502,7 @@ const NuevaSolicitudPrestamo = ({
 
                   <div className="flex justify-end mt-4 pt-4 border-t border-slate-200">
                     <Button
-                      className="bg-green-600 hover:bg-green-700 text-white font-bold w-full md:w-auto px-10 shadow-md"
+                      className={`w-full md:w-auto px-10 shadow-md ${botonColor.guardar}`}
                       isLoading={loadingSave}
                       form="form-prestamo"
                       type="submit"

@@ -10,6 +10,7 @@ import {
 } from "@nextui-org/react";
 import formatDate from "../../../../hooks/FormatDate";
 import { formatNumber } from "../../../../assets/formats";
+import { tablaClassNames, botonColor } from "../../../../assets/classNames";
 
 const TablaComprobantesCotizacion = ({
   comprobantes,
@@ -29,55 +30,34 @@ const TablaComprobantesCotizacion = ({
           <Table
             aria-label="Tabla de itinerarios"
             color="default"
-            isStriped
             classNames={{
-              base: "min-w-full  max-h-[70vh]  overflow-scroll   p-4 ",
-              wrapper: "p-0",
+              ...tablaClassNames,
+              base: "min-w-full max-h-[70vh] overflow-scroll p-4",
             }}
             radius="sm"
             isCompact={true}
             isHeader
           >
             <TableHeader>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                #
-              </TableColumn>
+              <TableColumn>#</TableColumn>
 
-              <TableColumn className=" text-xs text-white  bg-blue-700">
+              <TableColumn>
                 Fecha <br />
                 Emisión
               </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Vendedor
-              </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Cliente
-              </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Serie
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                T.Gravado
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                T.Igv
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                Total
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                saldo
-              </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Archivos
-              </TableColumn>
-              {/* <TableColumn className=" text-xs text-white  bg-blue-700">
-                Acciones
-              </TableColumn> */}
+              <TableColumn>Vendedor</TableColumn>
+              <TableColumn>Cliente</TableColumn>
+              <TableColumn>Serie</TableColumn>
+              <TableColumn>T.Gravado</TableColumn>
+              <TableColumn>T.Igv</TableColumn>
+              <TableColumn>Total</TableColumn>
+              <TableColumn>saldo</TableColumn>
+              <TableColumn>Archivos</TableColumn>
+              {/* <TableColumn>Acciones</TableColumn> */}
             </TableHeader>
             <TableBody>
               {comprobantes?.map((comprobante, index) => (
-                <TableRow key={comprobante.id}>
+                <TableRow className="group" key={comprobante.id}>
                   <TableCell className="min-w-[80px] text-xs  z-10 bg-white">
                     {index + 1}
                   </TableCell>
@@ -126,18 +106,16 @@ const TablaComprobantesCotizacion = ({
                           target="_blank"
                         >
                           <Button
-                            className="scale-85 text-white"
+                            className={`scale-85 ${botonColor.excel}`}
                             size="sm"
-                            color="success"
                           >
                             XML
                           </Button>
                         </a>
                       )}
                       <Button
-                        className="scale-85"
+                        className={`scale-85 ${botonColor.pdf}`}
                         size="sm"
-                        color="danger"
                         onClick={() => {
                           setSelectComprobante(comprobante);
                           setSelectModal("verComprobante");
@@ -152,9 +130,8 @@ const TablaComprobantesCotizacion = ({
                           target="_blank"
                         >
                           <Button
-                            className="scale-85 text-white"
+                            className={`scale-85 ${botonColor.descargar}`}
                             size="sm"
-                            color="warning"
                           >
                             CDR
                           </Button>

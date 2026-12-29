@@ -15,7 +15,7 @@ import { useForm } from "react-hook-form";
 import { I18nProvider } from "@react-aria/i18n";
 
 import config from "../../../../utils/getToken";
-import { inputClassNames } from "../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../assets/classNames";
 import { today, getLocalTimeZone } from "@internationalized/date";
 import Loading from "../../../../hooks/Loading";
 
@@ -142,7 +142,7 @@ const ModalAgregarDescansoMedico = ({
               </div>
               <div className="w-full flex items-center justify-end gap-3 p-4">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPress={() => {
                     onOpenChange(false);
@@ -152,7 +152,7 @@ const ModalAgregarDescansoMedico = ({
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

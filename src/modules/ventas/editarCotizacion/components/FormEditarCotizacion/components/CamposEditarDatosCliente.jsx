@@ -10,10 +10,7 @@ import {
 } from "@nextui-org/react";
 import { FaPlus } from "react-icons/fa";
 import axios from "axios";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../../../assets/classNames";
 import config from "../../../../../../utils/getToken";
 import { conEncargadoActual } from "../../../../../../utils/conEncargadoActual";
 
@@ -53,9 +50,8 @@ const CamposEditarDatosCliente = ({
       <div className="flex gap-6">
         <div className="relative w-full">
           <Button
-            className="absolute top-[-12px] right-0 scale-85"
+            className={`absolute top-[-12px] right-0 scale-85 ${botonColor.crear}`}
             size="sm"
-            color="primary"
             onClick={onOpen}
           >
             <FaPlus />

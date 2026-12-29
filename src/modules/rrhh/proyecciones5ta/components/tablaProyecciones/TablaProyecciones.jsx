@@ -23,6 +23,7 @@ import {
   construirPeriodosBase,
   construirTramosBase,
 } from "./components/proyeccionHelpers";
+import { botonColor } from "../../../../../assets/classNames";
 
 const TablaProyecciones = ({ uit, selectColaborador, visualizar }) => {
   const [periodos, setPeriodos] = useState([]);
@@ -419,11 +420,9 @@ const TablaProyecciones = ({ uit, selectColaborador, visualizar }) => {
                     <Button
                       size="sm"
                       radius="lg"
-                      color="danger"
-                      variant="flat"
                       startContent={<FiTrash2 size={14} />}
                       onPress={handleLimpiar}
-                      className="font-semibold"
+                      className={botonColor.cancelar}
                     >
                       Limpiar
                     </Button>
@@ -435,7 +434,7 @@ const TablaProyecciones = ({ uit, selectColaborador, visualizar }) => {
                     isDisabled={!uit?.id || !selectColaborador}
                     startContent={!isSaving && <FiSave size={14} />}
                     onPress={handleGuardar}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm px-5"
+                    className={`shadow-sm px-5 ${botonColor.editar}`}
                   >
                     {existeEnBd
                       ? "Actualizar proyección"

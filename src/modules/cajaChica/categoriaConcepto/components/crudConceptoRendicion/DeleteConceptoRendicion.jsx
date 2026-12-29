@@ -12,6 +12,7 @@ import { useState } from "react";
 import { handleAxiosError } from "../../../../../utils/handleAxiosError";
 import LoadingSpinner from "../../../../../components/LoadingSpinner";
 import config from "../../../../../utils/getToken";
+import { botonColor } from "../../../../../assets/classNames";
 
 const DeleteConceptoRendicion = ({
   isOpen,
@@ -61,10 +62,10 @@ const DeleteConceptoRendicion = ({
               {selectConcepto.conceptos}
             </p>
             <div className="w-full flex items-center justify-end gap-3 p-4">
-              <Button color="danger" type="button" onPress={onOpenChange}>
+              <Button className={botonColor.cancelar} type="button" onPress={onOpenChange}>
                 Cancelar
               </Button>
-              <Button color="primary" onPress={() => handleDelete()}>
+              <Button className={botonColor.eliminar} onPress={() => handleDelete()}>
                 Eliminar
               </Button>
             </div>

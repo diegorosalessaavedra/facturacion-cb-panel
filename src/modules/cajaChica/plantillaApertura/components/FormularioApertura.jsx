@@ -13,10 +13,7 @@ import config from "../../../../utils/getToken";
 import { toast } from "sonner";
 import { Save, Wallet, Calendar, User, FileText, Pencil } from "lucide-react";
 import { motion } from "framer-motion";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../assets/classNames";
 import ModalIngresoEgresos from "../../components/ModalIngresoEgresos";
 import { numberPeru } from "../../../../assets/onInputs";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
@@ -218,14 +215,14 @@ const FormularioApertura = ({
         >
           <Button
             type="button" // 🟢 Previene que envíe el formulario por accidente
-            className="font-medium bg-amber-400"
+            className={botonColor.crear}
             onPress={onOpen}
           >
             Modal Ingreso
           </Button>
           <Button
             type="submit"
-            className="bg-slate-900 text-white shadow-lg shadow-slate-900/20"
+            className={`shadow-lg ${botonColor.guardar}`}
             isLoading={loading}
             startContent={!loading && <Save size={18} />}
           >

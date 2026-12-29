@@ -11,6 +11,7 @@ import TablaEditarProducto from "../../../../ventas/editarCotizacion/components/
 import CamposEditarMetodosDePago from "../../../../ventas/editarCotizacion/components/FormEditarCotizacion/components/CamposEditarMetodosDePago";
 import CamposEditarDatosProveedorOrdenCompra from "./components/CamposEditarDatosProveedorOrdenCompra";
 import CamposDetracciones from "../../../nuevaOrdenCompra/components/formNuevaOrdenCompra/CamposDetracciones";
+import { botonColor } from "../../../../../assets/classNames";
 // ✅ CORRECCIÓN 1: Importar el componente de detracciones (Ajusta la ruta si es necesario)
 
 const FormEditarOrdenCompra = ({ userData, ordenCompra }) => {
@@ -199,11 +200,11 @@ const FormEditarOrdenCompra = ({ userData, ordenCompra }) => {
 
         <div className="w-full flex gap-4 items-center justify-end">
           <Link to="/compras/ordenes-compra">
-            <Button type="button" color="danger">
+            <Button className={botonColor.cancelar} type="button">
               Cancelar
             </Button>
           </Link>
-          <Button type="submit" color="primary">
+          <Button className={botonColor.guardar} type="submit">
             Guardar
           </Button>
         </div>

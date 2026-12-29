@@ -15,6 +15,7 @@ import { LOGO_EMPRESA } from "../../../../assets/logoEmpresa";
 import axios from "axios";
 import config from "../../../../utils/getToken";
 import plantillaNotaComprobantePdf from "../../../../assets/NotaComprobantePdf";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalPdfNotaComprobante = ({
   onOpenChange,
@@ -175,11 +176,11 @@ const ModalPdfNotaComprobante = ({
 
             {/* Botones del modal */}
             <ModalFooter>
-              <Button color="danger" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
               <Button
-                color="primary"
+                className={botonColor.pdf}
                 onClick={() => plantillaNotaComprobantePdf(notaComprobante)}
               >
                 Descargar PDF

@@ -8,6 +8,7 @@ import {
 } from "@nextui-org/react";
 import React from "react";
 import formatDate from "../../../../../hooks/FormatDate";
+import { tablaClassNames } from "../../../../../assets/classNames";
 
 const TablaHistorialCompraProducto = ({ ordenesCompra }) => {
   return (
@@ -16,42 +17,27 @@ const TablaHistorialCompraProducto = ({ ordenesCompra }) => {
       <Table
         aria-label="Tabla de itinerarios"
         color="default"
-        isStriped
         classNames={{
-          base: "min-w-full  overflow-hidden  p-4 ",
-          wrapper: "p-0",
+          ...tablaClassNames,
+          base: "min-w-full overflow-hidden p-4",
         }}
         radius="sm"
         isCompact={true}
         isHeaderSticky
       >
         <TableHeader>
-          <TableColumn className=" min-w-14 text-xs text-white  bg-blue-700">
-            #
-          </TableColumn>
-          <TableColumn className="  text-xs text-white  bg-blue-700">
-            Proveedor
-          </TableColumn>
-          <TableColumn className="  text-xs text-white  bg-blue-700">
-            Autorizado Por{" "}
-          </TableColumn>
-          <TableColumn className=" text-xs text-white  bg-blue-700"></TableColumn>
-          <TableColumn className=" text-xs text-white  bg-blue-700">
-            Fecha Emision
-          </TableColumn>
-          <TableColumn className="  text-xs text-white  bg-blue-700">
-            Cantidad
-          </TableColumn>
-          <TableColumn className="  text-xs text-white  bg-blue-700">
-            Precio Unitario
-          </TableColumn>
-          <TableColumn className="  text-xs text-white  bg-blue-700">
-            Stock
-          </TableColumn>
+          <TableColumn className="min-w-14">#</TableColumn>
+          <TableColumn>Proveedor</TableColumn>
+          <TableColumn>Autorizado Por</TableColumn>
+          <TableColumn></TableColumn>
+          <TableColumn>Fecha Emision</TableColumn>
+          <TableColumn>Cantidad</TableColumn>
+          <TableColumn>Precio Unitario</TableColumn>
+          <TableColumn>Stock</TableColumn>
         </TableHeader>
         <TableBody>
           {ordenesCompra?.map((ordenCompra, index) => (
-            <TableRow key={ordenCompra?.id}>
+            <TableRow className="group" key={ordenCompra?.id}>
               <TableCell className="text-xs py-2">{index + 1}</TableCell>
               <TableCell className="text-xs py-2">
                 {ordenCompra?.ordenesCompra?.proveedor.nombreComercial ||

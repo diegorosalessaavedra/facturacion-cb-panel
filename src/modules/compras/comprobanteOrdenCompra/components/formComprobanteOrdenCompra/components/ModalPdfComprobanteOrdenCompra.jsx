@@ -17,6 +17,7 @@ import {
 import { LOGO_EMPRESA } from "../../../../../../assets/logoEmpresa";
 import plantillaComprobanteOrdenCompraPdf from "../../../../../../assets/comprobanteOrdenCompraPdf";
 import formatDate from "../../../../../../hooks/FormatDate";
+import { botonColor } from "../../../../../../assets/classNames";
 
 const ModalPdfComprobanteOrdenCompra = ({ onOpenChange, isOpen, id }) => {
   const [comprobanteOrdenCompra, setComprobanteOrdenCompra] = useState();
@@ -216,11 +217,11 @@ const ModalPdfComprobanteOrdenCompra = ({ onOpenChange, isOpen, id }) => {
 
             {/* Botones del modal */}
             <ModalFooter>
-              <Button color="danger" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
               <Button
-                color="primary"
+                className={botonColor.pdf}
                 onClick={() =>
                   plantillaComprobanteOrdenCompraPdf(comprobanteOrdenCompra)
                 }

@@ -81,7 +81,7 @@ const TablaTrabajadores = ({
             <TableCell className="text-[11px] py-2">
               <div className="flex gap-2 items-center">
                 <FaEdit
-                  className="text-xl text-blue-500 cursor-pointer"
+                  className="text-xl text-amber-500 cursor-pointer"
                   onClick={() => {
                     setSelectModal("update");
                     setSelectTrabajador(trabajador);

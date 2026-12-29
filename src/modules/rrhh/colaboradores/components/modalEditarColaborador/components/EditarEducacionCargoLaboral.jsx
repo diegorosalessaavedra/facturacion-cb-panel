@@ -25,7 +25,7 @@ const EditarEducacionCargoLaboral = ({ register, selectColaborador }) => {
   return (
     <div className="w-full flex flex-col gap-2 border-b-2 border-neutral-300 pb-4">
       <div className="w-full flex flex-col gap-2  pb-2">
-        <h3 className="font-semibold text-sm text-blue-800">
+        <h3 className="font-semibold text-sm text-slate-800">
           Cargo laboral y cv:
         </h3>
         <div className="w-full flex gap-2">

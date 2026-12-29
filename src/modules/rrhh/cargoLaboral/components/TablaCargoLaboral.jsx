@@ -9,6 +9,7 @@ import {
   Tooltip,
 } from "@nextui-org/react";
 import { FaEdit, FaTrashAlt } from "react-icons/fa";
+import { tablaClassNames } from "../../../../assets/classNames";
 
 const TablaCargoLaboral = ({
   onOpen,
@@ -25,33 +26,24 @@ const TablaCargoLaboral = ({
         <Table
           aria-label="Tabla de itinerarios"
           color="default"
-          isStriped
           classNames={{
-            base: "min-w-full  overflow-hidden  p-4 ",
-            wrapper: "p-0",
+            ...tablaClassNames,
+            base: "min-w-full max-h-[75vh] overflow-auto p-4",
           }}
           radius="sm"
           isCompact={true}
           isHeaderSticky
         >
           <TableHeader>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              #
-            </TableColumn>
+            <TableColumn>#</TableColumn>
 
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              CARGO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              AGRUPACIÓN
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              ACCIONES
-            </TableColumn>
+            <TableColumn>CARGO</TableColumn>
+            <TableColumn>AGRUPACIÓN</TableColumn>
+            <TableColumn>ACCIONES</TableColumn>
           </TableHeader>
           <TableBody>
             {cargoLaborales?.map((cargoLaboral, index) => (
-              <TableRow key={cargoLaboral.id}>
+              <TableRow className="group" key={cargoLaboral.id}>
                 <TableCell className="text-xs py-2">{index + 1}</TableCell>
                 <TableCell className="text-xs py-2">
                   {cargoLaboral.cargo}
@@ -64,7 +56,7 @@ const TablaCargoLaboral = ({
                     <Tooltip content="Editar">
                       <span>
                         <FaEdit
-                          className="text-xl text-blue-500 cursor-pointer"
+                          className="text-xl text-amber-500 cursor-pointer"
                           onClick={() => {
                             setSelectModal("editar");
                             setSelectCargoLaboral(cargoLaboral);

@@ -7,33 +7,29 @@ import {
   TableCell,
   Chip,
 } from "@nextui-org/react";
+import { tablaClassNames } from "../../../../../../assets/classNames";
 
 const HistorialMemos = ({ memos }) => {
   return (
     <Table
       aria-label="Tabla de itinerarios"
       color="default"
-      isStriped
       classNames={{
-        base: "min-w-full  max-h-[75vh]   p-4 ",
-        wrapper: "p-0",
+        ...tablaClassNames,
+        base: "min-w-full max-h-[75vh] p-4",
       }}
       radius="sm"
       isCompact={true}
       isHeaderSticky
     >
       <TableHeader>
-        <TableColumn className=" text-xs text-white  bg-blue-700">
-          #
-        </TableColumn>
+        <TableColumn>#</TableColumn>
 
-        <TableColumn className=" text-xs text-white  bg-blue-700">
-          ARCHIVO ADJUNTO
-        </TableColumn>
+        <TableColumn>ARCHIVO ADJUNTO</TableColumn>
       </TableHeader>
       <TableBody>
         {memos?.map((memo, index) => (
-          <TableRow key={memo.id}>
+          <TableRow className="group" key={memo.id}>
             <TableCell className="text-xs py-2">{index + 1}</TableCell>
 
             <TableCell className="text-xs py-2">

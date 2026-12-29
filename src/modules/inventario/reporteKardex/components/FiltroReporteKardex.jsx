@@ -1,5 +1,5 @@
 import { Input, Button } from "@nextui-org/react";
-import { inputClassNames } from "../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../assets/classNames";
 import ExcelKardex from "../../../../assets/exelKardex";
 
 const FiltroReporteKardex = ({
@@ -49,7 +49,7 @@ const FiltroReporteKardex = ({
         </Button>
       </div>
       <Button
-        color="danger"
+        className={botonColor.excel}
         onClick={() =>
           ExcelKardex.exportToExcel(productos, fechaInicio, fechaFinal)
         }

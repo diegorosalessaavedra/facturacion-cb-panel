@@ -9,10 +9,7 @@ import {
   useDisclosure,
 } from "@nextui-org/react";
 import { FileText } from "lucide-react";
-import {
-  selectClassNames,
-  inputClassNames,
-} from "../../../../assets/classNames";
+import { selectClassNames, inputClassNames, botonColor } from "../../../../assets/classNames";
 import ModalTxtPlanilla from "../../resumenPlanilla/components/ModalTxtPlanilla";
 
 const EMPRESAS_INFO = {
@@ -174,10 +171,8 @@ const FiltroResumenGratificaciones = ({
         </div>
 
         <Button
-          color="primary"
-          variant="shadow"
           size="sm"
-          className="font-bold tracking-wide flex items-center gap-2 h-[35px]"
+          className={`tracking-wide flex items-center gap-2 h-[35px] ${botonColor.descargar}`}
           onPress={onOpen}
           isDisabled={totalSeleccionados === 0}
         >

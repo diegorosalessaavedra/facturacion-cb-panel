@@ -17,6 +17,7 @@ import { LOGO_EMPRESA } from "../../../../assets/logoEmpresa";
 import axios from "axios";
 import config from "../../../../utils/getToken";
 import plantillaComprobantePdf from "../../../../assets/ComprobantePdf";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalPdfComprobanteElectronico = ({
   onOpenChange,
@@ -273,12 +274,12 @@ const ModalPdfComprobanteElectronico = ({
             </ModalBody>
 
             <ModalFooter>
-              <Button color="danger" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
 
               <Button
-                color="primary"
+                className={botonColor.pdf}
                 onClick={() =>
                   plantillaComprobantePdf(
                     comprobanteElectronico,

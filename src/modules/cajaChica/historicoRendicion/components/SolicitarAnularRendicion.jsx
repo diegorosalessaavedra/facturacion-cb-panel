@@ -3,7 +3,7 @@ import { API } from "../../../../utils/api";
 import axios from "axios";
 import { toast } from "sonner";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
-import { inputClassNames } from "../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../assets/classNames";
 import {
   Textarea,
   Modal,
@@ -78,8 +78,7 @@ const SolicitarAnularRendicion = ({ isOpen, onOpenChange, id, onSuccess }) => {
             </ModalBody>
             <ModalFooter>
               <Button
-                color="danger"
-                variant="flat"
+                className={botonColor.cancelar}
                 type="button"
                 onPress={onClose}
                 isDisabled={loading}
@@ -87,8 +86,7 @@ const SolicitarAnularRendicion = ({ isOpen, onOpenChange, id, onSuccess }) => {
                 Cancelar
               </Button>
               <Button
-                className="bg-slate-900"
-                color="primary"
+                className={botonColor.crear}
                 onPress={() => handleRemoveApertura(onClose)}
                 isLoading={loading}
               >

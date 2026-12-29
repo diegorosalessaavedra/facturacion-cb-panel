@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { FaPlus, FaWpforms } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import { Button, useDisclosure } from "@nextui-org/react";
 import axios from "axios";
 import config from "../../../utils/getToken";
@@ -8,6 +8,8 @@ import FiltrarAgencias from "./components/FiltrarAgencias";
 import ModalAddAgencia from "./components/crudAgencia/ModalAddAgencia";
 import ModalUpdateAgencia from "./components/crudAgencia/ModalUpdateAgencia";
 import ModalDeleteAgencia from "./components/crudAgencia/ModalEliminarProveedor";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const Agencias = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -48,23 +50,19 @@ const Agencias = () => {
   return (
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-hidden">
       <div className="w-full h-full bg-white flex flex-col gap-4 py-4 rounded-md overflow-hidden">
-        <div className="flex items-center justify-between px-4 ">
-          <div className="flex items-center gap-2 text-slate-600">
-            <FaWpforms className="text-2xl" />
-            <h2>Listado de Agencias</h2>
-          </div>
+        <EncabezadoModulo titulo="Listado de Agencias">
           <Button
+            className={botonColor.crear}
+            size="sm"
             onPress={() => {
               onOpen();
               setSelectModal("nuevo");
             }}
-            color="primary"
-            variant="solid"
             startContent={<FaPlus />}
           >
             Agencia
           </Button>
-        </div>
+        </EncabezadoModulo>
         {filtrarClientes}
 
         <TablaAgencias

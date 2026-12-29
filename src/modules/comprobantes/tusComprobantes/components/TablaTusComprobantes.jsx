@@ -11,6 +11,7 @@ import {
 import formatDate from "../../../../hooks/FormatDate";
 import { formatNumber } from "../../../../assets/formats";
 import { Link } from "react-router-dom";
+import { tablaClassNames, botonColor } from "../../../../assets/classNames";
 
 const TablaMisComprobantes = ({
   comprobantes,
@@ -31,63 +32,42 @@ const TablaMisComprobantes = ({
           <Table
             aria-label="Tabla de itinerarios"
             color="default"
-            isStriped
             classNames={{
-              base: "min-w-full  max-h-[70vh]  overflow-scroll   p-4 ",
-              wrapper: "p-0",
+              ...tablaClassNames,
+              base: "min-w-full max-h-[70vh] overflow-scroll p-4",
             }}
             radius="sm"
             isCompact={true}
             isHeader
           >
             <TableHeader>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                #
-              </TableColumn>
+              <TableColumn>#</TableColumn>
 
-              <TableColumn className=" text-xs text-white  bg-blue-700">
+              <TableColumn>
                 Fecha <br />
                 Emisión
               </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Vendedor
-              </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Cliente
-              </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Serie
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                T.Gravado
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                T.Igv
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                Total
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                Cotizacion
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                Estado del comprobante
-              </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
+              <TableColumn>Vendedor</TableColumn>
+              <TableColumn>Cliente</TableColumn>
+              <TableColumn>Serie</TableColumn>
+              <TableColumn>T.Gravado</TableColumn>
+              <TableColumn>T.Igv</TableColumn>
+              <TableColumn>Total</TableColumn>
+              <TableColumn>Cotizacion</TableColumn>
+              <TableColumn>Estado del comprobante</TableColumn>
+              <TableColumn>
                 Notas de credito <br /> y debito
               </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
+              <TableColumn>
                 Archivos de <br />
                 Comprobantes
               </TableColumn>
 
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Acciones
-              </TableColumn>
+              <TableColumn>Acciones</TableColumn>
             </TableHeader>
             <TableBody>
               {comprobantes?.map((comprobante, index) => (
-                <TableRow key={comprobante.id}>
+                <TableRow className="group" key={comprobante.id}>
                   <TableCell className="min-w-[80px] text-xs  z-10 ">
                     {index + 1}
                   </TableCell>
@@ -143,9 +123,8 @@ const TablaMisComprobantes = ({
                     <div className="w-full flex flex-wrap items-center justify-center">
                       {comprobante.notas_comprobante ? (
                         <Button
-                          className="scale-85"
+                          className={`scale-85 ${botonColor.ver}`}
                           size="sm"
-                          color="primary"
                           onPress={() => {
                             setSelectNota(comprobante.notas_comprobante);
                             setSelectModal("verNota");
@@ -163,9 +142,8 @@ const TablaMisComprobantes = ({
                       {comprobante?.notas_comprobante &&
                         comprobante.notas_comprobante.urlXml !== null && (
                           <Button
-                            className="scale-85 text-white"
+                            className={`scale-85 ${botonColor.excel}`}
                             size="sm"
-                            color="success"
                             onPress={async () => {
                               try {
                                 const fileName =
@@ -216,9 +194,8 @@ const TablaMisComprobantes = ({
                             target="_blank"
                           >
                             <Button
-                              className="scale-85 text-white"
+                              className={`scale-85 ${botonColor.descargar}`}
                               size="sm"
-                              color="warning"
                             >
                               CDR
                             </Button>
@@ -230,9 +207,8 @@ const TablaMisComprobantes = ({
                     <div className="w-full flex flex-wrap items-center justify-center">
                       {comprobante.urlXml !== null && (
                         <Button
-                          className="scale-85 text-white"
+                          className={`scale-85 ${botonColor.excel}`}
                           size="sm"
-                          color="success"
                           onPress={async () => {
                             try {
                               const fileName = comprobante.urlXml
@@ -275,9 +251,8 @@ const TablaMisComprobantes = ({
                         </Button>
                       )}
                       <Button
-                        className="scale-85"
+                        className={`scale-85 ${botonColor.pdf}`}
                         size="sm"
-                        color="danger"
                         onPress={() => {
                           setSelectComprobante(comprobante);
                           setSelectModal("verComprobante");
@@ -292,9 +267,8 @@ const TablaMisComprobantes = ({
                           target="_blank"
                         >
                           <Button
-                            className="scale-85 text-white"
+                            className={`scale-85 ${botonColor.descargar}`}
                             size="sm"
-                            color="warning"
                           >
                             CDR
                           </Button>
@@ -316,9 +290,8 @@ const TablaMisComprobantes = ({
                         ) {
                           return (
                             <Button
-                              className="scale-85"
+                              className={`scale-85 ${botonColor.eliminar}`}
                               size="sm"
-                              color="warning"
                               onPress={() => {
                                 setSelectModal("anular");
                                 setSelectComprobante(comprobante);
@@ -339,9 +312,8 @@ const TablaMisComprobantes = ({
                             to={`/comprobantes/nota-credito-debito/${comprobante.id}`}
                           >
                             <Button
-                              className="scale-85"
+                              className={`scale-85 ${botonColor.crear}`}
                               size="sm"
-                              color="danger"
                             >
                               NUEVA NOTA
                             </Button>

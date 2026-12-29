@@ -6,6 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@nextui-org/react";
+import { tablaClassNames } from "../../../../assets/classNames";
 
 const TablaReporteKardex = ({ productos }) => {
   function cantidadTotal(productos, item) {
@@ -20,44 +21,27 @@ const TablaReporteKardex = ({ productos }) => {
     <Table
       aria-label="Tabla de itinerarios"
       color="default"
-      isStriped
       classNames={{
-        base: "min-w-full  overflow-hidden  p-4 ",
-        wrapper: "p-0",
+        ...tablaClassNames,
+        base: "min-w-full overflow-hidden p-4",
       }}
       radius="sm"
       isCompact={true}
       isHeaderSticky
     >
       <TableHeader>
-        <TableColumn className=" min-w-14 text-xs text-white  bg-blue-700">
-          #
-        </TableColumn>
-        <TableColumn className=" text-xs text-white  bg-blue-700">
-          NOMBRE
-        </TableColumn>
-        <TableColumn className="  text-xs text-white  bg-blue-700">
-          CODIGO INTERNO
-        </TableColumn>
-        <TableColumn className="  text-xs text-white  bg-blue-700">
-          CODIGO SUNAT
-        </TableColumn>
-        <TableColumn className="  text-xs text-white  bg-blue-700">
-          CANT. ENTRADAS
-        </TableColumn>
-        <TableColumn className="  text-xs text-white  bg-blue-700">
-          PT. ENTRADAS
-        </TableColumn>
-        <TableColumn className="  text-xs text-white  bg-blue-700">
-          CANT. SALIDAS
-        </TableColumn>
-        <TableColumn className="  text-xs text-white  bg-blue-700">
-          PT. SALIDAS
-        </TableColumn>
+        <TableColumn className="min-w-14">#</TableColumn>
+        <TableColumn>NOMBRE</TableColumn>
+        <TableColumn>CODIGO INTERNO</TableColumn>
+        <TableColumn>CODIGO SUNAT</TableColumn>
+        <TableColumn>CANT. ENTRADAS</TableColumn>
+        <TableColumn>PT. ENTRADAS</TableColumn>
+        <TableColumn>CANT. SALIDAS</TableColumn>
+        <TableColumn>PT. SALIDAS</TableColumn>
       </TableHeader>
       <TableBody>
         {productos?.map((producto, index) => (
-          <TableRow key={producto.id}>
+          <TableRow className="group" key={producto.id}>
             <TableCell className="text-xs py-2">{index + 1}</TableCell>
             <TableCell className="text-xs py-2">{producto.nombre}</TableCell>
             <TableCell className="text-xs py-2">

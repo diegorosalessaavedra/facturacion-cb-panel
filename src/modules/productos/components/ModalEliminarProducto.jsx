@@ -8,6 +8,7 @@ import {
 import axios from "axios";
 import config from "../../../utils/getToken";
 import { toast } from "sonner";
+import { botonColor } from "../../../assets/classNames";
 
 const ModalEliminarProducto = ({
   isOpen,
@@ -49,10 +50,10 @@ const ModalEliminarProducto = ({
               {selectProducto?.nombre}
             </p>
             <div className="w-full flex items-center justify-end gap-3 p-4">
-              <Button color="danger" type="button" onPress={onOpenChange}>
+              <Button className={botonColor.cancelar} type="button" onPress={onOpenChange}>
                 Cancelar
               </Button>
-              <Button color="primary" onClick={() => handleDelete()}>
+              <Button className={botonColor.eliminar} onClick={() => handleDelete()}>
                 Eliminar
               </Button>
             </div>

@@ -8,10 +8,7 @@ import {
   Select,
   SelectItem,
 } from "@nextui-org/react";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../../assets/classNames";
 import { API } from "../../../../../utils/api";
 import axios from "axios";
 import config from "../../../../../utils/getToken";
@@ -165,7 +162,7 @@ const UpdateTrabajador = ({
 
               <div className="w-full flex items-center justify-end gap-3 ">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPress={() => {
                     reset();
@@ -174,7 +171,7 @@ const UpdateTrabajador = ({
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

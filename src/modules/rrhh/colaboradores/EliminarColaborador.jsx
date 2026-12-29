@@ -6,6 +6,7 @@ import { CheckCircle2, Trash2, Loader2, Info } from "lucide-react";
 import { toast } from "sonner";
 import { API } from "../../../utils/api";
 import config from "../../../utils/getToken";
+import { botonColor } from "../../../assets/classNames";
 
 const EliminarColaborador = () => {
   const { id } = useParams();
@@ -178,16 +179,14 @@ const EliminarColaborador = () => {
 
             <div className="w-full flex flex-col gap-2 mt-2">
               <Button
-                color="danger"
-                className="w-full font-bold shadow-lg shadow-red-500/30"
+                className={`w-full shadow-lg ${botonColor.eliminar}`}
                 isLoading={loadingDelete}
                 onPress={handleEliminar}
               >
                 Sí, Autorizar y Eliminar
               </Button>
               <Button
-                variant="flat"
-                className="w-full font-semibold text-slate-600"
+                className={`w-full ${botonColor.cancelar}`}
                 isDisabled={loadingDelete}
                 onPress={() => navigate("/rrhh/colaboradores")}
               >

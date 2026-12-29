@@ -7,6 +7,7 @@ import TablaBancos from "./components/TablaBancos";
 import config from "../../../../../utils/getToken";
 import ModalEliminarBanco from "./components/ModalEliminarBanco ";
 import ModalNuevoBanco from "./components/ModalNuevoBanco";
+import { botonColor } from "../../../../../assets/classNames";
 
 const Bancos = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -40,14 +41,13 @@ const Bancos = () => {
           </div>
         </div>
         <Button
-          color="primary"
           size="sm"
           startContent={<FaPlus />}
           onPress={() => {
             onOpen();
             setSelectModal("nuevo");
           }}
-          className="font-medium bg-slate-900"
+          className={botonColor.crear}
         >
           Nuevo Banco
         </Button>

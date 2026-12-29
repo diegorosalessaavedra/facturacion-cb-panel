@@ -15,6 +15,7 @@ import axios from "axios";
 import config from "../../../../../utils/getToken";
 import { toast } from "sonner";
 import Loading from "../../../../../hooks/Loading";
+import { botonColor } from "../../../../../assets/classNames";
 
 const ModalGenerarComprobante = ({
   userData,
@@ -152,10 +153,10 @@ const ModalGenerarComprobante = ({
                   selectCotizacion={selectCotizacion}
                 />
                 <div className="w-full items-center justify-center flex gap-4">
-                  <Button type="button" color="danger" onPress={onClose}>
+                  <Button className={botonColor.cancelar} type="button" onPress={onClose}>
                     Cancelar
                   </Button>
-                  <Button type="submit" color="primary">
+                  <Button className={botonColor.guardar} type="submit">
                     Guardar
                   </Button>
                 </div>

@@ -19,7 +19,7 @@ import { useForm } from "react-hook-form";
 import axios from "axios";
 import { toast } from "sonner";
 import config from "../../../../utils/getToken";
-import { inputClassNames } from "../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../assets/classNames";
 import { onInputNumber } from "../../../../assets/onInputs";
 
 // Ícono de Papelera (Rojo)
@@ -194,7 +194,7 @@ const ModalVerSueldos = ({
                   type="submit"
                   isLoading={loading}
                   // Aplicando verde brillante para agregar
-                  className="font-medium px-6 h-10 shadow-md bg-green-600 text-white hover:bg-green-700"
+                  className={`px-6 h-10 shadow-md ${botonColor.crear}`}
                   radius="sm"
                 >
                   Agregar
@@ -267,8 +267,7 @@ const ModalVerSueldos = ({
                 reset();
               }}
               radius="sm"
-              color="primary"
-              className="bg-amber-500 text-slate-900"
+              className={botonColor.cancelar}
             >
               Cerrar Ventana
             </Button>
@@ -307,10 +306,9 @@ const ModalVerSueldos = ({
               </ModalBody>
               <ModalFooter className="flex justify-center w-full pb-6 pt-0 gap-3">
                 <Button
-                  variant="bordered"
                   radius="sm"
                   onPress={onClose}
-                  className="font-medium w-full border-slate-300 text-slate-700 hover:bg-slate-100"
+                  className={`w-full ${botonColor.cancelar}`}
                   disabled={loadingDelete}
                 >
                   Cancelar
@@ -319,7 +317,7 @@ const ModalVerSueldos = ({
                   isLoading={loadingDelete}
                   onPress={executeDelete}
                   // Aplicando el rojo puro para la confirmación de borrar
-                  className="font-medium w-full shadow-md bg-red-600 text-white hover:bg-red-700"
+                  className={`w-full shadow-md ${botonColor.eliminar}`}
                   radius="sm"
                 >
                   Sí, Eliminar

@@ -9,6 +9,8 @@ import ModalHistorialProducto from "../components/ModalHistorialProducto/ModalHi
 import TablaProductos from "../components/TablaProductos";
 import ModalEliminarProducto from "../components/ModalEliminarProducto";
 import FiltrarProductos from "../components/FiltrarProductos";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const CostosGastos = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -31,13 +33,10 @@ const CostosGastos = () => {
 
   return (
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-hidden">
-      <div className="w-full h-full bg-white flex flex-col gap-4 rounded-md  overflow-y-auto overflow-x-hidden">
-        <div className="w-full px-6 py-3 bg-blue-600 flex items-center     justify-between">
-          <h2 className=" text-white font-normal text-lg">
-            Productos de costos y gastos
-          </h2>
+      <div className="w-full h-full bg-white flex flex-col gap-4 py-4 rounded-md overflow-y-auto overflow-x-hidden">
+        <EncabezadoModulo titulo="Productos de costos y gastos">
           <Button
-            className="bg-white"
+            className={botonColor.crear}
             size="sm"
             startContent={<FaPlus />}
             onPress={() => {
@@ -46,7 +45,7 @@ const CostosGastos = () => {
           >
             Nuevo
           </Button>
-        </div>
+        </EncabezadoModulo>
         <FiltrarProductos
           setSelectStatus={setSelectStatus}
           selectStatus={selectStatus}

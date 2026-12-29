@@ -1,6 +1,7 @@
 import React from "react";
 import { Button, Select, SelectItem } from "@nextui-org/react";
 import { FiPlus } from "react-icons/fi";
+import { botonColor } from "../../../../assets/classNames";
 
 const CalendarioHeader = ({
   aniosDisponibles,
@@ -53,7 +54,7 @@ const CalendarioHeader = ({
         <Button
           size="sm"
           radius="sm"
-          className="bg-green-500 text-slate-900 font-medium"
+          className={botonColor.crearEnCabecera}
           startContent={<FiPlus />}
           onPress={() => onOpenModal("agregar_year", {})}
         >
@@ -62,7 +63,7 @@ const CalendarioHeader = ({
         <Button
           size="sm"
           radius="sm"
-          className="bg-amber-500 text-slate-900 font-medium"
+          className={botonColor.crearEnCabecera}
           startContent={<FiPlus />}
           onPress={() =>
             onOpenModal("agregar_mes", { year_planilla_id: anioSeleccionado })

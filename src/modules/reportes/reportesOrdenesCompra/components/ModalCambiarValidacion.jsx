@@ -9,6 +9,7 @@ import {
 import axios from "axios";
 import { toast } from "sonner";
 import config from "../../../../utils/getToken";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalCambiarValidacion = ({
   isOpen,
@@ -53,10 +54,10 @@ const ModalCambiarValidacion = ({
               </p>
             </ModalBody>
             <ModalFooter>
-              <Button color="danger" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
-              <Button color="primary" onPress={deletePost}>
+              <Button className={botonColor.guardar} onPress={deletePost}>
                 Guardar
               </Button>
             </ModalFooter>

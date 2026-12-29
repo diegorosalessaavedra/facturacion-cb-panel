@@ -8,7 +8,7 @@ import {
 } from "@nextui-org/react";
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { inputClassNames } from "../../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../../assets/classNames";
 import DatosNuevoProveedor from "./DatosNuevoProveedor";
 import UbigeoNuevoProveedor from "./UbigeoNuevoProveedor";
 import axios from "axios";
@@ -232,7 +232,7 @@ const ModalNuevoProveedor = ({ isOpen, onOpenChange, findProveedores }) => {
               </div>
               <div className="w-full flex items-center justify-end gap-3 p-4">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPress={onOpenChange}
                   onClick={() => {
@@ -243,7 +243,7 @@ const ModalNuevoProveedor = ({ isOpen, onOpenChange, findProveedores }) => {
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

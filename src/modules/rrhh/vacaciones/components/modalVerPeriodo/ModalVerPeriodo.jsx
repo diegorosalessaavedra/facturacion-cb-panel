@@ -20,6 +20,7 @@ import axios from "axios";
 import config from "../../../../../utils/getToken";
 import Loading from "../../../../../hooks/Loading";
 import ModalSolicitarVacaciones from "./components/ModalSolicitarVacaciones";
+import { tablaClassNames, botonColor } from "../../../../../assets/classNames";
 
 const ModalVerPeriodo = ({
   isOpen,
@@ -72,9 +73,8 @@ const ModalVerPeriodo = ({
                 {selectColaborador?.apellidos_colaborador}
               </h3>
               <Button
-                className="bg-neutral-900"
+                className={botonColor.crear}
                 size="sm"
-                color="primary"
                 onPress={() => {
                   setSelectModal("nuevo");
                   onOpen();
@@ -87,37 +87,27 @@ const ModalVerPeriodo = ({
             <Table
               aria-label="Tabla de itinerarios"
               color="default"
-              isStriped
               classNames={{
-                base: "min-w-full  overflow-hidden  ",
+                ...tablaClassNames,
+                base: "min-w-full overflow-hidden",
               }}
               radius="sm"
               isCompact={true}
               isHeaderSticky
             >
               <TableHeader>
-                <TableColumn className=" text-xs text-white  bg-blue-700">
-                  #
-                </TableColumn>
-                <TableColumn className=" text-xs text-white  bg-blue-700">
-                  FECHA DE SOLICITUD
-                </TableColumn>
-                <TableColumn className=" text-xs text-white  bg-blue-700">
-                  FECHA DE INICO
-                </TableColumn>
-                <TableColumn className=" text-xs text-white  bg-blue-700">
-                  FECHA FINAL
-                </TableColumn>
-                <TableColumn className=" text-xs text-white  bg-blue-700">
-                  DIAS TOTALES
-                </TableColumn>
-                <TableColumn className=" text-xs text-white  bg-blue-700">
+                <TableColumn>#</TableColumn>
+                <TableColumn>FECHA DE SOLICITUD</TableColumn>
+                <TableColumn>FECHA DE INICO</TableColumn>
+                <TableColumn>FECHA FINAL</TableColumn>
+                <TableColumn>DIAS TOTALES</TableColumn>
+                <TableColumn>
                   ESTADO <br /> DEL PERMISO
                 </TableColumn>
               </TableHeader>
               <TableBody>
                 {vacionesSolicitadas?.map((vacacionesSolicitada, index) => (
-                  <TableRow key={vacacionesSolicitada.id}>
+                  <TableRow className="group" key={vacacionesSolicitada.id}>
                     <TableCell className="text-xs py-2">{index + 1}</TableCell>
                     <TableCell className="text-xs py-2">
                       {vacacionesSolicitada.fecha_solicitud}
@@ -165,7 +155,7 @@ const ModalVerPeriodo = ({
         <ModalFooter>
           <div className="w-full flex items-center justify-end gap-3 p-4">
             <Button
-              color="primary"
+              className={botonColor.cancelar}
               onPress={() => {
                 onOpenChange();
               }}

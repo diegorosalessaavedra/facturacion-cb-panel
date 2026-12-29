@@ -11,6 +11,7 @@ import CamposMetodosDePago from "../../../ventas/creartCotizacion/components/For
 import ModalPdfOrdenCompraId from "../../ordenesCompra/components/ModalPdfOrdenCompraId";
 import { toast } from "sonner";
 import CamposDetracciones from "./formNuevaOrdenCompra/CamposDetracciones";
+import { botonColor } from "../../../../assets/classNames";
 
 const FormNuevaOrdenCompra = ({ userData }) => {
   const {
@@ -147,7 +148,7 @@ const FormNuevaOrdenCompra = ({ userData }) => {
         />
 
         <div className="w-full flex items-center justify-end mt-4">
-          <Button type="submit" color="primary">
+          <Button className={botonColor.guardar} type="submit">
             Guardar
           </Button>
         </div>

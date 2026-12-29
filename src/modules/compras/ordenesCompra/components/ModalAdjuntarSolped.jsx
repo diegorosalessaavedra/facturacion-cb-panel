@@ -11,7 +11,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import config from "../../../../utils/getToken";
 import { useForm } from "react-hook-form";
-import { inputClassNames } from "../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../assets/classNames";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
 
 const ModalAdjuntarSolped = ({
@@ -78,7 +78,7 @@ const ModalAdjuntarSolped = ({
 
                 <div className="w-full flex items-center justify-end gap-3 p-4">
                   <Button
-                    color="danger"
+                    className={botonColor.cancelar}
                     type="button"
                     onPress={() => {
                       onOpenChange();
@@ -87,7 +87,7 @@ const ModalAdjuntarSolped = ({
                   >
                     Cancelar
                   </Button>
-                  <Button color="primary" type="submit">
+                  <Button className={botonColor.guardar} type="submit">
                     Guardar
                   </Button>
                 </div>

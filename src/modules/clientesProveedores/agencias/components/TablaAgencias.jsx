@@ -10,6 +10,7 @@ import {
   TableRow,
 } from "@nextui-org/react";
 import { FaEdit, FaTrashAlt } from "react-icons/fa";
+import { tablaClassNames } from "../../../../assets/classNames";
 
 const TablaAgencias = ({
   agencias,
@@ -26,37 +27,26 @@ const TablaAgencias = ({
         <Table
           aria-label="Tabla de itinerarios"
           color="default"
-          isStriped
           classNames={{
-            base: "min-w-full  h-[70vh]   overflow-auto  p-4 ",
-            wrapper: "p-0",
+            ...tablaClassNames,
+            base: "min-w-full h-[70vh] overflow-auto p-4",
           }}
           radius="sm"
           isCompact={true}
           isHeaderSticky
         >
           <TableHeader>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              #
-            </TableColumn>
+            <TableColumn>#</TableColumn>
 
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              NOMBRE
-            </TableColumn>
+            <TableColumn>NOMBRE</TableColumn>
 
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              DIRECCION 1
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              DIRECCION 2
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              ACCIONES
-            </TableColumn>
+            <TableColumn>DIRECCION 1</TableColumn>
+            <TableColumn>DIRECCION 2</TableColumn>
+            <TableColumn>ACCIONES</TableColumn>
           </TableHeader>
           <TableBody>
             {agencias?.map((agencia, index) => (
-              <TableRow key={agencia.id}>
+              <TableRow className="group" key={agencia.id}>
                 <TableCell className="text-xs py-2">{index + 1}</TableCell>
                 <TableCell className="text-xs py-2">
                   {agencia.nombre_agencia || "-"}
@@ -71,7 +61,7 @@ const TablaAgencias = ({
                 <TableCell className="text-xs py-2">
                   <div className="flex gap-2 items-center">
                     <FaEdit
-                      className="text-xl text-blue-500 cursor-pointer"
+                      className="text-xl text-amber-500 cursor-pointer"
                       onClick={() => {
                         setSelectModal("editar");
                         setSelectAgencia(agencia);

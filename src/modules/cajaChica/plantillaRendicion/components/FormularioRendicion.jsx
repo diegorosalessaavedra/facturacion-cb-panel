@@ -14,10 +14,7 @@ import config from "../../../../utils/getToken";
 import { toast } from "sonner";
 import { Save, Calendar, User, FileText } from "lucide-react";
 import { motion } from "framer-motion";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../assets/classNames";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
 import TablaRendicion from "./TablaRendicion";
 import { getTodayDate } from "../../../../assets/getTodayDate";
@@ -310,7 +307,7 @@ const FormularioRendicion = ({
         >
           <Button
             type="submit"
-            className="bg-slate-900 text-white shadow-lg shadow-slate-900/20"
+            className={`shadow-lg ${botonColor.guardar}`}
             isLoading={loading}
             startContent={!loading && <Save size={18} />}
           >

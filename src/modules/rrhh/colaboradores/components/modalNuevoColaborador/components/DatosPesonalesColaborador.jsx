@@ -57,7 +57,7 @@ const DatosPesonalesColaborador = ({
   return (
     <div className="w-full flex flex-col gap-2 border-b-2 border-neutral-300 pb-4">
       <div className="w-full flex flex-col gap-2  pb-2">
-        <h3 className="font-semibold text-sm text-blue-800">
+        <h3 className="font-semibold text-sm text-slate-800">
           Datos personales del colaborador:
         </h3>
         <div className="w-full flex gap-4">
@@ -204,7 +204,7 @@ const DatosPesonalesColaborador = ({
         </div>
       </div>
       <div className="w-full flex flex-col gap-2  pb-2">
-        <h3 className="font-semibold text-sm text-blue-800">
+        <h3 className="font-semibold text-sm text-slate-800">
           Lugar de Residencia:
         </h3>
 
@@ -290,7 +290,7 @@ const DatosPesonalesColaborador = ({
         </div>
       </div>
 
-      <h3 className="font-semibold text-sm text-blue-800">
+      <h3 className="font-semibold text-sm text-slate-800">
         Contacto de emergencia del colaborador:
       </h3>
       <div className="w-full flex gap-2">
@@ -353,7 +353,7 @@ const DatosPesonalesColaborador = ({
         radius="sm"
         size="sm"
       />
-      <h3 className="font-semibold text-sm text-blue-800">
+      <h3 className="font-semibold text-sm text-slate-800">
         Segundo contacto de emergencia del colaborador:
       </h3>
       <div className="w-full flex gap-2">

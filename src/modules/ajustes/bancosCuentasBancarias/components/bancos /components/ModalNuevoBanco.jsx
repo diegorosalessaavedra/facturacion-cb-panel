@@ -11,7 +11,7 @@ import { useForm } from "react-hook-form";
 import axios from "axios";
 import { toast } from "sonner";
 import config from "../../../../../../utils/getToken";
-import { inputClassNames } from "../../../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../../../assets/classNames";
 
 const ModalNuevoBanco = ({ isOpen, onOpenChange, handleFindBancos }) => {
   const {
@@ -73,14 +73,14 @@ const ModalNuevoBanco = ({ isOpen, onOpenChange, handleFindBancos }) => {
 
               <div className="w-full flex items-center justify-end gap-3 p-4">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPress={onOpenChange}
                   onClick={() => reset()}
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

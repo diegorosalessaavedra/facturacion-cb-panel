@@ -1,6 +1,5 @@
 import { Chip, useDisclosure } from "@nextui-org/react";
 import { useEffect, useState } from "react";
-import { FaWpforms } from "react-icons/fa";
 import { CalendarClock } from "lucide-react";
 import axios from "axios";
 import config from "../../../utils/getToken";
@@ -9,6 +8,7 @@ import ModalVerPeriodo from "./components/modalVerPeriodo/ModalVerPeriodo";
 import ModalAgregarVaciones from "./components/ModalAgregarVaciones";
 import ModalVerVacaciones from "./components/ModalVerVacaciones";
 import ModalHistorialVacaciones from "./components/ModalHistorialVacaciones";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
 
 const Vacaciones = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -38,14 +38,7 @@ const Vacaciones = () => {
   return (
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-auto">
       <div className="w-full h-full bg-white flex flex-col gap-4 py-4 rounded-md overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4">
-          <div className="flex items-center gap-2 text-slate-600">
-            <FaWpforms className="text-2xl" />
-            <h2 className="font-bold text-slate-800">
-              Vacaciones Colaboradores
-            </h2>
-          </div>
-
+        <EncabezadoModulo titulo="Vacaciones Colaboradores">
           <Chip
             variant="flat"
             color="warning"
@@ -59,7 +52,7 @@ const Vacaciones = () => {
             Requisito legal: <span className="font-extrabold">365 días</span>{" "}
             (15 días/año)
           </Chip>
-        </div>
+        </EncabezadoModulo>
 
         <TablaVacaciones
           onOpen={onOpen}

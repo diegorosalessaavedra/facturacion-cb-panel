@@ -9,6 +9,7 @@ import config from "../../../../utils/getToken";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
 import { API } from "../../../../utils/api";
 import { Link } from "react-router-dom";
+import { botonColor } from "../../../../assets/classNames";
 
 const crearTramosPorDefecto = (uit) => {
   const monto = Number(uit?.monto) || 0;
@@ -332,7 +333,7 @@ const TablaTramos = ({ selectUit, selectModal }) => {
             isDisabled={isLoading || !selectUit?.id}
             startContent={!isSaving && <FiSave size={15} />}
             onPress={handleGuardar}
-            className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-semibold shadow-sm"
+            className={`shadow-sm ${botonColor.editar}`}
           >
             {existeEnBd ? "Actualizar tramos" : "Guardar tramos"}
           </Button>

@@ -11,6 +11,7 @@ import {
 import { Link } from "react-router-dom";
 import formatDate from "../../../../hooks/FormatDate";
 import { formatNumber } from "../../../../assets/formats";
+import { tablaClassNames, botonColor } from "../../../../assets/classNames";
 
 const TablaCotizaciones = ({
   cotizaciones,
@@ -29,63 +30,42 @@ const TablaCotizaciones = ({
           <Table
             aria-label="Tabla de itinerarios"
             color="default"
-            isStriped
             classNames={{
-              base: "min-w-full  max-h-[70vh]  overflow-scroll   p-4 ",
-              wrapper: "p-0",
+              ...tablaClassNames,
+              base: "min-w-full max-h-[70vh] overflow-scroll p-4",
             }}
             radius="sm"
             isCompact={true}
             isHeader
           >
             <TableHeader>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                #
-              </TableColumn>
+              <TableColumn>#</TableColumn>
 
-              <TableColumn className=" text-xs text-white  bg-blue-700">
+              <TableColumn>
                 Fecha <br />
                 Emisión
               </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Vendedor
-              </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Cliente
-              </TableColumn>
+              <TableColumn>Vendedor</TableColumn>
+              <TableColumn>Cliente</TableColumn>
 
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                T.Gravado
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                T.Igv
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                Total
-              </TableColumn>
-              <TableColumn className="text-xs text-white  bg-blue-700">
-                Saldo
-              </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Estado de Pago
-              </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
+              <TableColumn>T.Gravado</TableColumn>
+              <TableColumn>T.Igv</TableColumn>
+              <TableColumn>Total</TableColumn>
+              <TableColumn>Saldo</TableColumn>
+              <TableColumn>Estado de Pago</TableColumn>
+              <TableColumn>
                 Tipo de
                 <br /> Comprobante
               </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                PDF
-              </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
+              <TableColumn>PDF</TableColumn>
+              <TableColumn>
                 Estado <br /> Cotización
               </TableColumn>
-              <TableColumn className=" text-xs text-white  bg-blue-700">
-                Acciones
-              </TableColumn>
+              <TableColumn>Acciones</TableColumn>
             </TableHeader>
             <TableBody>
               {cotizaciones?.map((cotizacion, index) => (
-                <TableRow key={cotizacion.id}>
+                <TableRow className="group" key={cotizacion.id}>
                   <TableCell className="min-w-[80px] text-xs   bg-white">
                     {index + 1}
                   </TableCell>
@@ -132,9 +112,8 @@ const TablaCotizaciones = ({
                   </TableCell>
                   <TableCell className=" min-w-[80px] text-xs    bg-white">
                     <Button
-                      className="scale-85"
+                      className={`scale-85 ${botonColor.pdf}`}
                       size="sm"
-                      color="danger"
                       onPress={() => {
                         setSelectCotizacion(cotizacion);
                         setSelectModal("pdf");
@@ -160,9 +139,8 @@ const TablaCotizaciones = ({
                       <div className="flex flex-col  items-center">
                         {cotizacion.comprobanteElectronicoId ? (
                           <Button
-                            className="scale-85 text-white"
+                            className={`scale-85 ${botonColor.ver}`}
                             size="sm"
-                            color="warning"
                             onPress={() => {
                               setSelectCotizacion(cotizacion);
                               setSelectModal("verComprobante");
@@ -173,9 +151,8 @@ const TablaCotizaciones = ({
                           </Button>
                         ) : (
                           <Button
-                            className="scale-85"
+                            className={`scale-85 ${botonColor.crear}`}
                             size="sm"
-                            color="primary"
                             onPress={() => {
                               setSelectCotizacion(cotizacion);
                               setSelectModal("comprobante");
@@ -190,9 +167,8 @@ const TablaCotizaciones = ({
                             to={`/ventas/editar-cotizacion/${cotizacion.id}`}
                           >
                             <Button
-                              className="scale-85"
+                              className={`scale-85 ${botonColor.editar}`}
                               size="sm"
-                              color="primary"
                             >
                               Editar
                             </Button>
@@ -200,9 +176,8 @@ const TablaCotizaciones = ({
                           {!cotizacion.comprobanteElectronicoId &&
                             cotizacion.status === "Activo" && (
                               <Button
-                                className="scale-85"
+                                className={`scale-85 ${botonColor.eliminar}`}
                                 size="sm"
-                                color="danger"
                                 onPress={() => {
                                   setSelectCotizacion(cotizacion);
                                   setSelectModal("anular");

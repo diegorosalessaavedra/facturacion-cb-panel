@@ -11,7 +11,7 @@ import {
   Switch, // <-- IMPORTANTE: Agregado Switch de NextUI
 } from "@nextui-org/react";
 import { useForm, Controller } from "react-hook-form"; // <-- IMPORTANTE: Agregado Controller
-import { inputClassNames } from "../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../assets/classNames";
 import { onInputNumber } from "../../../../assets/onInputs";
 
 // ==========================================
@@ -37,7 +37,7 @@ const FormYear = ({ onSubmit, isSubmitting }) => {
       <Button
         type="submit"
         isLoading={isSubmitting}
-        className="bg-slate-900 text-white font-medium"
+        className={botonColor.guardar}
         radius="sm"
       >
         Guardar Año
@@ -83,7 +83,7 @@ const FormMes = ({ onSubmit, isSubmitting }) => {
       <Button
         type="submit"
         isLoading={isSubmitting}
-        className="bg-amber-500 text-slate-900 font-medium"
+        className={botonColor.guardar}
         radius="sm"
       >
         Guardar Mes
@@ -117,8 +117,7 @@ const FormSemana = ({ onSubmit, onCancel, isSubmitting }) => (
     </p>
     <div className="flex w-full gap-3 mt-6">
       <Button
-        variant="bordered"
-        className="w-full font-medium border-slate-300 text-slate-700"
+        className={`w-full ${botonColor.cancelar}`}
         onPress={onCancel}
         radius="sm"
         isDisabled={isSubmitting}
@@ -126,7 +125,7 @@ const FormSemana = ({ onSubmit, onCancel, isSubmitting }) => (
         Cancelar
       </Button>
       <Button
-        className="w-full font-medium bg-green-600 text-white shadow-md hover:bg-green-700"
+        className={`w-full shadow-md ${botonColor.guardar}`}
         onPress={() => onSubmit({})}
         radius="sm"
         isLoading={isSubmitting}
@@ -177,7 +176,7 @@ const FormDia = ({ onSubmit, isSubmitting }) => {
       <Button
         type="submit"
         isLoading={isSubmitting}
-        className="bg-slate-900 text-white font-medium mt-2 shadow-md"
+        className={`mt-2 shadow-md ${botonColor.guardar}`}
         radius="sm"
       >
         Guardar Día
@@ -212,8 +211,7 @@ const FormEliminar = ({ onSubmit, onCancel, isSubmitting, tipo }) => (
     </p>
     <div className="flex w-full gap-3 mt-6">
       <Button
-        variant="bordered"
-        className="w-full font-medium border-slate-300 text-slate-700"
+        className={`w-full ${botonColor.cancelar}`}
         onPress={onCancel}
         radius="sm"
         isDisabled={isSubmitting}
@@ -221,7 +219,7 @@ const FormEliminar = ({ onSubmit, onCancel, isSubmitting, tipo }) => (
         Cancelar
       </Button>
       <Button
-        className="w-full font-medium bg-red-600 text-white shadow-md hover:bg-red-700"
+        className={`w-full shadow-md ${botonColor.eliminar}`}
         onPress={onSubmit}
         radius="sm"
         isLoading={isSubmitting}

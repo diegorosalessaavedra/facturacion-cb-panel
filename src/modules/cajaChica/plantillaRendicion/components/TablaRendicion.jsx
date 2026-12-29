@@ -5,6 +5,7 @@ import { numberPeru, onInputPrice } from "../../../../assets/onInputs";
 import { API } from "../../../../utils/api";
 import axios from "axios"; // Asegúrate de tener axios importado
 import { toast } from "sonner";
+import { botonColor } from "../../../../assets/classNames";
 
 const TIPOS_COMPROBANTE = [
   { value: "SIN SUSTENTO", label: "SIN SUSTENTO" },
@@ -351,7 +352,7 @@ const TablaRendicion = ({
 
       <Button
         onPress={handleAddRow}
-        className="absolute w-fit -top-9 left-0 flex items-center bg-slate-900 text-white font-bold"
+        className={`absolute w-fit -top-9 left-0 flex items-center ${botonColor.crear}`}
         size="sm"
       >
         <Plus size={16} />

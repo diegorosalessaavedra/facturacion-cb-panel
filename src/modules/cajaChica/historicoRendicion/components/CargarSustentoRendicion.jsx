@@ -13,6 +13,7 @@ import {
   Textarea, // <-- IMPORTANTE: Importamos Textarea
 } from "@nextui-org/react";
 import config from "../../../../utils/getToken";
+import { botonColor } from "../../../../assets/classNames";
 import { Upload, Eye, FileText, X, Send } from "lucide-react"; // <-- Añadí el icono Send
 
 const CargarSustentoRendicion = ({
@@ -197,7 +198,7 @@ const CargarSustentoRendicion = ({
               </div>
             </ModalBody>
             <ModalFooter>
-              <Button variant="light" onPress={onClose} isDisabled={loading}>
+              <Button className={botonColor.cancelar} onPress={onClose} isDisabled={loading}>
                 Cancelar
               </Button>
 
@@ -205,8 +206,8 @@ const CargarSustentoRendicion = ({
               <Button
                 className={
                   hasSustento
-                    ? "bg-red-600 text-white"
-                    : "bg-slate-900 text-white"
+                    ? botonColor.crear
+                    : botonColor.adjuntar
                 }
                 onPress={() =>
                   hasSustento

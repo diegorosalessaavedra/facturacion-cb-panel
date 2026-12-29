@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import config from "../../../../../../utils/getToken";
 import { useState } from "react";
 import Loading from "../../../../../../hooks/Loading";
+import { botonColor } from "../../../../../../assets/classNames";
 
 const ModalEliminarDMedico = ({
   isOpen,
@@ -61,10 +62,10 @@ const ModalEliminarDMedico = ({
               </p>
             </ModalBody>
             <ModalFooter>
-              <Button color="primary" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
-              <Button color="danger" onPress={deletePost}>
+              <Button className={botonColor.eliminar} onPress={deletePost}>
                 Eliminar
               </Button>
             </ModalFooter>

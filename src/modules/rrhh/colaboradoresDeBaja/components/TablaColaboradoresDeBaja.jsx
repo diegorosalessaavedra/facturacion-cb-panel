@@ -11,6 +11,7 @@ import {
   Tooltip,
 } from "@nextui-org/react";
 import { FaCheckCircle } from "react-icons/fa";
+import { tablaClassNames, botonColor } from "../../../../assets/classNames";
 
 const TablaColaboradoresDeBaja = ({
   onOpen,
@@ -27,47 +28,28 @@ const TablaColaboradoresDeBaja = ({
         <Table
           aria-label="Tabla de itinerarios"
           color="default"
-          isStriped
           classNames={{
-            base: "min-w-full  h-[75vh]   p-4 ",
-            wrapper: "p-0",
+            ...tablaClassNames,
+            base: "min-w-full h-[75vh] p-4",
           }}
           radius="sm"
           isCompact={true}
           isHeaderSticky
         >
           <TableHeader>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              #
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              NOMBRE Y APELLIDO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              DNI
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              TELÉFONO
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              CORREO
-            </TableColumn>
-            {/* <TableColumn className=" text-xs text-white  bg-blue-700">
-              DIRRECCIÓN DE DOMICILIO
-            </TableColumn> */}
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              CARGO LABORAL
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              HISTORIAL
-            </TableColumn>
-            <TableColumn className=" text-xs text-white  bg-blue-700">
-              ACCIONES
-            </TableColumn>
+            <TableColumn>#</TableColumn>
+            <TableColumn>NOMBRE Y APELLIDO</TableColumn>
+            <TableColumn>DNI</TableColumn>
+            <TableColumn>TELÉFONO</TableColumn>
+            <TableColumn>CORREO</TableColumn>
+            {/* <TableColumn>DIRRECCIÓN DE DOMICILIO</TableColumn> */}
+            <TableColumn>CARGO LABORAL</TableColumn>
+            <TableColumn>HISTORIAL</TableColumn>
+            <TableColumn>ACCIONES</TableColumn>
           </TableHeader>
           <TableBody>
             {colaboradores?.map((colaborador, index) => (
-              <TableRow key={colaborador.id}>
+              <TableRow className="group" key={colaborador.id}>
                 <TableCell className="text-xs py-2">{index + 1}</TableCell>
                 <TableCell className="text-xs py-2">
                   {colaborador.apellidos_colaborador}{" "}
@@ -90,13 +72,13 @@ const TablaColaboradoresDeBaja = ({
                 </TableCell>
                 <TableCell className="text-xs py-2">
                   <Button
+                    className={botonColor.ver}
                     onPress={() => {
                       setSelectModal("ver_historial");
                       setSelectColaborador(colaborador);
                       onOpen();
                     }}
                     size="sm"
-                    color="secondary"
                   >
                     Ver historial
                   </Button>

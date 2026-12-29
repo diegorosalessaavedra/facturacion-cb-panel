@@ -13,6 +13,7 @@ import {
   onInputNumber,
   onInputPrice,
 } from "../../../assets/onInputs";
+import { botonColor } from "../../../assets/classNames";
 
 // --- CONSTANTES ---
 const BILLETES = [
@@ -265,12 +266,12 @@ const ModalIngresoEgresos = ({
             </ModalBody>
 
             <ModalFooter className="border-t border-slate-200 bg-slate-50">
-              <Button color="danger" variant="light" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
               <Button
                 type="button"
-                className={`text-white font-bold shadow-lg ${esIngreso ? "bg-slate-900" : "bg-rose-700 shadow-rose-900/20"}`}
+                className={`text-white font-bold shadow-lg ${esIngreso ? "bg-accion-guardar" : "bg-accion-eliminar"}`}
                 startContent={<Save size={18} />}
                 onPress={() => handleGuardar(onClose)}
               >

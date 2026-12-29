@@ -41,9 +41,9 @@ const ModalHistorialProducto = ({ isOpen, onOpenChange, selectProducto }) => {
             <button
               className={`p-2 ${
                 selectedNav === "compra"
-                  ? "bg-blue-500 text-white"
-                  : "bg-white text-black"
-              } border-1 border-blue-500 text-sm rounded-md transition-all duration-300`}
+                  ? "bg-slate-900 text-white"
+                  : "bg-white text-slate-700"
+              } border-1 border-slate-900 text-sm rounded-md transition-all duration-300`}
               onClick={() => setSelectedNav("compra")}
             >
               Orden Compra
@@ -51,9 +51,9 @@ const ModalHistorialProducto = ({ isOpen, onOpenChange, selectProducto }) => {
             <button
               className={`p-2 ${
                 selectedNav === "venta"
-                  ? "bg-blue-500 text-white"
-                  : "bg-white text-black"
-              } border-1 border-blue-500 text-sm rounded-md transition-all duration-300`}
+                  ? "bg-slate-900 text-white"
+                  : "bg-white text-slate-700"
+              } border-1 border-slate-900 text-sm rounded-md transition-all duration-300`}
               onClick={() => setSelectedNav("venta")}
             >
               Ventas

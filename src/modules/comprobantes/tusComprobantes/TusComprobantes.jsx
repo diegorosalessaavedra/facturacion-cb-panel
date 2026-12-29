@@ -1,6 +1,6 @@
 import { Button, useDisclosure } from "@nextui-org/react";
 import React, { useEffect, useState } from "react";
-import { FaPlus, FaWpforms } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import config from "../../../utils/getToken";
@@ -11,6 +11,8 @@ import Loading from "../../../hooks/Loading";
 import FiltrarComprobantes from "./components/FiltrarComprobantes";
 import ModalAnularComprobante from "./components/ModalAnularComprobante";
 import ModalPdfComprobanteElectronico from "../../ventas/comprobantesCotizacion/components/ModalPdfComprobanteElectronico";
+import EncabezadoModulo from "../../../components/EncabezadoModulo";
+import { botonColor } from "../../../assets/classNames";
 
 const TusComprobantes = ({ userData }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -55,17 +57,17 @@ const TusComprobantes = ({ userData }) => {
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-hidden">
       {loading && <Loading />}
       <div className="w-full h-full bg-white flex flex-col gap-3 py-4 rounded-md overflow-hidden">
-        <div className="flex items-center justify-between px-4 ">
-          <div className="flex items-center gap-2 text-slate-600">
-            <FaWpforms className="text-2xl" />
-            <h2>Status comprobante de venta </h2>
-          </div>
+        <EncabezadoModulo titulo="Status comprobante de venta">
           <Link to="/ventas/crear-cotizacion">
-            <Button color="primary" variant="solid" startContent={<FaPlus />}>
+            <Button
+              className={botonColor.crear}
+              size="sm"
+              startContent={<FaPlus />}
+            >
               Nuevo
             </Button>
           </Link>
-        </div>
+        </EncabezadoModulo>
         <FiltrarComprobantes
           selectFiltro={selectFiltro}
           setSelectFiltro={setSelectFiltro}

@@ -14,7 +14,7 @@ import { useForm } from "react-hook-form";
 import config from "../../../../../utils/getToken";
 import Loading from "../../../../../hooks/Loading";
 import { FaPlus, FaTrash, FaTrashAlt } from "react-icons/fa"; // Importamos FaTrash para el botón de eliminar
-import { inputClassNames } from "../../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../../assets/classNames";
 import EditarDatosPesonalesColaborador from "./components/EditarDatosPesonalesColaborador";
 import EditarEducacionCargoLaboral from "./components/EditarEducacionCargoLaboral";
 import EditarDatosPlanillaColaborador from "./components/EditarDatosPlanillaColaborador";
@@ -263,9 +263,8 @@ const ModalEditarColaborador = ({
               <h3>Agregar documentos complementarios</h3>
               {/* Botón para agregar nuevos campos de archivo */}
               <Button
-                color="primary"
                 onPress={handleAddArchivo}
-                className="w-fit" // Ajusta el ancho del botón
+                className={`w-fit ${botonColor.adjuntar}`} // Ajusta el ancho del botón
               >
                 <FaPlus /> Agregar Archivo
               </Button>
@@ -321,7 +320,7 @@ const ModalEditarColaborador = ({
 
               <div className="w-full flex items-center justify-end gap-3 p-4">
                 <Button
-                  color="danger"
+                  className={botonColor.cancelar}
                   type="button"
                   onPress={() => {
                     onOpenChange();
@@ -332,7 +331,7 @@ const ModalEditarColaborador = ({
                 >
                   Cancelar
                 </Button>
-                <Button color="primary" type="submit">
+                <Button className={botonColor.guardar} type="submit">
                   Guardar
                 </Button>
               </div>

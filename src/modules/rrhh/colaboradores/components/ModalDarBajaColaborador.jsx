@@ -11,6 +11,7 @@ import { toast } from "sonner";
 
 import config from "../../../../utils/getToken";
 import Loading from "../../../../hooks/Loading";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalDarBajaColaborador = ({
   isOpen,
@@ -65,7 +66,7 @@ const ModalDarBajaColaborador = ({
             </p>
             <div className="w-full flex items-center justify-end gap-3 p-4">
               <Button
-                color="primary"
+                className={botonColor.cancelar}
                 type="button"
                 onPress={() => {
                   onOpenChange();
@@ -74,7 +75,7 @@ const ModalDarBajaColaborador = ({
               >
                 Cancelar
               </Button>
-              <Button color="danger" onPress={darBaja}>
+              <Button className={botonColor.eliminar} onPress={darBaja}>
                 Dar de baja
               </Button>
             </div>

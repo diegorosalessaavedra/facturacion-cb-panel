@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { API, API_DOC } from "../../../../../utils/api";
 import config from "../../../../../utils/getToken";
 import { handleAxiosError } from "../../../../../utils/handleAxiosError";
+import { botonColor } from "../../../../../assets/classNames";
 
 const ModalSubirSustento = ({
   isOpen,
@@ -107,13 +108,13 @@ const ModalSubirSustento = ({
                     href={`${API_DOC}/solped/${prestamo.archivo_adjunto}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full bg-green-600 hover:bg-green-700 text-white font-bold"
+                    className={`w-full ${botonColor.ver}`}
                     size="md"
                   >
                     Ver archivo adjunto
                   </Button>
                   <Button
-                    className="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold"
+                    className={`w-full ${botonColor.editar}`}
                     size="md"
                     onPress={() => setIsEditing(true)}
                   >
@@ -142,15 +143,14 @@ const ModalSubirSustento = ({
 
                   <div className="flex justify-end gap-3 mt-6">
                     <Button
-                      variant="flat"
                       onPress={prestamo.archivo_adjunto ? () => setIsEditing(false) : onClose}
-                      className="text-slate-700 bg-slate-200 hover:bg-slate-300 font-bold"
+                      className={botonColor.cancelar}
                       size="sm"
                     >
                       Cancelar
                     </Button>
                     <Button
-                      className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold"
+                      className={botonColor.adjuntar}
                       size="sm"
                       onPress={() => handleUpload(onClose)}
                       isLoading={loading}

@@ -8,6 +8,7 @@ import {
 } from "@nextui-org/react";
 import React from "react";
 import { FaTrashAlt } from "react-icons/fa";
+import { tablaClassNames } from "../../../../../../assets/classNames";
 
 const TablaMetodosGastos = ({
   onOpen,
@@ -19,30 +20,23 @@ const TablaMetodosGastos = ({
     <Table
       aria-label="Tabla de itinerarios"
       color="default"
-      isStriped
       classNames={{
-        base: "min-w-full  overflow-hidden  p-4 ",
-        wrapper: "p-0",
+        ...tablaClassNames,
+        base: "min-w-full overflow-hidden p-4",
       }}
       radius="sm"
       isCompact={true}
       isHeaderSticky
     >
       <TableHeader>
-        <TableColumn className=" text-xs text-white  bg-blue-700">
-          #
-        </TableColumn>
+        <TableColumn>#</TableColumn>
 
-        <TableColumn className=" text-xs text-white  bg-blue-700">
-          DESCRIPCIÓN
-        </TableColumn>
-        <TableColumn className=" text-xs text-white  bg-blue-700">
-          ACCIONES{" "}
-        </TableColumn>
+        <TableColumn>DESCRIPCIÓN</TableColumn>
+        <TableColumn>ACCIONES</TableColumn>
       </TableHeader>
       <TableBody>
         {metodosGastos?.map((gasto, index) => (
-          <TableRow key={gasto.id}>
+          <TableRow className="group" key={gasto.id}>
             <TableCell className="text-xs py-2 min-w-10">{index + 1}</TableCell>
             <TableCell className="text-xs py-2 w-full">
               {gasto.descripcion}

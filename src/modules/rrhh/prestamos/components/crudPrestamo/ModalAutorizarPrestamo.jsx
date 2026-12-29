@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { API } from "../../../../../utils/api";
 import config from "../../../../../utils/getToken";
 import { handleAxiosError } from "../../../../../utils/handleAxiosError";
+import { botonColor } from "../../../../../assets/classNames";
 
 const ModalAutorizarPrestamo = ({
   isOpen,
@@ -74,15 +75,14 @@ const ModalAutorizarPrestamo = ({
 
               <div className="flex justify-between gap-3 mt-6">
                 <Button
-                  variant="flat"
                   onPress={onClose}
-                  className="w-full text-slate-700 bg-slate-200 hover:bg-slate-300 font-bold"
+                  className={`w-full ${botonColor.cancelar}`}
                   size="md"
                 >
                   Cancelar
                 </Button>
                 <Button
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                  className={`w-full ${botonColor.guardar}`}
                   size="md"
                   onPress={() => handleAutorizar(onClose)}
                   isLoading={loading}

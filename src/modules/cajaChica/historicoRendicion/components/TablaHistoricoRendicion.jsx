@@ -11,6 +11,7 @@ import { handleAxiosError } from "../../../../utils/handleAxiosError";
 import { API } from "../../../../utils/api";
 import config from "../../../../utils/getToken";
 import axios from "axios";
+import { botonColor } from "../../../../assets/classNames";
 
 const stickyHeader = "sticky top-0 z-20";
 const stickySubHeader = "sticky top-[30px] z-20";
@@ -270,7 +271,7 @@ const TablaHistoricoRendicion = ({
                           </div>
                           <div className={`${cellBase} `} style={spanStyle}>
                             <Button
-                              className="bg-slate-800 text-white"
+                              className={botonColor.ver}
                               size="sm"
                               onPress={() => handleSustento(item)}
                             >
@@ -347,7 +348,7 @@ const TablaHistoricoRendicion = ({
                     </div>
                     <div className={`${cellBase} `} style={spanStyle}>
                       <Button
-                        className="bg-slate-800 text-white"
+                        className={botonColor.ver}
                         size="sm"
                         onPress={() => handleSustento(item)}
                       >

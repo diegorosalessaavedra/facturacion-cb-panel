@@ -6,7 +6,7 @@ import { inputClassNames } from "../../../../../../assets/classNames";
 const CamposInformacionAdicional = ({ register, errors }) => {
   return (
     <div className="w-full flex flex-col gap-6  pt-4 border-t-1.5 ">
-      <div className="flex gap-2 items-center text-blue-500 text-sm">
+      <div className="flex gap-2 items-center text-slate-800 font-semibold text-sm">
         <TiPlus />
         <h2>Información Adicional</h2>
       </div>

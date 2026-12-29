@@ -7,6 +7,8 @@ import { FaPlus } from "react-icons/fa";
 import ModalNuevoMetodoGasto from "./components/ModalNuevoMetodoPago";
 import TablaMetodosPagos from "./components/TablaMetodosPagos";
 import ModalEliminarMetodoPago from "./components/ModalEliminarMetodoPago";
+import EncabezadoModulo from "../../../../../components/EncabezadoModulo";
+import { botonColor } from "../../../../../assets/classNames";
 
 const MetodosPagos = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -25,13 +27,10 @@ const MetodosPagos = () => {
   }, []);
 
   return (
-    <div>
-      <div className="w-full px-6 py-4 bg-blue-600 flex items-center     justify-between">
-        <h2 className=" text-white font-normal text-lg">
-          Métodos de pago - ingreso
-        </h2>
+    <div className="flex flex-col gap-4">
+      <EncabezadoModulo titulo="Métodos de pago - ingreso">
         <Button
-          className="bg-white"
+          className={botonColor.crear}
           size="sm"
           startContent={<FaPlus />}
           onClick={() => {
@@ -40,7 +39,7 @@ const MetodosPagos = () => {
         >
           Nuevo
         </Button>
-      </div>
+      </EncabezadoModulo>
       <TablaMetodosPagos
         metodosPagos={metodosPagos}
         onOpen={onOpen}

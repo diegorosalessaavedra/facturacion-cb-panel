@@ -31,9 +31,9 @@ const EditarOrdenCompra = ({ userData }) => {
 
   return (
     <div className="w-full h-[100vh] bg-slate-100 p-4 pt-[90px] overflow-auto">
-      <div className="w-full  bg-white flex flex-col gap-4 px-6 rounded-md ">
+      <div className="w-full  bg-white flex flex-col gap-4 px-6 py-4 rounded-md ">
         <BanerEditarOrdenCompra />
-        <Divider className="bg-neutral-200 h-[2px] mt-[-15px]" />
+        <Divider className="bg-neutral-200 h-[2px]" />
         {loading && (
           <Spinner className="m-auto" label="Cargando..." color="success" />
         )}

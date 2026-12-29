@@ -12,7 +12,7 @@ import { useState, useRef } from "react";
 import { FiUploadCloud, FiFileText, FiTrash2 } from "react-icons/fi";
 import axios from "axios";
 import config from "../../../../utils/getToken";
-import { selectClassNames } from "../../../../assets/classNames";
+import { selectClassNames, botonColor } from "../../../../assets/classNames";
 import { toast } from "sonner";
 import { API } from "../../../../utils/api";
 
@@ -172,15 +172,14 @@ const ModalVerificarPdf = ({
             </ModalBody>
             <ModalFooter>
               <Button
-                color="danger"
-                variant="light"
+                className={botonColor.cancelar}
                 onPress={onClose}
                 isDisabled={loading}
               >
                 Cancelar
               </Button>
               <Button
-                color="primary"
+                className={botonColor.guardar}
                 onPress={() => handleVerify(onClose)}
                 isDisabled={!file || !banco} // <-- Validamos que ambos existan
                 isLoading={loading}

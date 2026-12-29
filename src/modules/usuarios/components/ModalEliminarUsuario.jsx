@@ -9,6 +9,7 @@ import {
 import axios from "axios";
 import { toast } from "sonner";
 import config from "../../../utils/getToken";
+import { botonColor } from "../../../assets/classNames";
 
 const ModalEliminarUsuario = ({
   isOpen,
@@ -50,10 +51,10 @@ const ModalEliminarUsuario = ({
               </p>
             </ModalBody>
             <ModalFooter>
-              <Button color="primary" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
-              <Button color="danger" onClick={deletePost}>
+              <Button className={botonColor.eliminar} onClick={deletePost}>
                 Eliminar
               </Button>
             </ModalFooter>

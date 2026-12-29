@@ -13,7 +13,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import config from "../../../../utils/getToken";
-import { inputClassNames } from "../../../../assets/classNames";
+import { inputClassNames, botonColor } from "../../../../assets/classNames";
 import { onInputPrice } from "../../../../assets/onInputs";
 import { formatNumber } from "../../../../assets/formats";
 
@@ -238,16 +238,14 @@ const ModalCambiarValidacion = ({
 
               <ModalFooter className="border-t border-slate-100 mt-2">
                 <Button
-                  color="default"
-                  variant="light"
                   onPress={onClose}
                   isDisabled={isLoading}
-                  className="font-medium"
+                  className={botonColor.cancelar}
                 >
                   Cancelar
                 </Button>
                 <Button
-                  color={selectOrdenCompra?.validacion ? "danger" : "primary"}
+                  color={selectOrdenCompra?.validacion ? "danger" : "success"}
                   onPress={handlePreSubmit} // Usamos la nueva función
                   isLoading={isLoading}
                   shadow
@@ -315,18 +313,16 @@ const ModalCambiarValidacion = ({
               </ModalBody>
               <ModalFooter>
                 <Button
-                  color="default"
-                  variant="flat"
+                  className={botonColor.cancelar}
                   onPress={onCloseAlert}
                   isDisabled={isLoading}
                 >
                   Cancelar Validación
                 </Button>
                 <Button
-                  color="warning"
                   onPress={executeValidation}
                   isLoading={isLoading}
-                  className="font-medium text-white shadow-md"
+                  className={`shadow-md ${botonColor.guardar}`}
                 >
                   Continuar
                 </Button>

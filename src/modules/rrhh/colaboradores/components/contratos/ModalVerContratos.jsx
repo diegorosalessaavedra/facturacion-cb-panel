@@ -19,6 +19,7 @@ import { useState } from "react";
 import ModalSolicitarEliminarContrato from "./ModalElminarContrato";
 import { FileText, Trash2, Clock, Briefcase, AlertCircle } from "lucide-react";
 import formatDate from "../../../../../hooks/FormatDate";
+import { botonColor } from "../../../../../assets/classNames";
 
 const ModalVerContratos = ({
   isOpen,
@@ -229,8 +230,7 @@ const ModalVerContratos = ({
           </ModalBody>
           <ModalFooter>
             <Button
-              variant="light"
-              className="text-slate-600 font-medium hover:bg-slate-100"
+              className={botonColor.cancelar}
               onPress={() => onOpenChange(false)}
             >
               Cerrar

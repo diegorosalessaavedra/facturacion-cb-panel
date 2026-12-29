@@ -2,6 +2,7 @@ import { Button } from "@nextui-org/react";
 import { formatWithLeadingZeros } from "../assets/formats";
 import axios from "axios";
 import config from "../utils/getToken";
+import { botonColor } from "../assets/classNames";
 
 export default function DescargarLayout({
   txtSolpeds,
@@ -189,10 +190,10 @@ export default function DescargarLayout({
 
   return (
     <Button
+      size="sm"
       onPress={handleDownload}
-      className=" text-white"
+      className={botonColor.descargar}
       disabled={txtSolpeds.length === 0}
-      color="success"
     >
       {txtSolpeds.length === 0 ? "Sin datos" : `Descargar TXT`}
     </Button>

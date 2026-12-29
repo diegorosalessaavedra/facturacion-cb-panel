@@ -9,6 +9,7 @@ import {
 import axios from "axios";
 import { toast } from "sonner";
 import config from "../../../../utils/getToken";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalAnularComprobante = ({
   isOpen,
@@ -55,10 +56,10 @@ const ModalAnularComprobante = ({
               </p>
             </ModalBody>
             <ModalFooter>
-              <Button color="primary" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
-              <Button color="danger" onClick={deletePost}>
+              <Button className={botonColor.eliminar} onClick={deletePost}>
                 Anular
               </Button>
             </ModalFooter>

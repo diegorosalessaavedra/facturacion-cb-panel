@@ -9,6 +9,7 @@ import config from "../../../../../utils/getToken";
 import TablaAgregarProducto from "../../../../ventas/creartCotizacion/components/FormCrearCotizacion/components/TablaAgregarProducto";
 import Loading from "../../../../../hooks/Loading";
 import ModalPdfNotaComprobante from "../../../tusComprobantes/components/ModalPdfNotaCreditoDebito";
+import { botonColor } from "../../../../../assets/classNames";
 
 const FormGenerarNotaCreditoDebito = ({ userData, comprobanteElectronico }) => {
   const {
@@ -123,7 +124,7 @@ const FormGenerarNotaCreditoDebito = ({ userData, comprobanteElectronico }) => {
           tipo_productos="Comercialización y servicios"
         />
         <div className="w-full items-center justify-center flex gap-4">
-          <Button type="submit" color="primary">
+          <Button className={botonColor.guardar} type="submit">
             Guardar
           </Button>
         </div>

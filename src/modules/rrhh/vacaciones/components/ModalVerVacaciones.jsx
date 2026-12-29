@@ -24,6 +24,7 @@ import { API, API_DOC } from "../../../../utils/api";
 import { handleAxiosError } from "../../../../utils/handleAxiosError";
 import formatDate from "../../../../hooks/FormatDate";
 import { generarDocumentoWordVacaciones } from "../../../../utils/pantillasWord/generarWordVacaciones";
+import { botonColor } from "../../../../assets/classNames";
 
 const ModalVerVacaciones = ({
   isOpen,
@@ -209,24 +210,20 @@ const ModalVerVacaciones = ({
                   </span>
                   {selectVacacion.tipo_vaciones === "COMPRA" ? (
                     <Button
-                      color="secondary"
-                      variant="flat"
                       size="sm"
                       isLoading={isDownloading}
                       startContent={!isDownloading && <FiDownload />}
-                      className="justify-start font-medium"
+                      className={`justify-start ${botonColor.descargar}`}
                       onPress={() => handleDownload("COMPRA")}
                     >
                       Descargar formato Compra
                     </Button>
                   ) : (
                     <Button
-                      color="secondary"
-                      variant="flat"
                       size="sm"
                       isLoading={isDownloading}
                       startContent={!isDownloading && <FiDownload />}
-                      className="justify-start font-medium"
+                      className={`justify-start ${botonColor.descargar}`}
                       onPress={() => handleDownload("SOLICITUD")}
                     >
                       Descargar formato Solicitud
@@ -257,12 +254,10 @@ const ModalVerVacaciones = ({
                     <Button
                       as="label"
                       htmlFor={`upload-formato-${selectVacacion.id}`}
-                      color="primary"
-                      variant="flat"
                       size="sm"
                       isLoading={isUploading}
                       startContent={!isUploading && <FiUploadCloud />}
-                      className="cursor-pointer font-medium"
+                      className={`cursor-pointer ${botonColor.adjuntar}`}
                     >
                       {adjuntoLink ? "Reemplazar formato" : "Cargar formato"}
                     </Button>
@@ -279,10 +274,8 @@ const ModalVerVacaciones = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         size="sm"
-                        color="default"
-                        variant="bordered"
                         startContent={<FiEye />}
-                        className="font-medium"
+                        className={botonColor.ver}
                       >
                         Ver Archivo
                       </Button>
@@ -294,8 +287,7 @@ const ModalVerVacaciones = ({
 
             <ModalFooter>
               <Button
-                color="primary"
-                variant="light"
+                className={botonColor.cancelar}
                 onPress={() => onClose()}
                 size="sm"
                 isDisabled={isUploading}

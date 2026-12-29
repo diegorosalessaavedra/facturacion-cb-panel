@@ -7,6 +7,7 @@ import axios from "axios";
 import ModalEliminarCuentasBancarias from "./components/ModalEliminarCuentasBancarias";
 import ModalNuevaCuentaBancaria from "./components/ModalNuevaCuentaBancaria";
 import config from "../../../../../utils/getToken";
+import { botonColor } from "../../../../../assets/classNames";
 
 const CuentasBancarias = () => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -44,14 +45,13 @@ const CuentasBancarias = () => {
           </div>
         </div>
         <Button
-          color="primary"
           size="sm"
           startContent={<FaPlus />}
           onPress={() => {
             onOpen();
             setSelectModal("nuevo");
           }}
-          className="font-medium bg-slate-900"
+          className={botonColor.crear}
         >
           Nueva Cuenta
         </Button>

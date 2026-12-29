@@ -12,10 +12,7 @@ import {
   SelectItem,
 } from "@nextui-org/react";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import {
-  inputClassNames,
-  selectClassNames,
-} from "../../../../../../assets/classNames";
+import { inputClassNames, selectClassNames, botonColor } from "../../../../../../assets/classNames";
 import {
   onInputNumber,
   onInputPrice,
@@ -365,12 +362,12 @@ const ModalEditarProductoCotizacion = ({
             </ModalBody>
 
             <ModalFooter>
-              <Button color="danger" onPress={onClose}>
+              <Button className={botonColor.cancelar} onPress={onClose}>
                 Cancelar
               </Button>
 
               <Button
-                color="primary"
+                className={botonColor.guardar}
                 onPress={handleSave}
                 isDisabled={!isFormValid}
               >
