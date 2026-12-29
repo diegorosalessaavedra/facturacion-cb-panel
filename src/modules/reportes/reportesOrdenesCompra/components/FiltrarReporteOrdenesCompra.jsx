@@ -24,38 +24,37 @@ const FiltrarReporteOrdenesCompra = ({
     setValidados(e.target.value);
   };
   return (
-    <form className="flex flex-col gap-2 px-2 items-start mt-2">
-      <p className="text-sm">Filtrar por Fecha de Emision:</p>
-      <div className="w-full flex gap-2 items-end">
+    <form className="w-full p-3 rounded-md bg-slate-50 border border-slate-200">
+      <div className="w-full flex flex-wrap gap-3 items-end">
         <Input
-          className="w-[100%] max-w-[180px]"
+          className="w-full max-w-[170px]"
           classNames={inputClassNames}
           value={fechaInicio}
           onChange={(e) => setFechaInicio(e.target.value)}
           labelPlacement="outside"
           type="date"
           variant="bordered"
-          label="Fecha de Inicio"
+          label="Emisión desde"
           id="fechaFinal"
           radius="sm"
           size="sm"
         />
         <Input
-          className="w-[100%] max-w-[180px] "
+          className="w-full max-w-[170px] "
           classNames={inputClassNames}
           value={fechaFinal}
           onChange={(e) => setFechaFinal(e.target.value)}
           labelPlacement="outside"
           type="date"
           variant="bordered"
-          label="Fecha de Final"
+          label="Emisión hasta"
           id="fechaInicio"
           radius="sm"
           size="sm"
         />
         <Select
-          className="w-[100%] max-w-[180px]"
-          label="Estado de pago "
+          className="w-full max-w-[170px]"
+          label="Estado de pago"
           labelPlacement="outside"
           variant="bordered"
           selectedKeys={[estadoPago]}
@@ -69,8 +68,8 @@ const FiltrarReporteOrdenesCompra = ({
           <SelectItem key="CANCELADO">CANCELADO</SelectItem>
         </Select>
         <Select
-          className="w-[100%] max-w-[180px]"
-          label="Validados"
+          className="w-full max-w-[170px]"
+          label="Validación"
           labelPlacement="outside"
           variant="bordered"
           selectedKeys={[validados]}
@@ -85,8 +84,9 @@ const FiltrarReporteOrdenesCompra = ({
         </Select>
         <Button
           onPress={() => handleFindoOrdenesCompra()}
-          color="primary"
-          size="md"
+          className="h-9 px-6 bg-slate-900 text-white"
+          radius="sm"
+          size="sm"
         >
           Filtrar
         </Button>

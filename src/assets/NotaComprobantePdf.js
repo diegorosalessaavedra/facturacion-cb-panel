@@ -1,7 +1,8 @@
 import { jsPDF } from "jspdf";
 import "jspdf-autotable";
 import formatDate from "../hooks/FormatDate";
-import { formatNumber } from "./formats";
+import { formatCantidad, formatNumber } from "./formats";
+import { agregarLogo, obtenerContenidoQr } from "./pdfHelpers";
 import "@fontsource-variable/roboto-condensed";
 import QRCode from "qrcode";
 
@@ -37,11 +38,7 @@ const plantillaNotaComprobantePdf = async (notaComprobante) => {
   doc.setFontSize(8);
   doc.setFont("RobotoCondensed", "normal", 600); // Simular bold usando weight 700
 
-  // Verifica si el logo existe antes de agregarlo
-  const logoUrl = import.meta.env.VITE_LOGO;
-  if (logoUrl) {
-    doc.addImage(logoUrl, "JPEG", 10, 12, 28, 23); // Añadir logo
-  }
+  agregarLogo(doc, 10, 12, 28, 23);
 
   // Información de la empresa
   doc.setFontSize(10);
@@ -94,23 +91,36 @@ const plantillaNotaComprobantePdf = async (notaComprobante) => {
   doc.text(` ${notaComprobante.cliente?.numeroDoc || " "}`, 50, 55);
 
   doc.text("DIRECCIÓN:", 15, 60);
-  doc.text(
-    `${notaComprobante?.cliente?.direccion} - ${notaComprobante?.cliente?.provincia.provincia} - ${notaComprobante?.cliente?.distrito.distrito} - ${notaComprobante?.cliente?.departamento.departamento}` ||
-      " ",
-    50,
-    60
+  const { cliente, comprobantesElectronico } = notaComprobante;
+  const lineasDireccion = doc.splitTextToSize(
+    [
+      cliente.direccion,
+      cliente.provincia?.provincia,
+      cliente.distrito?.distrito,
+      cliente.departamento?.departamento,
+    ]
+      .filter(Boolean)
+      .join(" - ") || " ",
+    145,
   );
-  doc.text("DOC. AFECTADO :", 15, 65);
+  doc.text(lineasDireccion, 50, 60);
+
+  // Las filas siguientes bajan si la dirección ocupa más de una línea
+  const extraY = (lineasDireccion.length - 1) * 4;
+  doc.text("DOC. AFECTADO :", 15, 65 + extraY);
   doc.text(
-    ` ${notaComprobante?.comprobantesElectronico.serie}-${notaComprobante?.comprobantesElectronico.numeroSerie}` ||
-      " ",
+    `${comprobantesElectronico?.serie}-${comprobantesElectronico?.numeroSerie}`,
     50,
-    65
+    65 + extraY,
   );
-  doc.text("TIPO DE NOTA :", 15, 70);
-  doc.text(notaComprobante.motivo || " ", 50, 70);
-  doc.text("DESCRIPCIÓN :", 15, 75);
-  doc.text(notaComprobante.descripcion || " ", 50, 75);
+  doc.text("TIPO DE NOTA :", 15, 70 + extraY);
+  doc.text(notaComprobante.motivo || " ", 50, 70 + extraY);
+  doc.text("DESCRIPCIÓN :", 15, 75 + extraY);
+  const lineasDescripcion = doc.splitTextToSize(
+    notaComprobante.descripcion || " ",
+    145,
+  );
+  doc.text(lineasDescripcion, 50, 75 + extraY);
   // Información adicional
 
   // Tabla de productos
@@ -118,8 +128,8 @@ const plantillaNotaComprobantePdf = async (notaComprobante) => {
     "CANT",
     "UNIDAD",
     "DESCRIPCIÓN",
-    "V.UNIT",
-    "SUB TOTAL",
+    "PRECIO UNITARIO",
+    "PRECIO TOTAL",
   ];
   const productsData = notaComprobante.productos.map((producto) => {
     const precioUnitario =
@@ -132,16 +142,16 @@ const plantillaNotaComprobantePdf = async (notaComprobante) => {
         : parseFloat(producto.total) || 0;
 
     return [
-      producto.cantidad || 0,
+      formatCantidad(producto.cantidad),
       producto.producto?.codUnidad,
       producto.producto?.nombre || " ",
-      precioUnitario.toFixed(2), // Aplicar .toFixed solo a números válidos
+      formatNumber(precioUnitario),
       formatNumber(total),
     ];
   });
 
   doc.autoTable({
-    startY: 85,
+    startY: 85 + extraY + (lineasDescripcion.length - 1) * 4,
     head: [productsColumns],
     body: productsData,
     margin: { top: 10 },
@@ -201,12 +211,17 @@ const plantillaNotaComprobantePdf = async (notaComprobante) => {
 
   doc.setFontSize(8);
 
-  const qrContent = `${notaComprobante.qrContent}`;
+  const qrContent = obtenerContenidoQr(
+    notaComprobante.qrContent,
+    notaComprobante.fecha_emision,
+  );
 
-  // Crear un elemento canvas temporal para el QR
-  const qrDataUrl = await QRCode.toDataURL(qrContent);
-
-  if (notaComprobante.digestValue !== null) {
+  if (notaComprobante.digestValue && qrContent) {
+    const qrDataUrl = await QRCode.toDataURL(qrContent, {
+      errorCorrectionLevel: "M",
+      width: 600,
+      margin: 2,
+    });
     doc.addImage(qrDataUrl, "PNG", 150, doc.lastAutoTable.finalY + 20, 40, 40);
     doc.text("Código Hash:", 133, doc.lastAutoTable.finalY + 65);
     doc.text(notaComprobante.digestValue, 150, doc.lastAutoTable.finalY + 65);

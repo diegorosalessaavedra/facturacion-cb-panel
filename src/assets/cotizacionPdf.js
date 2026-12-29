@@ -2,7 +2,12 @@ import { jsPDF } from "jspdf";
 import "jspdf-autotable";
 import { numeroALetras } from "./numeroLetras";
 import formatDate from "../hooks/FormatDate";
-import { formatNumber, formatWithLeadingZeros } from "./formats";
+import {
+  formatCantidad,
+  formatNumber,
+  formatWithLeadingZeros,
+} from "./formats";
+import { agregarLogo, dibujarBloqueDatos } from "./pdfHelpers";
 
 const plantillaCotizacionPdf = (selectCotizacion, cuentasBancarias) => {
   const doc = new jsPDF();
@@ -27,10 +32,7 @@ const plantillaCotizacionPdf = (selectCotizacion, cuentasBancarias) => {
   const contentWidth = pageWidth - mX * 2;
 
   // CABECERA
-  const logoUrl = import.meta.env.VITE_LOGO;
-  if (logoUrl) {
-    doc.addImage(logoUrl, "JPEG", mX, 10, 32, 22);
-  }
+  agregarLogo(doc, mX, 10, 32, 22);
 
   doc.setTextColor(...slate900);
   doc.setFontSize(10);
@@ -74,63 +76,27 @@ const plantillaCotizacionPdf = (selectCotizacion, cuentasBancarias) => {
   );
 
   // CLIENTE
-  doc.setFillColor(...slate50);
-  doc.rect(mX, 50, contentWidth, 22, "F");
-
-  doc.setTextColor(...slate900);
-  doc.setFontSize(7);
-
-  const startYInfo = 55;
-  doc.setFont("helvetica", "bold");
-  doc.text("CLIENTE:", mX + 4, startYInfo);
-  doc.text(
-    `${selectCotizacion.cliente?.tipoDocIdentidad || "DOC"}:`,
-    mX + 4,
-    startYInfo + 4,
-  );
-  doc.text("DIRECCIÓN:", mX + 4, startYInfo + 8);
-  doc.text("VENDEDOR:", mX + 4, startYInfo + 12);
-
-  doc.setFont("helvetica", "normal");
-  doc.text(
-    selectCotizacion.cliente?.nombreComercial ||
-      selectCotizacion.cliente?.nombreApellidos ||
-      "N/A",
-    mX + 24,
-    startYInfo,
-  );
-  doc.text(
-    selectCotizacion.cliente?.numeroDoc || "N/A",
-    mX + 24,
-    startYInfo + 4,
-  );
-
-  const direccion = selectCotizacion.direccionEnvio || "N/A";
-  const splitDir = doc.splitTextToSize(direccion, 90);
-  doc.text(splitDir, mX + 24, startYInfo + 8);
-  doc.text(
-    selectCotizacion.vendedor || "N/A",
-    mX + 24,
-    startYInfo + 12 + (splitDir.length - 1) * 3,
-  );
-
-  doc.setFont("helvetica", "bold");
-  doc.text("FECHA EMISIÓN:", rightColX - 45, startYInfo);
-  doc.text("TIEMPO ENTREGA:", rightColX - 45, startYInfo + 4);
-
-  doc.setFont("helvetica", "normal");
-  doc.text(
-    selectCotizacion.fechaEmision
-      ? formatDate(selectCotizacion.fechaEmision)
-      : "N/A",
-    rightColX - 15,
-    startYInfo,
-  );
-  doc.text(
-    selectCotizacion.fechaEntrega || "N/A",
-    rightColX - 15,
-    startYInfo + 4,
-  );
+  const { cliente } = selectCotizacion;
+  const finDatos = dibujarBloqueDatos(doc, {
+    x: mX,
+    y: 50,
+    ancho: contentWidth,
+    izquierda: [
+      ["CLIENTE:", cliente.nombreComercial || cliente.nombreApellidos],
+      [`${cliente.tipoDocIdentidad || "DOC"}:`, cliente.numeroDoc],
+      ["DIRECCIÓN:", selectCotizacion.direccionEnvio],
+      ["VENDEDOR:", selectCotizacion.vendedor],
+      [
+        "OBSERVACIÓN:",
+        selectCotizacion.observacion || "Ninguna",
+        contentWidth - 30,
+      ],
+    ],
+    derecha: [
+      ["FECHA EMISIÓN:", formatDate(selectCotizacion.fechaEmision)],
+      ["FECHA ENTREGA:", formatDate(selectCotizacion.fechaEntrega)],
+    ],
+  });
 
   // TABLA DE PRODUCTOS
   const productsData = selectCotizacion?.productos.map((producto) => {
@@ -152,17 +118,17 @@ const plantillaCotizacionPdf = (selectCotizacion, cuentasBancarias) => {
       : nombreProductoBase;
 
     return [
-      producto.cantidad || 0,
+      formatCantidad(producto.cantidad),
       producto.producto?.codUnidad || "-",
       descripcionCelda,
-      `S/ ${precioUnitario.toFixed(2)}`,
+      `S/ ${formatNumber(precioUnitario)}`,
       `S/ ${formatNumber(total)}`,
     ];
   });
 
   doc.autoTable({
-    startY: 75,
-    head: [["CANT", "UNIDAD", "DESCRIPCIÓN", "V. UNITARIO", "SUB TOTAL"]],
+    startY: finDatos + 4,
+    head: [["CANT", "UNIDAD", "DESCRIPCIÓN", "PRECIO UNITARIO", "PRECIO TOTAL"]],
     body: productsData,
     margin: { left: mX, right: mX },
     theme: "plain",

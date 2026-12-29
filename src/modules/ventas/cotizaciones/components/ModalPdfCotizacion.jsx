@@ -11,9 +11,11 @@ import { numeroALetras } from "../../../../assets/numeroLetras";
 import plantillaCotizacionPdf from "../../../../assets/cotizacionPdf";
 import formatDate from "../../../../hooks/FormatDate";
 import {
+  formatCantidad,
   formatNumber,
   formatWithLeadingZeros,
 } from "../../../../assets/formats";
+import { LOGO_EMPRESA } from "../../../../assets/logoEmpresa";
 import axios from "axios";
 import config from "../../../../utils/getToken";
 
@@ -65,8 +67,8 @@ const ModalPdfCotizacion = ({ onOpenChange, isOpen, idCotizacion }) => {
               <div className="w-full flex flex-col gap-4 p-4">
                 <div className="w-full flex gap-4 justify-between items-center">
                   <img
-                    className="w-20 h-18"
-                    src={import.meta.env.VITE_LOGO}
+                    className="w-24 h-20 object-contain"
+                    src={LOGO_EMPRESA}
                     alt="Logo"
                   />
                   <div className="flex flex-col">
@@ -92,36 +94,34 @@ const ModalPdfCotizacion = ({ onOpenChange, isOpen, idCotizacion }) => {
                 </div>
 
                 {/* Información del cliente y detalles */}
-                <div className="w-full flex justify-between">
-                  <div className="flex gap-6">
-                    <ul className="flex flex-col text-[11px]">
-                      <li>Cliente:</li>
-                      <li>{cotizacion?.cliente?.tipoDocIdentidad}:</li>
-                      <li>Dirección:</li>
-                      <li>Vendedor:</li>
-                      <li>Observación:</li>
-                    </ul>
-                    <ul className="flex flex-col text-[11px]">
-                      <li>
-                        {cotizacion?.cliente.nombreComercial ||
-                          cotizacion?.cliente.nombreApellidos}
-                      </li>
-                      <li>{cotizacion?.cliente.numeroDoc}</li>
-                      <li>{cotizacion?.direccionEnvio}</li>
-                      <li>{cotizacion?.vendedor}</li>
-                      <li>{cotizacion?.observacion}</li>
-                    </ul>
-                  </div>
-                  <div className="flex gap-6">
-                    <ul className="flex flex-col text-[12px] gap-4">
-                      <li>Fecha de emisión:</li>
-                      <li>Tiempo de Entrega:</li>
-                    </ul>
-                    <ul className="flex flex-col text-[12px] gap-4">
-                      <li>{formatDate(cotizacion?.fechaEntrega)}</li>
-                      <li>{formatDate(cotizacion?.fechaEmision)}</li>
-                    </ul>
-                  </div>
+                <div className="w-full flex justify-between gap-6">
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-6 content-start text-[11px]">
+                    <dt>Cliente:</dt>
+                    <dd>
+                      {cotizacion?.cliente.nombreComercial ||
+                        cotizacion?.cliente.nombreApellidos}
+                    </dd>
+                    <dt>{cotizacion?.cliente?.tipoDocIdentidad}:</dt>
+                    <dd>{cotizacion?.cliente.numeroDoc}</dd>
+                    <dt>Dirección:</dt>
+                    <dd>{cotizacion?.direccionEnvio}</dd>
+                    <dt>Vendedor:</dt>
+                    <dd>{cotizacion?.vendedor}</dd>
+                  </dl>
+                  <dl className="grid grid-cols-[auto_auto] gap-x-6 content-start shrink-0 whitespace-nowrap text-[11px]">
+                    <dt>Fecha de emisión:</dt>
+                    <dd>{formatDate(cotizacion?.fechaEmision)}</dd>
+                    <dt>Fecha de entrega:</dt>
+                    <dd>{formatDate(cotizacion?.fechaEntrega)}</dd>
+                  </dl>
+                </div>
+
+                {/* Observación */}
+                <div className="w-full border border-zinc-300 rounded-sm px-3 py-2 text-[11px]">
+                  <p className="font-semibold">OBSERVACIÓN:</p>
+                  <p className="whitespace-pre-wrap break-words">
+                    {cotizacion?.observacion || "Ninguna"}
+                  </p>
                 </div>
 
                 {/* Tabla de productos */}
@@ -132,8 +132,8 @@ const ModalPdfCotizacion = ({ onOpenChange, isOpen, idCotizacion }) => {
                         <th className="text-start">CANT</th>
                         <th className="text-start">UNIDAD</th>
                         <th className="text-start">DESCRIPCIÓN</th>
-                        <th className="text-start">V.UNIT</th>
-                        <th className="text-start">SUB TOTAL</th>
+                        <th className="text-start">PRECIO UNITARIO</th>
+                        <th className="text-start">PRECIO TOTAL</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -142,7 +142,7 @@ const ModalPdfCotizacion = ({ onOpenChange, isOpen, idCotizacion }) => {
                           className="border-b-1 border-black text-[11px]"
                           key={producto.id}
                         >
-                          <td className="px-2 py-[3px]">{producto.cantidad}</td>
+                          <td className="px-2 py-[3px]">{formatCantidad(producto.cantidad)}</td>
                           <td>{producto.producto?.codUnidad}</td>
 
                           {/* Columna de DESCRIPCIÓN con mejora visual para el BONO */}

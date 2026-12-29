@@ -7,7 +7,11 @@ import {
   ModalHeader,
 } from "@nextui-org/react";
 import React, { useEffect, useState } from "react";
-import { formatNumber } from "../../../../assets/formats";
+import {
+  formatCantidad,
+  formatNumber,
+} from "../../../../assets/formats";
+import { LOGO_EMPRESA } from "../../../../assets/logoEmpresa";
 import axios from "axios";
 import config from "../../../../utils/getToken";
 import plantillaNotaComprobantePdf from "../../../../assets/NotaComprobantePdf";
@@ -46,8 +50,8 @@ const ModalPdfNotaComprobante = ({
               <div className="w-full flex flex-col gap-4 p-4">
                 <div className="w-full flex gap-4 justify-between items-center">
                   <img
-                    className="w-20 h-18"
-                    src={import.meta.env.VITE_LOGO}
+                    className="w-24 h-20 object-contain"
+                    src={LOGO_EMPRESA}
                     alt="Logo"
                   />
                   <div className="flex flex-col">
@@ -117,8 +121,8 @@ const ModalPdfNotaComprobante = ({
                         <th className="text-start">CANT</th>
                         <th className="text-start">UNIDAD</th>
                         <th className="text-start">DESCRIPCIÓN</th>
-                        <th className="text-start">V.UNIT</th>
-                        <th className="text-start">SUB TOTAL</th>
+                        <th className="text-start">PRECIO UNITARIO</th>
+                        <th className="text-start">PRECIO TOTAL</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -127,7 +131,7 @@ const ModalPdfNotaComprobante = ({
                           className="border-b-1 border-black text-[11px]"
                           key={producto.id}
                         >
-                          <td className="px-2 py-[3px]">{producto.cantidad}</td>
+                          <td className="px-2 py-[3px]">{formatCantidad(producto.cantidad)}</td>
                           <td>{producto.producto?.codUnidad}</td>
                           <td>{producto?.producto?.nombre}</td>
                           <td>{formatNumber(producto.precioUnitario)}</td>

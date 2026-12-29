@@ -2,7 +2,8 @@ import { jsPDF } from "jspdf";
 import "jspdf-autotable";
 import { numeroALetras } from "./numeroLetras";
 import formatDate from "../hooks/FormatDate";
-import { formatNumber } from "./formats";
+import { formatCantidad, formatNumber } from "./formats";
+import { agregarLogo } from "./pdfHelpers";
 
 const plantillaComprobanteOrdenCompraPdf = (comprobanteOrdenCompra) => {
   const doc = new jsPDF();
@@ -15,11 +16,7 @@ const plantillaComprobanteOrdenCompraPdf = (comprobanteOrdenCompra) => {
   // Estilos generales
   doc.setFontSize(8);
 
-  // Verifica si el logo existe antes de agregarlo
-  const logoUrl = import.meta.env.VITE_LOGO || "";
-  if (logoUrl) {
-    doc.addImage(logoUrl, "JPEG", 20, 12, 28, 23); // Añadir logo
-  }
+  agregarLogo(doc, 12, 12, 30, 23);
 
   // Información de la empresa
   doc.setFontSize(10);
@@ -75,21 +72,25 @@ const plantillaComprobanteOrdenCompraPdf = (comprobanteOrdenCompra) => {
   doc.text("Comprador:", 15, 65);
   doc.text(comprobanteOrdenCompra.comprador || " ", 35, 65);
   doc.text("Observación:", 15, 70);
-  doc.text(comprobanteOrdenCompra.observacion || " ", 35, 70);
+  const lineasObservacion = doc.splitTextToSize(
+    comprobanteOrdenCompra.observacion || "Ninguna",
+    158,
+  );
+  doc.text(lineasObservacion, 37, 70);
 
   // Información adicional
   doc.text("Fecha de emisión:", 140, 50);
-  doc.text(comprobanteOrdenCompra.fechaEmision || " ", 180, 50);
+  doc.text(formatDate(comprobanteOrdenCompra.fechaEmision) || " ", 180, 50);
   doc.text("Fecha de vencimiento:", 140, 55);
-  doc.text(comprobanteOrdenCompra.fechaVencimiento || " ", 180, 55);
+  doc.text(formatDate(comprobanteOrdenCompra.fechaVencimiento) || " ", 180, 55);
 
   // Tabla de productos
   const productsColumns = [
     "CANT",
     "UNIDAD",
     "DESCRIPCIÓN",
-    "V.UNIT",
-    "SUB TOTAL",
+    "PRECIO UNITARIO",
+    "PRECIO TOTAL",
   ];
   const productsData = comprobanteOrdenCompra.productos.map((producto) => {
     const precioUnitario =
@@ -102,16 +103,16 @@ const plantillaComprobanteOrdenCompraPdf = (comprobanteOrdenCompra) => {
         : parseFloat(producto.total) || 0;
 
     return [
-      producto.cantidad || 0,
+      formatCantidad(producto.cantidad),
       producto.producto?.codUnidad,
       producto.producto?.nombre || " ",
-      precioUnitario.toFixed(2), // Aplicar .toFixed solo a números válidos
+      formatNumber(precioUnitario),
       formatNumber(total),
     ];
   });
 
   doc.autoTable({
-    startY: 75,
+    startY: 75 + (lineasObservacion.length - 1) * 4,
     head: [productsColumns],
     body: productsData,
     margin: { top: 10 },

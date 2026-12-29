@@ -9,7 +9,7 @@ import {
   Chip, // Importamos Chip para la etiqueta
 } from "@nextui-org/react";
 import React from "react";
-import { formatNumber } from "../../../../../../assets/formats";
+import { formatCantidad, formatNumber } from "../../../../../../assets/formats";
 
 const CamposProductosComprobante = ({ selectCotizacion }) => {
   const total = selectCotizacion.productos.reduce(
@@ -42,9 +42,9 @@ const CamposProductosComprobante = ({ selectCotizacion }) => {
             <TableColumn>#</TableColumn>
             <TableColumn>NOMBRE</TableColumn>
             <TableColumn align="left">CANTIDAD</TableColumn>
-            <TableColumn align="left">COSTO U.</TableColumn>
+            <TableColumn align="left">PRECIO UNITARIO</TableColumn>
             <TableColumn align="left">STOCK</TableColumn>
-            <TableColumn align="left">SUB TOTAL</TableColumn>
+            <TableColumn align="left">PRECIO TOTAL</TableColumn>
           </TableHeader>
           <TableBody>
             {selectCotizacion?.productos?.map((producto, index) => (
@@ -71,7 +71,7 @@ const CamposProductosComprobante = ({ selectCotizacion }) => {
                 </TableCell>
 
                 <TableCell className="text-xs text-left font-medium">
-                  {producto.cantidad}
+                  {formatCantidad(producto.cantidad)}
                 </TableCell>
 
                 <TableCell className="text-xs text-left text-slate-600">
@@ -79,10 +79,10 @@ const CamposProductosComprobante = ({ selectCotizacion }) => {
                 </TableCell>
 
                 <TableCell className="text-xs text-left text-slate-600">
-                  {producto?.producto?.stock}
+                  {formatCantidad(producto?.producto?.stock)}
                 </TableCell>
 
-                {/* Sub Total: Tachado si es Bono */}
+                {/* Precio total: Tachado si es Bono */}
                 <TableCell className="text-xs text-right font-bold">
                   <span className="text-slate-900">
                     S/ {formatNumber(producto.total)}

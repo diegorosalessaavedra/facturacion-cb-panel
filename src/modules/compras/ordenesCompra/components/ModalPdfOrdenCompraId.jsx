@@ -10,9 +10,11 @@ import React, { useEffect, useState } from "react";
 import { numeroALetras } from "../../../../assets/numeroLetras";
 import formatDate from "../../../../hooks/FormatDate";
 import {
+  formatCantidad,
   formatNumber,
   formatWithLeadingZeros,
 } from "../../../../assets/formats";
+import { LOGO_EMPRESA } from "../../../../assets/logoEmpresa";
 import axios from "axios";
 import config from "../../../../utils/getToken";
 import plantillaOrdenCompraPdf from "../../../../assets/ordenCompraPdf";
@@ -65,8 +67,8 @@ const ModalPdfOrdenCompraId = ({ onOpenChange, isOpen, id }) => {
               <div className="w-full flex flex-col gap-4 p-4">
                 <div className="w-full flex gap-4 justify-between items-center">
                   <img
-                    className="w-20 h-18"
-                    src={import.meta.env.VITE_LOGO}
+                    className="w-24 h-20 object-contain"
+                    src={LOGO_EMPRESA}
                     alt="Logo"
                   />
                   <div className="flex flex-col">
@@ -99,7 +101,6 @@ const ModalPdfOrdenCompraId = ({ onOpenChange, isOpen, id }) => {
                       <li>{ordenCompra?.proveedor?.tipoDocIdentidad}:</li>
                       <li>Dirección:</li>
                       <li>Comprador:</li>
-                      <li>Referencia:</li>
                     </ul>
                     <ul className="flex flex-col text-[11px]">
                       <li>
@@ -113,19 +114,26 @@ const ModalPdfOrdenCompraId = ({ onOpenChange, isOpen, id }) => {
                         {ordenCompra?.proveedor?.departamento?.departamento}
                       </li>
                       <li>{ordenCompra?.comprador}</li>
-                      <li>{ordenCompra?.observacion}</li>
                     </ul>
                   </div>
                   <div className="flex gap-6">
                     <ul className="flex flex-col text-[12px] gap-4">
                       <li>Fecha de emisión:</li>
-                      <li>Tiempo de vencimiento:</li>
+                      <li>Fecha de vencimiento:</li>
                     </ul>
                     <ul className="flex flex-col text-[12px] gap-4">
                       <li>{formatDate(ordenCompra?.fechaEmision)}</li>
                       <li>{formatDate(ordenCompra?.fechaVencimiento)}</li>
                     </ul>
                   </div>
+                </div>
+
+                {/* Observación */}
+                <div className="w-full border border-zinc-300 rounded-sm px-3 py-2 text-[11px]">
+                  <p className="font-semibold">OBSERVACIÓN:</p>
+                  <p className="whitespace-pre-wrap break-words">
+                    {ordenCompra?.observacion || "Ninguna"}
+                  </p>
                 </div>
 
                 {/* Tabla de productos */}
@@ -136,8 +144,8 @@ const ModalPdfOrdenCompraId = ({ onOpenChange, isOpen, id }) => {
                         <th className="text-start">CANT</th>
                         <th className="text-start">UNIDAD</th>
                         <th className="text-start">DESCRIPCIÓN</th>
-                        <th className="text-start">V.UNIT</th>
-                        <th className="text-start">SUB TOTAL</th>
+                        <th className="text-start">PRECIO UNITARIO</th>
+                        <th className="text-start">PRECIO TOTAL</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -146,10 +154,10 @@ const ModalPdfOrdenCompraId = ({ onOpenChange, isOpen, id }) => {
                           className="border-b-1 border-black text-[11px]"
                           key={producto.id}
                         >
-                          <td className="px-2 py-[3px]">{producto.cantidad}</td>
+                          <td className="px-2 py-[3px]">{formatCantidad(producto.cantidad)}</td>
                           <td>{producto.producto?.codUnidad}</td>
                           <td>{producto?.producto?.nombre}</td>
-                          <td>{producto.precioUnitario}</td>
+                          <td>{formatNumber(producto.precioUnitario)}</td>
                           <td>{formatNumber(producto.total)}</td>
                         </tr>
                       ))}

@@ -1,5 +1,16 @@
 import * as XLSX from "xlsx-js-style";
 import formatDate from "../hooks/FormatDate";
+import {
+  getSaldoAcumulado,
+  getSaldoPorPagar,
+} from "../modules/reportes/reportesOrdenesCompra/utils/solped";
+
+const NUM_COLUMNAS_FINALES = 6;
+
+const crearBorde = (rgb) => {
+  const linea = { style: "thin", color: { rgb } };
+  return { top: linea, bottom: linea, left: linea, right: linea };
+};
 
 const ExcelReporteOrdenCompra = {
   createColumnDefinitions(cotizacionConMasPagos) {
@@ -17,13 +28,13 @@ const ExcelReporteOrdenCompra = {
       { header: "Serie", key: "serie", width: 10 },
       { header: "Número", key: "numero", width: 10 },
       { header: "Centro de Costos", key: "centro_costos", width: 15 },
-      { header: "Producto", key: "producto_nombre", width: 15 },
-      { header: "Descripcion", key: "producto_descripcion", width: 15 },
+      { header: "Producto", key: "producto_nombre", width: 30 },
+      { header: "Descripcion", key: "producto_descripcion", width: 40 },
       { header: "Cantidad", key: "producto_cantidad", width: 15 },
       { header: "Precio Unitario", key: "producto_precioUnitario", width: 15 },
       { header: "Sub total", key: "producto_sub_total", width: 15 },
       { header: "Igv", key: "producto_igv", width: 15 },
-      { header: "Total", key: "producto_total", width: 15 },
+      { header: "Precio Total", key: "producto_total", width: 15 },
     ];
 
     const paymentColumns = Array.from({
@@ -46,9 +57,12 @@ const ExcelReporteOrdenCompra = {
       .flat();
 
     const endColumns = [
-      { header: "Saldo Dsct o Detrac", key: "saldo", width: 15 },
+      { header: "Saldo por Pagar", key: "saldo", width: 15 },
+      { header: "Saldo Acumulado", key: "saldoAcumulado", width: 16 },
+      { header: "Moneda", key: "moneda", width: 12 },
       { header: "Estado del Pago", key: "estadoPago", width: 15 },
-      { header: "Observaciones", key: "observacion", width: 15 },
+      { header: "Validación", key: "validacion", width: 14 },
+      { header: "Observaciones", key: "observacion", width: 30 },
     ];
 
     return [...baseColumns, ...paymentColumns, ...endColumns];
@@ -101,6 +115,10 @@ const ExcelReporteOrdenCompra = {
         serie: parte1 || "",
         numero: parte2 || "",
         observacion: orden.observacion || "",
+        saldo: getSaldoPorPagar(orden),
+        saldoAcumulado: getSaldoAcumulado(orden),
+        moneda: orden.moneda || "",
+        validacion: orden.validacion_ingrid ? "VALIDADO" : "NO VALIDADO",
       };
 
       const productosData = (orden.productos || [])
@@ -124,11 +142,6 @@ const ExcelReporteOrdenCompra = {
             producto_igv: parseFloat(igv.toFixed(3)),
             producto_total: total,
             ...pagos,
-            // CORREGIDO: Mantener saldo como número
-            saldo:
-              parseFloat(
-                orden.saldo - Number(orden?.detraccion?.monto_detraccion || 0),
-              ) || 0,
             estadoPago: orden.estadoPago || "",
             _rowCount: rowCount,
             _productsInGroup: (orden.productos || []).filter((p) => p?.producto)
@@ -146,8 +159,6 @@ const ExcelReporteOrdenCompra = {
         allRows.push({
           ...baseData,
           ...pagos,
-          // CORREGIDO: Mantener saldo como número
-          saldo: parseFloat(orden.saldo) || 0,
           estadoPago: orden.estadoPago || "",
           _rowCount: rowCount,
           _productsInGroup: 1,
@@ -196,11 +207,9 @@ const ExcelReporteOrdenCompra = {
     }
 
     // Últimas columnas para estado final
-    const lastColumns = columns.length - 3;
-    if (lastColumns >= 20) {
-      sectionHeaders[lastColumns] = "ESTADO FINAL";
-      sectionHeaders[lastColumns + 1] = "ESTADO FINAL";
-      sectionHeaders[lastColumns + 2] = "ESTADO FINAL";
+    const lastColumns = columns.length - NUM_COLUMNAS_FINALES;
+    for (let i = lastColumns; i < columns.length; i++) {
+      sectionHeaders[i] = "ESTADO FINAL";
     }
 
     XLSX.utils.sheet_add_aoa(worksheet, [sectionHeaders], { origin: "A2" });
@@ -223,47 +232,54 @@ const ExcelReporteOrdenCompra = {
     }
 
     // Merge para estado final
-    if (lastColumns >= 20) {
-      merges.push({
-        s: { r: 1, c: lastColumns },
-        e: { r: 1, c: columns.length - 1 },
-      });
-    }
+    merges.push({
+      s: { r: 1, c: lastColumns },
+      e: { r: 1, c: columns.length - 1 },
+    });
 
     worksheet["!merges"] = merges;
     return worksheet;
   },
 
-  // NUEVO: Función para aplicar formato de moneda a celdas específicas
-  applyCurrencyFormat(worksheet, data, columns) {
+  // Bordes, ajuste de texto, cabeceras y formato de moneda
+  applyStyles(worksheet, data, columns) {
     const currencyColumns = [
       "producto_precioUnitario",
       "producto_sub_total",
       "producto_igv",
       "producto_total",
       "saldo",
+      "saldoAcumulado",
     ];
 
-    // También incluir columnas de abonos de pagos
-    const abonoColumns = columns
-      .filter((col) => col.key.includes("_abono"))
-      .map((col) => col.key);
+    columns.forEach((col, c) => {
+      const esMoneda =
+        currencyColumns.includes(col.key) || col.key.includes("_abono");
 
-    const allCurrencyColumns = [...currencyColumns, ...abonoColumns];
+      // Fila 2: secciones, fila 3: nombres de columna
+      [1, 2].forEach((r) => {
+        const celda = worksheet[XLSX.utils.encode_cell({ r, c })];
+        if (!celda) return;
+        celda.s = {
+          font: { bold: true, color: { rgb: "FFFFFF" } },
+          fill: { fgColor: { rgb: r === 1 ? "334155" : "0F172A" } },
+          alignment: {
+            horizontal: "center",
+            vertical: "center",
+            wrapText: true,
+          },
+          border: crearBorde("94A3B8"),
+        };
+      });
 
-    data.forEach((row, rowIndex) => {
-      columns.forEach((col, colIndex) => {
-        if (allCurrencyColumns.includes(col.key)) {
-          const cellAddress = XLSX.utils.encode_cell({
-            r: rowIndex + 3,
-            c: colIndex,
-          });
-          if (worksheet[cellAddress]) {
-            worksheet[cellAddress].s = {
-              numFmt: '"S/. "#,##0.00',
-            };
-          }
-        }
+      data.forEach((_, index) => {
+        const celda = worksheet[XLSX.utils.encode_cell({ r: index + 3, c })];
+        if (!celda) return;
+        celda.s = {
+          alignment: { vertical: "center", wrapText: true },
+          border: crearBorde("94A3B8"),
+          ...(esMoneda && { numFmt: '"S/ "#,##0.00' }),
+        };
       });
     });
   },
@@ -298,9 +314,14 @@ const ExcelReporteOrdenCompra = {
       );
 
       const data = this.transformData(ordenesCompra, formatDate);
-      const matrixData = data.map((item) =>
-        columns.map((col) => item[col.key] ?? ""),
-      );
+      // Pagos y estado final (columna 20 en adelante) pertenecen a la orden y se
+      // combinan: van solo en su primera fila para no duplicar las sumas.
+      const matrixData = data.map((item, index) => {
+        const esMismaOrden = index > 0 && data[index - 1].id === item.id;
+        return columns.map((col, colIndex) =>
+          esMismaOrden && colIndex >= 20 ? "" : (item[col.key] ?? ""),
+        );
+      });
 
       const headers = columns.map((col) => col.header);
       XLSX.utils.sheet_add_aoa(worksheet, [headers, ...matrixData], {
@@ -308,16 +329,15 @@ const ExcelReporteOrdenCompra = {
         cellStyles: true,
       });
 
-      // NUEVO: Aplicar formato de moneda
-      this.applyCurrencyFormat(worksheet, data, columns);
+      this.applyStyles(worksheet, data, columns);
 
       let currentRow = 3;
       let lastOrdenId = null;
       let startRow = currentRow;
 
-      data.forEach((row, index) => {
+      data.forEach((row) => {
         if (lastOrdenId !== row.id) {
-          if (lastOrdenId !== null && currentRow > startRow) {
+          if (lastOrdenId !== null && currentRow - startRow > 1) {
             // CORREGIDO: Ajustar el índice de columnas para merge
             for (let col = 20; col < columns.length; col++) {
               worksheet["!merges"] = worksheet["!merges"] || [];
@@ -333,7 +353,7 @@ const ExcelReporteOrdenCompra = {
         currentRow++;
       });
 
-      if (currentRow > startRow) {
+      if (currentRow - startRow > 1) {
         for (let col = 20; col < columns.length; col++) {
           worksheet["!merges"] = worksheet["!merges"] || [];
           worksheet["!merges"].push({

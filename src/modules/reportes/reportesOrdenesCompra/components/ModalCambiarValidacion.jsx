@@ -47,7 +47,7 @@ const ModalCambiarValidacion = ({
             </ModalHeader>
             <ModalBody>
               <p>
-                {selectOrdenCompra.validacion
+                {selectOrdenCompra.validacion_ingrid
                   ? "¿Está seguro de que quiere desactivar validacion? "
                   : "¿Está seguro de  confirmar la validacion? "}
               </p>

@@ -8,7 +8,12 @@ import {
 } from "@nextui-org/react";
 import React, { useEffect, useState } from "react";
 import formatDate from "../../../../hooks/FormatDate";
-import { formatNumber } from "../../../../assets/formats";
+import {
+  formatCantidad,
+  formatNumber,
+  formatWithLeadingZeros,
+} from "../../../../assets/formats";
+import { LOGO_EMPRESA } from "../../../../assets/logoEmpresa";
 import axios from "axios";
 import config from "../../../../utils/getToken";
 import plantillaComprobantePdf from "../../../../assets/ComprobantePdf";
@@ -62,7 +67,7 @@ const ModalPdfComprobanteElectronico = ({
                   <div className="flex gap-4 items-start">
                     <img
                       className="w-20 h-20 object-contain"
-                      src={import.meta.env.VITE_LOGO}
+                      src={LOGO_EMPRESA}
                       alt="Logo"
                     />
 
@@ -89,7 +94,7 @@ const ModalPdfComprobanteElectronico = ({
                 </div>
 
                 {/* CLIENTE */}
-                <div className="flex justify-between text-[11px]">
+                <div className="flex justify-between gap-4 text-[11px]">
                   <div className="flex gap-4">
                     <div className="font-medium">
                       <p>CLIENTE:</p>
@@ -118,18 +123,32 @@ const ModalPdfComprobanteElectronico = ({
                     </div>
                   </div>
 
-                  <div className="flex gap-4">
+                  <div className="flex gap-4 shrink-0 whitespace-nowrap">
                     <div className="font-medium">
                       <p>EMISIÓN:</p>
                       <p>VENCIMIENTO:</p>
+                      <p>COTIZACIÓN:</p>
                     </div>
                     <div>
                       <p>{formatDate(comprobanteElectronico?.fechaEmision)}</p>
                       <p>
                         {formatDate(comprobanteElectronico?.fechaVencimiento)}
                       </p>
+                      <p>
+                        {comprobanteElectronico?.cotizacion
+                          ? `COT-${formatWithLeadingZeros(comprobanteElectronico.cotizacion.id, 6)}`
+                          : "N/A"}
+                      </p>
                     </div>
                   </div>
+                </div>
+
+                {/* Observación */}
+                <div className="w-full border border-zinc-300 rounded-sm px-3 py-2 text-[11px]">
+                  <p className="font-semibold">OBSERVACIÓN:</p>
+                  <p className="whitespace-pre-wrap break-words">
+                    {comprobanteElectronico?.observacion || "Ninguna"}
+                  </p>
                 </div>
 
                 {/* TABLA */}
@@ -140,15 +159,15 @@ const ModalPdfComprobanteElectronico = ({
                         <th className="text-left px-2 py-2">CANT</th>
                         <th className="text-left px-2">UND</th>
                         <th className="text-left px-2">DESCRIPCIÓN</th>
-                        <th className="text-right px-2">V.UNIT</th>
-                        <th className="text-right px-2">SUB TOTAL</th>
+                        <th className="text-right px-2">PRECIO UNITARIO</th>
+                        <th className="text-right px-2">PRECIO TOTAL</th>
                       </tr>
                     </thead>
 
                     <tbody>
                       {comprobanteElectronico?.productos.map((producto) => (
                         <tr key={producto.id} className="border-b">
-                          <td className="px-2 py-1">{producto.cantidad}</td>
+                          <td className="px-2 py-1">{formatCantidad(producto.cantidad)}</td>
                           <td className="px-2">
                             {producto.producto?.codUnidad}
                           </td>

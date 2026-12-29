@@ -2,7 +2,12 @@ import { jsPDF } from "jspdf";
 import "jspdf-autotable";
 import { numeroALetras } from "./numeroLetras";
 import formatDate from "../hooks/FormatDate";
-import { formatNumber, formatWithLeadingZeros } from "./formats";
+import {
+  formatCantidad,
+  formatNumber,
+  formatWithLeadingZeros,
+} from "./formats";
+import { agregarLogo, dibujarBloqueDatos } from "./pdfHelpers";
 
 const plantillaOrdenCompraPdf = (ordenCompra) => {
   const doc = new jsPDF();
@@ -25,15 +30,11 @@ const plantillaOrdenCompraPdf = (ordenCompra) => {
 
   const mX = 10;
   const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
   const rightColX = pageWidth - mX;
   const contentWidth = pageWidth - mX * 2;
 
   // --- CABECERA ---
-  const logoUrl = import.meta.env.VITE_LOGO;
-  if (logoUrl) {
-    doc.addImage(logoUrl, "JPEG", mX, 10, 32, 22);
-  }
+  agregarLogo(doc, mX, 10, 32, 22);
 
   doc.setTextColor(...slate900);
   doc.setFontSize(10);
@@ -85,69 +86,31 @@ const plantillaOrdenCompraPdf = (ordenCompra) => {
   );
 
   // --- INFORMACIÓN DEL PROVEEDOR ---
-  doc.setFillColor(...slate50);
-  doc.rect(mX, 54, contentWidth, 24, "F");
+  const { proveedor } = ordenCompra;
+  const direccion = [
+    proveedor.distrito?.distrito,
+    proveedor.provincia?.provincia,
+    proveedor.departamento?.departamento,
+  ]
+    .filter(Boolean)
+    .join(" - ");
 
-  doc.setTextColor(...slate900);
-  doc.setFontSize(7);
-
-  let startYInfo = 59;
-  doc.setFont("helvetica", "bold");
-  doc.text("PROVEEDOR:", mX + 4, startYInfo);
-  doc.text(
-    `${ordenCompra.proveedor?.tipoDocIdentidad || "DOC"}:`,
-    mX + 4,
-    startYInfo + 4,
-  );
-  doc.text("DIRECCIÓN:", mX + 4, startYInfo + 8);
-  doc.text("COMPRADOR:", mX + 4, startYInfo + 15);
-  doc.text("REFERENCIA:", mX + 4, startYInfo + 19);
-
-  doc.setFont("helvetica", "normal");
-  doc.text(
-    String(
-      ordenCompra.proveedor?.nombreComercial ||
-        ordenCompra.proveedor?.nombreApellidos ||
-        "N/A",
-    ),
-    mX + 26,
-    startYInfo,
-  );
-  doc.text(
-    String(ordenCompra.proveedor?.numeroDoc || "N/A"),
-    mX + 26,
-    startYInfo + 4,
-  );
-
-  const direccion = ordenCompra.proveedor?.distrito?.distrito
-    ? `${ordenCompra.proveedor.distrito.distrito} - ${ordenCompra.proveedor.provincia?.provincia} - ${ordenCompra.proveedor.departamento?.departamento}`
-    : "N/A";
-
-  // Dividir texto si la dirección es muy larga
-  const splitDir = doc.splitTextToSize(direccion, 90);
-  doc.text(splitDir, mX + 26, startYInfo + 8);
-
-  doc.text(String(ordenCompra.comprador || "N/A"), mX + 26, startYInfo + 15);
-  doc.text(String(ordenCompra.observacion || "N/A"), mX + 26, startYInfo + 19);
-
-  // Fechas (Lado derecho)
-  doc.setFont("helvetica", "bold");
-  doc.text("FECHA EMISIÓN:", rightColX - 45, startYInfo);
-  doc.text("VENCIMIENTO:", rightColX - 45, startYInfo + 4);
-
-  doc.setFont("helvetica", "normal");
-  doc.text(
-    ordenCompra.fechaEmision ? formatDate(ordenCompra.fechaEmision) : "N/A",
-    rightColX - 15,
-    startYInfo,
-  );
-  doc.text(
-    ordenCompra.fechaVencimiento
-      ? formatDate(ordenCompra.fechaVencimiento)
-      : "N/A",
-    rightColX - 15,
-    startYInfo + 4,
-  );
+  const finDatos = dibujarBloqueDatos(doc, {
+    x: mX,
+    y: 54,
+    ancho: contentWidth,
+    izquierda: [
+      ["PROVEEDOR:", proveedor.nombreComercial || proveedor.nombreApellidos],
+      [`${proveedor.tipoDocIdentidad || "DOC"}:`, proveedor.numeroDoc],
+      ["DIRECCIÓN:", direccion],
+      ["COMPRADOR:", ordenCompra.comprador],
+      ["OBSERVACIÓN:", ordenCompra.observacion || "Ninguna", contentWidth - 30],
+    ],
+    derecha: [
+      ["F. EMISIÓN:", formatDate(ordenCompra.fechaEmision)],
+      ["F. VENCIMIENTO:", formatDate(ordenCompra.fechaVencimiento)],
+    ],
+  });
 
   // --- TABLA DE PRODUCTOS ---
   const productsData = (ordenCompra.productos || []).map((producto) => {
@@ -161,17 +124,17 @@ const plantillaOrdenCompraPdf = (ordenCompra) => {
         : parseFloat(producto.total) || 0;
 
     return [
-      producto.cantidad || 0,
+      formatCantidad(producto.cantidad),
       String(producto.producto?.codUnidad || "-"),
       String(producto.producto?.nombre || " "),
-      `S/ ${precioUnitario.toFixed(2)}`,
+      `S/ ${formatNumber(precioUnitario)}`,
       `S/ ${formatNumber(total)}`,
     ];
   });
 
   doc.autoTable({
-    startY: 82,
-    head: [["CANT", "UNIDAD", "DESCRIPCIÓN", "V. UNITARIO", "SUB TOTAL"]],
+    startY: finDatos + 4,
+    head: [["CANT", "UNIDAD", "DESCRIPCIÓN", "PRECIO UNITARIO", "PRECIO TOTAL"]],
     body: productsData,
     margin: { left: mX, right: mX },
     theme: "plain",

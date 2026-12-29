@@ -1,268 +1,191 @@
 import * as XLSX from "xlsx-js-style";
 import formatDate from "../hooks/FormatDate";
+import {
+  getDescripcionProducto,
+  getProveedor,
+  getSaldoAcumulado,
+  getSaldoPorPagar,
+} from "../modules/reportes/reportesOrdenesCompra/utils/solped";
+
+const FORMATO_MONEDA = '"S/ "#,##0.00';
+const FILA_DATOS = 2; // Índice de la primera fila de datos (título + cabecera)
+
+// porProducto: el valor cambia en cada producto; el resto pertenece a la orden
+// y se combina verticalmente cuando la orden tiene varios productos.
+const COLUMNAS = [
+  { header: "#", key: "numero", width: 6 },
+  { header: "Fecha Emisión", key: "fechaEmision", width: 13 },
+  { header: "Fecha Vencimiento", key: "fechaVencimiento", width: 13 },
+  { header: "Proveedor", key: "proveedor", width: 32 },
+  { header: "Moneda", key: "moneda", width: 12 },
+  { header: "Cantidad", key: "cantidad", width: 11, porProducto: true },
+  { header: "Descripción", key: "descripcion", width: 42, porProducto: true },
+  {
+    header: "Precio Unitario",
+    key: "precioUnitario",
+    width: 15,
+    porProducto: true,
+    moneda: true,
+  },
+  { header: "Precio Total", key: "total", width: 16, moneda: true, suma: true },
+  {
+    header: "Saldo por Pagar",
+    key: "saldo",
+    width: 16,
+    moneda: true,
+    suma: true,
+  },
+  // Es un acumulado por proveedor: sumarlo entre órdenes lo duplicaría
+  { header: "Saldo Acumulado", key: "saldoAcumulado", width: 16, moneda: true },
+  { header: "Estado de Pago", key: "estadoPago", width: 15 },
+  { header: "Banco", key: "banco", width: 18 },
+  { header: "Nro Cuenta", key: "nroCuenta", width: 24 },
+  { header: "Validación", key: "validacion", width: 14 },
+];
+
+const crearEstilo = ({ fondo, negrita, colorTexto, horizontal, moneda }) => {
+  const linea = { style: "thin", color: { rgb: "94A3B8" } };
+  return {
+    font: { bold: !!negrita, color: { rgb: colorTexto || "000000" } },
+    alignment: { horizontal, vertical: "center", wrapText: true },
+    border: { top: linea, bottom: linea, left: linea, right: linea },
+    ...(fondo && { fill: { fgColor: { rgb: fondo } } }),
+    ...(moneda && { numFmt: FORMATO_MONEDA }),
+  };
+};
 
 const ExcelReporteOrdenesCompra = {
-  createColumnDefinitions() {
-    const columns = [
-      { header: "#", key: "numero", width: 5 },
-      { header: "Fecha Emisión", key: "fechaEmision", width: 15 },
-      { header: "Fecha Vencimiento", key: "fechaVencimiento", width: 15 },
-      { header: "Proveedor", key: "proveedor", width: 30 },
-      { header: "Banco", key: "banco", width: 20 },
-      { header: "Nro Cuenta", key: "nroCuenta", width: 15 },
-      { header: "Forma de Pago", key: "formaPago", width: 15 },
-      { header: "Estado de Pago", key: "estadoPago", width: 15 },
-      { header: "Moneda", key: "moneda", width: 12 },
-      { header: "Total", key: "total", width: 15 },
-      { header: "Saldo", key: "saldo", width: 15 },
-    ];
-
-    return columns;
-  },
-
+  // Devuelve las filas y los rangos a combinar
   transformData(ordenesCompra) {
-    return ordenesCompra.map((ordenCompra, index) => ({
-      numero: index + 1,
-      fechaEmision: formatDate(ordenCompra.fechaEmision),
-      fechaVencimiento: formatDate(ordenCompra.fechaVencimiento),
-      proveedor:
-        ordenCompra.proveedor?.nombreApellidos ||
-        ordenCompra.proveedor?.nombreComercial ||
-        "",
-      banco: ordenCompra.banco_beneficiario || "-",
-      nroCuenta: ordenCompra.nro_cuenta_bco || "-",
-      formaPago: ordenCompra.formaPago || "",
-      estadoPago: ordenCompra.estadoPago || "",
-      moneda: ordenCompra.moneda || "",
-      // Convertir a número para que sea sumable en Excel
-      total: parseFloat(ordenCompra.saldoInicial) || 0,
-      saldo: parseFloat(ordenCompra.saldo) || 0,
-    }));
+    const filas = [];
+    const merges = [];
+
+    ordenesCompra.forEach((orden, index) => {
+      const productos = orden.productos?.length ? orden.productos : [null];
+      const inicio = FILA_DATOS + filas.length;
+
+      productos.forEach((item, i) => {
+        const datosProducto = {
+          cantidad: item ? Number(item.cantidad) || 0 : "",
+          descripcion: item ? getDescripcionProducto(item) : "",
+          precioUnitario: item ? Number(item.precioUnitario) || 0 : "",
+        };
+
+        // Los datos de la orden van solo en su primera fila: así los
+        // importes no se suman repetidos por cada producto.
+        filas.push(
+          i > 0
+            ? datosProducto
+            : {
+                ...datosProducto,
+                numero: index + 1,
+                fechaEmision: formatDate(orden.fechaEmision),
+                fechaVencimiento: formatDate(orden.fechaVencimiento),
+                proveedor: getProveedor(orden),
+                moneda: orden.moneda || "",
+                total: Number(orden.saldoInicial) || 0,
+                saldo: getSaldoPorPagar(orden),
+                saldoAcumulado: getSaldoAcumulado(orden),
+                estadoPago: orden.estadoPago || "",
+                banco: orden.banco_beneficiario || "-",
+                nroCuenta: orden.nro_cuenta_bco || "-",
+                validacion: orden.validacion_ingrid
+                  ? "VALIDADO"
+                  : "NO VALIDADO",
+              },
+        );
+      });
+
+      if (productos.length > 1) {
+        COLUMNAS.forEach((col, c) => {
+          if (col.porProducto) return;
+          merges.push({
+            s: { r: inicio, c },
+            e: { r: inicio + productos.length - 1, c },
+          });
+        });
+      }
+    });
+
+    return { filas, merges };
   },
 
-  configureWorksheet(worksheet, columns, fechaInicio, fechaFinal) {
-    // Título del reporte
-    const titleRow = [
-      [`REPORTE DE ÓRDENES DE COMPRA ${fechaInicio} a ${fechaFinal}`],
-    ];
-    XLSX.utils.sheet_add_aoa(worksheet, titleRow, { origin: "A1" });
+  crearHoja(ordenesCompra, fechaInicio, fechaFinal) {
+    const { filas, merges } = this.transformData(ordenesCompra);
+    const filaTotal = FILA_DATOS + filas.length;
 
-    // Configurar ancho de columnas
-    const colWidths = columns.map((col) => ({ width: col.width }));
-    worksheet["!cols"] = colWidths;
+    const worksheet = XLSX.utils.aoa_to_sheet([
+      COLUMNAS.map((_, c) =>
+        c === 0 ? `REPORTE DE SOLPED ${fechaInicio} a ${fechaFinal}` : "",
+      ),
+      COLUMNAS.map((col) => col.header),
+      ...filas.map((fila) => COLUMNAS.map((col) => fila[col.key] ?? "")),
+      COLUMNAS.map((_, c) => (c === 0 ? "TOTAL" : "")),
+    ]);
 
-    // Estilo del título
-    if (worksheet["A1"]) {
-      worksheet["A1"].s = {
-        font: { bold: true, size: 14, color: { rgb: "FFFFFF" } },
-        alignment: { horizontal: "center", vertical: "center" },
-        fill: { fgColor: { rgb: "000000" } },
-        border: {
-          top: { style: "thin", color: { rgb: "FFFFFF" } },
-          bottom: { style: "thin", color: { rgb: "FFFFFF" } },
-          left: { style: "thin", color: { rgb: "FFFFFF" } },
-          right: { style: "thin", color: { rgb: "FFFFFF" } },
-        },
-      };
-    }
+    const cabecera = crearEstilo({
+      fondo: "0F172A",
+      negrita: true,
+      colorTexto: "FFFFFF",
+      horizontal: "center",
+    });
 
-    // Merge del título
+    COLUMNAS.forEach((col, c) => {
+      const celda = (r) => worksheet[XLSX.utils.encode_cell({ r, c })];
+      celda(0).s = cabecera;
+      celda(1).s = cabecera;
+
+      const alineacion = col.moneda || col.key === "cantidad" ? "right" : "left";
+      filas.forEach((_, i) => {
+        celda(FILA_DATOS + i).s = crearEstilo({
+          horizontal: alineacion,
+          moneda: col.moneda,
+        });
+      });
+
+      if (col.suma) {
+        const letra = XLSX.utils.encode_col(c);
+        worksheet[XLSX.utils.encode_cell({ r: filaTotal, c })] = {
+          t: "n",
+          v: filas.reduce((total, fila) => total + (fila[col.key] || 0), 0),
+          f: `SUM(${letra}${FILA_DATOS + 1}:${letra}${filaTotal})`,
+        };
+      }
+      celda(filaTotal).s = crearEstilo({
+        fondo: "334155",
+        negrita: true,
+        colorTexto: "FFFFFF",
+        horizontal: alineacion,
+        moneda: col.suma,
+      });
+    });
+
+    worksheet["!cols"] = COLUMNAS.map((col) => ({ wch: col.width }));
     worksheet["!merges"] = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: columns.length - 1 } },
+      { s: { r: 0, c: 0 }, e: { r: 0, c: COLUMNAS.length - 1 } },
+      { s: { r: filaTotal, c: 0 }, e: { r: filaTotal, c: 7 } },
+      ...merges,
     ];
 
     return worksheet;
   },
 
-  // Nueva función para agregar fila de totales
-  addTotalRow(worksheet, data, columns) {
-    const totalRowIndex = data.length + 2; // +2 por título y headers
-    const currencyColumns = ["total", "saldo"];
-
-    columns.forEach((col, colIndex) => {
-      const cellAddress = XLSX.utils.encode_cell({
-        r: totalRowIndex,
-        c: colIndex,
-      });
-
-      if (col.key === "numero") {
-        // En la primera columna poner "TOTAL"
-        worksheet[cellAddress] = {
-          v: "TOTAL",
-          t: "s",
-          s: {
-            font: { bold: true, color: { rgb: "FFFFFF" } },
-            alignment: { horizontal: "center", vertical: "center" },
-            fill: { fgColor: { rgb: "333333" } },
-            border: {
-              top: { style: "medium", color: { rgb: "000000" } },
-              bottom: { style: "medium", color: { rgb: "000000" } },
-              left: { style: "medium", color: { rgb: "000000" } },
-              right: { style: "medium", color: { rgb: "000000" } },
-            },
-          },
-        };
-      } else if (currencyColumns.includes(col.key)) {
-        // Para columnas numéricas, crear fórmula SUM
-        const startRow = 3; // Primera fila de datos (después de título y headers)
-        const endRow = data.length + 2; // Última fila de datos
-        const columnLetter = XLSX.utils.encode_col(colIndex);
-        const formula = `SUM(${columnLetter}${startRow}:${columnLetter}${endRow})`;
-
-        worksheet[cellAddress] = {
-          f: formula,
-          t: "n",
-          s: {
-            font: { bold: true, color: { rgb: "FFFFFF" } },
-            numFmt: '"S/. "#,##0.00',
-            alignment: { horizontal: "center", vertical: "center" },
-            fill: { fgColor: { rgb: "333333" } },
-            border: {
-              top: { style: "medium", color: { rgb: "000000" } },
-              bottom: { style: "medium", color: { rgb: "000000" } },
-              left: { style: "medium", color: { rgb: "000000" } },
-              right: { style: "medium", color: { rgb: "000000" } },
-            },
-          },
-        };
-      } else {
-        // Para otras columnas, celda vacía con estilo
-        worksheet[cellAddress] = {
-          v: "",
-          t: "s",
-          s: {
-            font: { bold: true, color: { rgb: "FFFFFF" } },
-            alignment: { horizontal: "center", vertical: "center" },
-            fill: { fgColor: { rgb: "333333" } },
-            border: {
-              top: { style: "medium", color: { rgb: "000000" } },
-              bottom: { style: "medium", color: { rgb: "000000" } },
-              left: { style: "medium", color: { rgb: "000000" } },
-              right: { style: "medium", color: { rgb: "000000" } },
-            },
-          },
-        };
-      }
-    });
-  },
-
-  styleHeaders(worksheet, columns) {
-    // Aplicar estilo a los headers (fila 2)
-    columns.forEach((col, index) => {
-      const cellAddress = XLSX.utils.encode_cell({ r: 1, c: index });
-      if (worksheet[cellAddress]) {
-        worksheet[cellAddress].s = {
-          font: { bold: true, color: { rgb: "FFFFFF" } },
-          alignment: { horizontal: "center", vertical: "center" },
-          fill: { fgColor: { rgb: "000000" } },
-          border: {
-            top: { style: "thin", color: { rgb: "000000" } },
-            bottom: { style: "thin", color: { rgb: "000000" } },
-            left: { style: "thin", color: { rgb: "000000" } },
-            right: { style: "thin", color: { rgb: "000000" } },
-          },
-        };
-      }
-    });
-  },
-
-  applyCurrencyFormat(worksheet, data, columns) {
-    const currencyColumns = ["total", "saldo"];
-
-    data.forEach((row, rowIndex) => {
-      columns.forEach((col, colIndex) => {
-        const cellAddress = XLSX.utils.encode_cell({
-          r: rowIndex + 2, // +2 porque empezamos en la fila 3 (título + headers)
-          c: colIndex,
-        });
-
-        if (worksheet[cellAddress]) {
-          if (currencyColumns.includes(col.key)) {
-            // Para columnas de moneda: aplicar formato numérico y bordes
-            worksheet[cellAddress].s = {
-              numFmt: '"S/. "#,##0.00',
-              border: {
-                top: { style: "thin", color: { rgb: "CCCCCC" } },
-                bottom: { style: "thin", color: { rgb: "CCCCCC" } },
-                left: { style: "thin", color: { rgb: "CCCCCC" } },
-                right: { style: "thin", color: { rgb: "CCCCCC" } },
-              },
-            };
-            // Asegurar que el valor sea numérico
-            const numericValue = parseFloat(worksheet[cellAddress].v);
-            if (!isNaN(numericValue)) {
-              worksheet[cellAddress].v = numericValue;
-              worksheet[cellAddress].t = "n"; // Tipo numérico
-            }
-          } else {
-            // Aplicar bordes a las demás celdas
-            worksheet[cellAddress].s = {
-              border: {
-                top: { style: "thin", color: { rgb: "CCCCCC" } },
-                bottom: { style: "thin", color: { rgb: "CCCCCC" } },
-                left: { style: "thin", color: { rgb: "CCCCCC" } },
-                right: { style: "thin", color: { rgb: "CCCCCC" } },
-              },
-            };
-          }
-        }
-      });
-    });
-
-    // Agregar fila de totales
-    this.addTotalRow(worksheet, data, columns);
-  },
-
-  exportToExcel(
-    ordenesCompra,
-    fechaInicio,
-    fechaFinal,
-    formatDate,
-    formatNumber
-  ) {
+  exportToExcel(ordenesCompra, fechaInicio, fechaFinal) {
     try {
       if (!Array.isArray(ordenesCompra) || ordenesCompra.length === 0) {
         throw new Error("No hay datos para exportar");
       }
 
-      const columns = this.createColumnDefinitions();
-
-      // Crear worksheet vacío
-      const worksheet = XLSX.utils.aoa_to_sheet([[]]);
-
-      // Configurar worksheet con título
-      this.configureWorksheet(worksheet, columns, fechaInicio, fechaFinal);
-
-      // Transformar datos
-      const data = this.transformData(ordenesCompra, formatDate, formatNumber);
-
-      // Crear matriz de datos
-      const matrixData = data.map((item) =>
-        columns.map((col) => item[col.key] ?? "")
-      );
-
-      // Agregar headers y datos
-      const headers = columns.map((col) => col.header);
-      XLSX.utils.sheet_add_aoa(worksheet, [headers, ...matrixData], {
-        origin: "A2", // Empezar en A2 porque A1 es el título
-        cellStyles: true,
-      });
-
-      // Aplicar estilos
-      this.styleHeaders(worksheet, columns);
-      this.applyCurrencyFormat(worksheet, data, columns);
-
-      // Crear workbook y agregar worksheet
       const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Órdenes de Compra");
-
-      // Generar nombre de archivo
-      const fileName = `ordenes_compra_${fechaInicio}_a_${fechaFinal}.xlsx`
-        .replace(/[\/\?<>\\:\*\|"]/g, "_")
-        .replace(/\s+/g, "_");
-
-      // Exportar archivo
-      XLSX.writeFile(workbook, fileName);
+      XLSX.utils.book_append_sheet(
+        workbook,
+        this.crearHoja(ordenesCompra, fechaInicio, fechaFinal),
+        "Reporte SOLPED",
+      );
+      XLSX.writeFile(
+        workbook,
+        `reporte_solped_${fechaInicio}_a_${fechaFinal}.xlsx`,
+      );
       return true;
     } catch (error) {
       console.error("Error al exportar a Excel:", error);

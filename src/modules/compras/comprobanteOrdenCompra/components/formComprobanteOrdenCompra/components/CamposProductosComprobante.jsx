@@ -8,17 +8,16 @@ import {
   TableRow,
 } from "@nextui-org/react";
 import React from "react";
+import {
+  formatCantidad,
+  formatNumber,
+} from "../../../../../../assets/formats";
 
 const CamposProductosComprobante = ({ selectCotizacion }) => {
   const total = selectCotizacion.productos.reduce(
-    (acc, producto) => acc + producto.total,
+    (acc, producto) => acc + Number(producto.total),
     0
   );
-
-  const formatNumber = (num) =>
-    Number(num)
-      .toFixed(2)
-      .replace(/\B(?=(\d{3})+(?!\d))/g, ","); // Formatear con separadores de miles
 
   return (
     <div>
@@ -53,7 +52,7 @@ const CamposProductosComprobante = ({ selectCotizacion }) => {
               Stock
             </TableColumn>
             <TableColumn className=" text-xs text-white  bg-blue-700 ">
-              Sub Total
+              Precio Total
             </TableColumn>
           </TableHeader>
           <TableBody>
@@ -66,13 +65,13 @@ const CamposProductosComprobante = ({ selectCotizacion }) => {
                   {producto?.producto.nombre}
                 </TableCell>
                 <TableCell className=" min-w-[80px]  text-xs sticky left-[80px] z-10 bg-white">
-                  {producto.cantidad}
+                  {formatCantidad(producto.cantidad)}
                 </TableCell>
                 <TableCell className=" min-w-[80px] text-xs sticky left-[160px] z-10 bg-white">
-                  {producto.producto.stock}
+                  {formatCantidad(producto.producto.stock)}
                 </TableCell>
                 <TableCell className=" min-w-[80px] text-xs sticky left-[160px] z-10 bg-white">
-                  {producto.total}
+                  S/ {formatNumber(producto.total)}
                 </TableCell>
               </TableRow>
             ))}

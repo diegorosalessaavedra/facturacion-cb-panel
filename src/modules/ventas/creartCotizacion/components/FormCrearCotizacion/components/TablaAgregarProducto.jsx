@@ -12,7 +12,11 @@ import { useCallback, useEffect, useState } from "react";
 import ModalAgregarProducto from "./ModalAgregarProducto";
 import { FaEdit, FaTrashAlt } from "react-icons/fa";
 import ModalEditarProductoCotizacion from "./ModalEditarProductoCotizacion";
-import { formatNumber } from "../../../../../../assets/formats";
+import {
+  formatCantidad,
+  formatNumber,
+  formatPrecio,
+} from "../../../../../../assets/formats";
 import config from "../../../../../../utils/getToken";
 import axios from "axios";
 
@@ -78,7 +82,7 @@ const TablaAgregarProducto = ({
 
     { key: "cantidad", label: "Cantidad" },
     { key: "precioUnitario", label: "Precio Unitario" },
-    { key: "subtotal", label: "Subtotal" },
+    { key: "subtotal", label: "Precio Total" },
     { key: "acciones", label: "Acciones" },
   ];
 
@@ -165,25 +169,25 @@ const TablaAgregarProducto = ({
                   case "stockDisponible":
                     return (
                       <TableCell className="text-xs py-2">
-                        {producto.stock}
+                        {formatCantidad(producto.stock)}
                       </TableCell>
                     );
                   case "cantidad":
                     return (
                       <TableCell className="text-xs py-2">
-                        {producto.cantidad}
+                        {formatCantidad(producto.cantidad)}
                       </TableCell>
                     );
                   case "precioUnitario":
                     return (
                       <TableCell className="text-xs py-2">
-                        {producto.precioUnitario}
+                        S/ {formatPrecio(producto.precioUnitario)}
                       </TableCell>
                     );
                   case "subtotal":
                     return (
                       <TableCell className="text-xs py-2">
-                        s/. {producto.total}
+                        S/ {formatNumber(producto.total)}
                       </TableCell>
                     );
 

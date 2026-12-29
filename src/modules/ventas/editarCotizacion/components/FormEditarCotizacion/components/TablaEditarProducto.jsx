@@ -13,7 +13,11 @@ import { FaEdit, FaTrashAlt } from "react-icons/fa";
 import axios from "axios";
 import ModalAgregarProducto from "../../../../creartCotizacion/components/FormCrearCotizacion/components/ModalAgregarProducto";
 import ModalEditarProductoCotizacion from "../../../../creartCotizacion/components/FormCrearCotizacion/components/ModalEditarProductoCotizacion";
-import { formatNumber } from "../../../../../../assets/formats";
+import {
+  formatCantidad,
+  formatNumber,
+  formatPrecio,
+} from "../../../../../../assets/formats";
 import config from "../../../../../../utils/getToken";
 
 const TablaEditarProducto = ({
@@ -76,7 +80,7 @@ const TablaEditarProducto = ({
 
     { key: "cantidad", label: "Cantidad" },
     { key: "precioUnitario", label: "Precio Unitario" },
-    { key: "subtotal", label: "Subtotal" },
+    { key: "subtotal", label: "Precio Total" },
     { key: "acciones", label: "Acciones" },
   ];
 
@@ -161,25 +165,25 @@ const TablaEditarProducto = ({
                   case "stockDisponible":
                     return (
                       <TableCell className="text-xs py-2">
-                        {producto.stock}
+                        {formatCantidad(producto.stock)}
                       </TableCell>
                     );
                   case "cantidad":
                     return (
                       <TableCell className="text-xs py-2">
-                        {producto.cantidad}
+                        {formatCantidad(producto.cantidad)}
                       </TableCell>
                     );
                   case "precioUnitario":
                     return (
                       <TableCell className="text-xs py-2">
-                        {producto.precioUnitario}
+                        S/ {formatPrecio(producto.precioUnitario)}
                       </TableCell>
                     );
                   case "subtotal":
                     return (
                       <TableCell className="text-xs py-2">
-                        s/. {producto.total}
+                        S/ {formatNumber(producto.total)}
                       </TableCell>
                     );
 

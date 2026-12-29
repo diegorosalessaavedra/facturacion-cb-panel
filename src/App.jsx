@@ -1,7 +1,7 @@
 // App.jsx optimizado con lazy loading
 import "./App.css";
 import { useEffect, Suspense, lazy } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import axios from "axios";
 import config from "./utils/getToken";
@@ -211,6 +211,11 @@ const ValidacionBancaDiaria = lazy(
 );
 // bancos
 
+// Página pública que abre el QR de los comprobantes
+const DescargarComprobante = lazy(
+  () => import("./modules/comprobantes/descargarComprobante/DescargarComprobante"),
+);
+
 // Hook personalizado para manejar la data del usuario
 const useUserData = () => {
   const userDataJSON = localStorage.getItem("userData");
@@ -240,6 +245,9 @@ const ProtectedRouteWrapper = ({ children, userRole }) => (
 function App() {
   const userData = useUserData();
   const userRole = userData?.role;
+  const esPaginaPublica = useLocation().pathname.startsWith(
+    "/descargar-comprobante/",
+  );
   const dolarData = useDolarData();
 
   useEffect(() => {
@@ -268,11 +276,19 @@ function App() {
 
   return (
     <>
-      {userData && <Header userData={userData} />}
+      {userData && !esPaginaPublica && <Header userData={userData} />}
 
       <Toaster position="top-center" richColors />
       <Routes>
         <Route path="/log-in" element={<Login userData={userData} />} />
+        <Route
+          path="/descargar-comprobante/:id/:firma"
+          element={
+            <Suspense fallback={<LoadingSpinner />}>
+              <DescargarComprobante />
+            </Suspense>
+          }
+        />
 
         <Route element={<ProtectedRoutes />}>
           <Route path="/" element={<Dasbhoard />} />

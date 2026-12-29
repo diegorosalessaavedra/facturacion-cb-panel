@@ -1,7 +1,16 @@
 import { jsPDF } from "jspdf";
 import "jspdf-autotable";
 import formatDate from "../hooks/FormatDate";
-import { formatNumber, formatWithLeadingZeros } from "./formats";
+import {
+  formatCantidad,
+  formatNumber,
+  formatWithLeadingZeros,
+} from "./formats";
+import {
+  agregarLogo,
+  dibujarBloqueDatos,
+  obtenerContenidoQr,
+} from "./pdfHelpers";
 import QRCode from "qrcode";
 import { codigosBienes } from "../jsons/codigosBienes";
 import { mediosDePago } from "../jsons/mediosPago";
@@ -9,6 +18,7 @@ import { mediosDePago } from "../jsons/mediosPago";
 const plantillaComprobantePdf = async (
   comprobanteElectronico,
   cuentasBancarias,
+  { abrirVentana = true } = {},
 ) => {
   const doc = new jsPDF();
 
@@ -32,10 +42,7 @@ const plantillaComprobantePdf = async (
   const contentWidth = pageWidth - mX * 2;
 
   // CABECERA
-  const logoUrl = import.meta.env.VITE_LOGO;
-  if (logoUrl) {
-    doc.addImage(logoUrl, "JPEG", mX, 10, 32, 22);
-  }
+  agregarLogo(doc, mX, 10, 32, 22);
 
   doc.setTextColor(...slate900);
   doc.setFontSize(10);
@@ -105,82 +112,42 @@ const plantillaComprobantePdf = async (
   );
 
   // CLIENTE
-  doc.setFillColor(...slate50);
-  doc.rect(mX, 52, contentWidth, 26, "F");
-
-  doc.setTextColor(...slate900);
-  doc.setFontSize(7);
-
-  const startYInfo = 57;
-  doc.setFont("helvetica", "bold");
-  doc.text("CLIENTE:", mX + 4, startYInfo);
-  doc.text(
-    `${comprobanteElectronico.cliente?.tipoDocIdentidad || "DOC"}:`,
-    mX + 4,
-    startYInfo + 4,
-  );
-  doc.text("DIRECCIÓN:", mX + 4, startYInfo + 8);
-  doc.text("VENDEDOR:", mX + 4, startYInfo + 16);
-
-  doc.setFont("helvetica", "normal");
-  doc.text(
-    comprobanteElectronico.cliente?.nombreComercial ||
-      comprobanteElectronico.cliente?.nombreApellidos ||
-      "N/A",
-    mX + 24,
-    startYInfo,
-  );
-  doc.text(
-    comprobanteElectronico.cliente?.numeroDoc || "N/A",
-    mX + 24,
-    startYInfo + 4,
-  );
-
-  const direccionCompleta = comprobanteElectronico?.cliente?.direccion
-    ? `${comprobanteElectronico.cliente.direccion} - ${comprobanteElectronico.cliente.provincia?.provincia || ""} - ${comprobanteElectronico.cliente.distrito?.distrito || ""} - ${comprobanteElectronico.cliente.departamento?.departamento || ""}`
+  const { cliente, cotizacion } = comprobanteElectronico;
+  const direccionCompleta = cliente.direccion
+    ? [
+        cliente.direccion,
+        cliente.provincia?.provincia,
+        cliente.distrito?.distrito,
+        cliente.departamento?.departamento,
+      ]
+        .filter(Boolean)
+        .join(" - ")
     : "N/A";
-  const splitDir = doc.splitTextToSize(direccionCompleta, 90);
-  doc.text(splitDir, mX + 24, startYInfo + 8);
-  doc.text(comprobanteElectronico.vendedor || "N/A", mX + 24, startYInfo + 16);
 
-  const col2X = rightColX - 55;
-  doc.setFont("helvetica", "bold");
-  doc.text("F. EMISIÓN:", col2X, startYInfo);
-  doc.text("F. VENCIMIENTO:", col2X, startYInfo + 4);
-  doc.text("COTIZACIÓN:", col2X, startYInfo + 8);
-  doc.text("OBSERVACIÓN:", col2X, startYInfo + 12);
-
-  doc.setFont("helvetica", "normal");
-  doc.text(
-    comprobanteElectronico.fechaEmision
-      ? formatDate(comprobanteElectronico.fechaEmision)
-      : "N/A",
-    col2X + 25,
-    startYInfo,
-  );
-  doc.text(
-    comprobanteElectronico.fechaVencimiento
-      ? formatDate(comprobanteElectronico.fechaVencimiento)
-      : "N/A",
-    col2X + 25,
-    startYInfo + 4,
-  );
-
-  if (comprobanteElectronico?.cotizacion) {
-    doc.text(
-      `COT-${formatWithLeadingZeros(comprobanteElectronico.cotizacion.id, 6)}`,
-      col2X + 25,
-      startYInfo + 8,
-    );
-  } else {
-    doc.text("N/A", col2X + 25, startYInfo + 8);
-  }
-
-  const splitObs = doc.splitTextToSize(
-    comprobanteElectronico.observacion || "Ninguna",
-    30,
-  );
-  doc.text(splitObs, col2X + 25, startYInfo + 12);
+  const finDatos = dibujarBloqueDatos(doc, {
+    x: mX,
+    y: 52,
+    ancho: contentWidth,
+    izquierda: [
+      ["CLIENTE:", cliente.nombreComercial || cliente.nombreApellidos],
+      [`${cliente.tipoDocIdentidad || "DOC"}:`, cliente.numeroDoc],
+      ["DIRECCIÓN:", direccionCompleta],
+      ["VENDEDOR:", comprobanteElectronico.vendedor],
+      [
+        "OBSERVACIÓN:",
+        comprobanteElectronico.observacion || "Ninguna",
+        contentWidth - 30,
+      ],
+    ],
+    derecha: [
+      ["F. EMISIÓN:", formatDate(comprobanteElectronico.fechaEmision)],
+      ["F. VENCIMIENTO:", formatDate(comprobanteElectronico.fechaVencimiento)],
+      [
+        "COTIZACIÓN:",
+        cotizacion && `COT-${formatWithLeadingZeros(cotizacion.id, 6)}`,
+      ],
+    ],
+  });
 
   // TABLA DE PRODUCTOS
   const productsData = comprobanteElectronico?.productos.map((producto) => {
@@ -202,17 +169,17 @@ const plantillaComprobantePdf = async (
       : nombreProductoBase;
 
     return [
-      producto.cantidad || 0,
+      formatCantidad(producto.cantidad),
       producto.producto?.codUnidad || "-",
       descripcionCelda,
-      `S/ ${precioUnitario.toFixed(2)}`,
+      `S/ ${formatNumber(precioUnitario)}`,
       `S/ ${formatNumber(total)}`,
     ];
   });
 
   doc.autoTable({
-    startY: 82,
-    head: [["CANT", "UNIDAD", "DESCRIPCIÓN", "V. UNITARIO", "SUB TOTAL"]],
+    startY: finDatos + 4,
+    head: [["CANT", "UNIDAD", "DESCRIPCIÓN", "PRECIO UNITARIO", "PRECIO TOTAL"]],
     body: productsData,
     margin: { left: mX, right: mX },
     theme: "plain",
@@ -332,10 +299,29 @@ const plantillaComprobantePdf = async (
   finalY += 10;
 
   // QR Y HASH
-  const qrContent = `${comprobanteElectronico.qrContent}`;
-  const qrDataUrl = await QRCode.toDataURL(qrContent);
+  // Al escanearlo se descarga el PDF. Si el backend no envía el enlace, se usan
+  // los datos del comprobante en formato SUNAT.
+  const qrContent =
+    comprobanteElectronico.url_descarga ||
+    obtenerContenidoQr(
+      comprobanteElectronico.qrContent,
+      comprobanteElectronico.fechaEmision,
+    );
+  const tieneQr = Boolean(comprobanteElectronico.digestValue && qrContent);
+  let qrFinalY = 0;
 
-  if (comprobanteElectronico.digestValue !== null) {
+  if (tieneQr) {
+    // El QR y el hash ocupan ~50 mm: si no entran, pasan a otra página
+    if (finalY + 50 > pageHeight) {
+      doc.addPage();
+      finalY = 15;
+    }
+    qrFinalY = finalY + 50;
+    const qrDataUrl = await QRCode.toDataURL(qrContent, {
+      errorCorrectionLevel: "M",
+      width: 600,
+      margin: 2,
+    });
     doc.addImage(qrDataUrl, "PNG", rightColX - 35, finalY, 35, 35);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7);
@@ -443,7 +429,7 @@ const plantillaComprobantePdf = async (
       body: paymentData,
       margin: {
         left: mX,
-        right: comprobanteElectronico.digestValue ? mX + 40 : mX,
+        right: tieneQr ? mX + 40 : mX,
       },
       theme: "plain",
       styles: { fontSize: 6, textColor: slate900, cellPadding: 2.5 },
@@ -465,7 +451,12 @@ const plantillaComprobantePdf = async (
   }
 
   // CUENTAS BANCARIAS
-  let bancosStartY = Math.max(finalY, pageHeight - 50);
+  // Se ubican debajo del QR para no taparlo
+  let bancosStartY = Math.max(finalY, qrFinalY, pageHeight - 50);
+  if (bancosStartY + 25 > pageHeight) {
+    doc.addPage();
+    bancosStartY = 15;
+  }
 
   doc.setTextColor(...slate900);
   doc.setFont("helvetica", "bold");
@@ -512,8 +503,8 @@ const plantillaComprobantePdf = async (
   });
 
   // RENDERIZADO FINAL
-  const pdfOutput = doc.output("dataurlstring");
-  const newWindow = window.open("", "_blank");
+  const pdfOutput = abrirVentana ? doc.output("dataurlstring") : null;
+  const newWindow = abrirVentana ? window.open("", "_blank") : null;
 
   if (newWindow) {
     newWindow.document.title = `${comprobanteElectronico.serie}-${comprobanteElectronico.numeroSerie}`;
