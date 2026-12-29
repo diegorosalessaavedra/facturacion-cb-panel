@@ -135,10 +135,9 @@ const ReportesOrdenesCompra = () => {
               Excel completo
             </Button>
             <Button
-              className="text-emerald-700 border-emerald-600"
+              className={botonColor.excel}
               size="sm"
               radius="sm"
-              variant="bordered"
               startContent={<PiFileXlsFill className="text-lg" />}
               isDisabled={ordenesVisibles.length === 0}
               onPress={() => handleExportar(ExcelSimplificadoOrdenesCompra)}

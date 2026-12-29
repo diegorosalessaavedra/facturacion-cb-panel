@@ -7,9 +7,9 @@ const accion = {
   guardar: "#00a046",
   editar: "#ffb200",
   ver: "#7a18f5",
-  adjuntar: "#00968f",
+  adjuntar: "#22c55e", // green-500
   descargar: "#0091e6",
-  excel: "#0b8a2f",
+  excel: "#1cb454", // green-550: punto medio entre green-500 y green-600
   pdf: "#ef4444", // red-500
   eliminar: "#f0141e",
   cancelar: "#5b6b82",
