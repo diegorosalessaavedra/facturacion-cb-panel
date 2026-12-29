@@ -42,7 +42,7 @@ const ModalEliminarEncargado = ({
     >
       <ModalContent>
         <ModalHeader className="flex flex-col gap-1 text-base">
-          Eliminar Metodo de pago
+          Eliminar encargado
         </ModalHeader>
         <ModalBody>
           <div className="w-full flex flex-col gap-2">
@@ -54,10 +54,7 @@ const ModalEliminarEncargado = ({
               <Button
                 className={botonColor.cancelar}
                 type="button"
-                onPress={onOpenChange}
-                onClick={() => {
-                  reset();
-                }}
+                onPress={() => onOpenChange(false)}
               >
                 Cancelar
               </Button>

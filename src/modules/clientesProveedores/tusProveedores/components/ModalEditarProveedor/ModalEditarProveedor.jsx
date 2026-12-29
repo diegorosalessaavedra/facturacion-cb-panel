@@ -246,10 +246,7 @@ const ModalEditarProveedor = ({
                 <Button
                   className={botonColor.cancelar}
                   type="button"
-                  onPres={() => {
-                    setNumero("");
-                    setDataDni({ nombre_completo: null });
-                    setDataRuc({ nombre_o_razon_social: null });
+                  onPress={() => {
                     reset();
                     onOpenChange(false);
                   }}

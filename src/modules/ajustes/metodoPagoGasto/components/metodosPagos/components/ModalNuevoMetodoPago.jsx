@@ -104,12 +104,9 @@ const ModalNuevoMetodoPago = ({ isOpen, onOpenChange, handleFindPagos }) => {
                 <Button
                   className={botonColor.cancelar}
                   type="button"
-                  onPress={onOpenChange}
-                  onClick={() => {
-                    setNumero("");
-                    setDataDni({ nombre_completo: null });
-                    setDataRuc({ nombre_o_razon_social: null });
+                  onPress={() => {
                     reset();
+                    onOpenChange(false);
                   }}
                 >
                   Cancelar

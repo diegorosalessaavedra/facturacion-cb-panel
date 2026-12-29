@@ -71,10 +71,7 @@ const ModalVerMemos = ({ isOpen, onOpenChange, selectColaborador }) => {
           <Button
             className={botonColor.cancelar}
             type="button"
-            onPress={() => {
-              onOpenChange();
-              reset();
-            }}
+            onPress={() => onOpenChange(false)}
           >
             Cerrar
           </Button>

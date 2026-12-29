@@ -68,10 +68,7 @@ const ModalQuitarBajaColaborador = ({
               <Button
                 className={botonColor.cancelar}
                 type="button"
-                onPress={() => {
-                  onOpenChange();
-                  reset();
-                }}
+                onPress={() => onOpenChange(false)}
               >
                 Cancelar
               </Button>

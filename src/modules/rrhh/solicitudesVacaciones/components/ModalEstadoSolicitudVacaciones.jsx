@@ -100,9 +100,8 @@ const ModalEstadoSolicitudVacaciones = ({
                   className={botonColor.cancelar}
                   type="button"
                   onPress={() => {
-                    onOpenChange();
                     reset();
-                    setArchivosComplementarios([]); // Limpiar archivos complementarios al cancelar
+                    onOpenChange(false);
                   }}
                 >
                   Cancelar

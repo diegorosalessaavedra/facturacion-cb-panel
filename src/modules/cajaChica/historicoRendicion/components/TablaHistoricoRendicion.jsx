@@ -396,8 +396,8 @@ const TablaHistoricoRendicion = ({
         <CargarSustentoRendicion
           key={selectRendicion?.id}
           selectRendicion={selectRendicion}
-          isOpen={isOpenSustento}
-          onOpenChange={onOpenChangeSustento}
+          isOpen={isOpen}
+          onOpenChange={onOpenChange}
           onSuccess={handleFindRendiciones}
         />
       )}

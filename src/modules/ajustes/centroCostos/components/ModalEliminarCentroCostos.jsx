@@ -61,10 +61,7 @@ const ModalEliminarCentroCostos = ({
               <Button
                 className={botonColor.cancelar}
                 type="button"
-                onPress={() => {
-                  reset();
-                  onOpenChange(false);
-                }}
+                onPress={() => onOpenChange(false)}
               >
                 Cancelar
               </Button>

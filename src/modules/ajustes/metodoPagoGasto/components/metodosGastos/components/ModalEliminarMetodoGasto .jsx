@@ -54,13 +54,7 @@ const ModalEliminarMetodoGasto = ({
               <Button
                 className={botonColor.cancelar}
                 type="button"
-                onPress={onOpenChange}
-                onClick={() => {
-                  setNumero("");
-                  setDataDni({ nombre_completo: null });
-                  setDataRuc({ nombre_o_razon_social: null });
-                  reset();
-                }}
+                onPress={() => onOpenChange(false)}
               >
                 Cancelar
               </Button>
