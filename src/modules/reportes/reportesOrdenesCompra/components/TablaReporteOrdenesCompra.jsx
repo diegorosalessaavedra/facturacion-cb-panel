@@ -17,6 +17,9 @@ const TD =
   "px-1.5 py-1 align-middle border-r border-b border-slate-200 break-words";
 const MONTO = `${TD} text-right whitespace-nowrap tabular-nums`;
 
+// Las dos columnas de fecha miden lo mismo
+const ANCHO_FECHA = "w-[78px] min-w-[78px] !px-0.5";
+
 const COLORES_ESTADO = {
   PENDIENTE: "bg-amber-100 text-amber-800",
   CANCELADO: "bg-emerald-100 text-emerald-800",
@@ -79,10 +82,10 @@ export const TablaSolped = forwardRef(function TablaSolped(
             </th>
           )}
           <th className={TH}>#</th>
-          <th className={TH}>
+          <th className={`${TH} ${ANCHO_FECHA}`}>
             Fecha <br /> Emisión
           </th>
-          <th className={TH}>
+          <th className={`${TH} ${ANCHO_FECHA}`}>
             Fecha <br /> Vencimiento
           </th>
           <th className={TH}>Proveedor</th>
@@ -96,7 +99,7 @@ export const TablaSolped = forwardRef(function TablaSolped(
             Precio <br /> Total
           </th>
           <th className={TH}>
-            Saldo por <br /> Pagar
+            Instruc. <br /> de Pago
           </th>
           <th className={TH}>
             Saldo <br /> Acumulado
@@ -104,7 +107,7 @@ export const TablaSolped = forwardRef(function TablaSolped(
           <th className={TH}>
             Estado de <br /> Pago
           </th>
-          <th className={TH}>Banco</th>
+          <th className={`${TH} w-[46px]`}>Banco</th>
           <th className={TH}>Nro Cuenta</th>
           {!paraImagen && <th className={TH}>Validación</th>}
         </tr>
@@ -183,7 +186,7 @@ export const TablaSolped = forwardRef(function TablaSolped(
                   {orden.estadoPago}
                 </span>
               </td>
-              <td className={`${TD} min-w-[95px] max-w-[140px]`}>
+              <td className={`${TD} text-center`}>
                 {orden.banco_beneficiario || "-"}
               </td>
               <td className={`${TD} whitespace-nowrap`}>

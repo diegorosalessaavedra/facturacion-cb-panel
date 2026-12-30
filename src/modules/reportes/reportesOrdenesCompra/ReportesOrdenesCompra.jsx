@@ -191,10 +191,11 @@ const ReportesOrdenesCompra = () => {
                   {verSoloSeleccion ? "Ver todos" : "Ver solo seleccionados"}
                 </Button>
                 <Button
+                  className={botonColor.descargar}
                   size="sm"
                   radius="sm"
                   startContent={
-                    !descargandoImagen && <FaRegImage className={`text-sm ${botonColor.descargar}`} />
+                    !descargandoImagen && <FaRegImage className="text-sm" />
                   }
                   isLoading={descargandoImagen}
                   onPress={handleDescargarImagen}

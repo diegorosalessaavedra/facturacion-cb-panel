@@ -57,7 +57,7 @@ const ExcelReporteOrdenCompra = {
       .flat();
 
     const endColumns = [
-      { header: "Saldo por Pagar", key: "saldo", width: 15 },
+      { header: "Instruc. de Pago", key: "saldo", width: 15 },
       { header: "Saldo Acumulado", key: "saldoAcumulado", width: 16 },
       { header: "Moneda", key: "moneda", width: 12 },
       { header: "Estado del Pago", key: "estadoPago", width: 15 },

@@ -29,7 +29,7 @@ const COLUMNAS = [
   },
   { header: "Precio Total", key: "total", width: 16, moneda: true, suma: true },
   {
-    header: "Saldo por Pagar",
+    header: "Instruc. de Pago",
     key: "saldo",
     width: 16,
     moneda: true,
