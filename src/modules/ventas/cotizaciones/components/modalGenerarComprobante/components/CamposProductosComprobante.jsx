@@ -40,10 +40,9 @@ const CamposProductosComprobante = ({ selectCotizacion }) => {
         >
           <TableHeader>
             <TableColumn>#</TableColumn>
-            <TableColumn>NOMBRE</TableColumn>
+            <TableColumn>DESCRIPCIÓN</TableColumn>
             <TableColumn align="left">CANTIDAD</TableColumn>
             <TableColumn align="left">PRECIO UNITARIO</TableColumn>
-            <TableColumn align="left">STOCK</TableColumn>
             <TableColumn align="left">PRECIO TOTAL</TableColumn>
           </TableHeader>
           <TableBody>
@@ -76,10 +75,6 @@ const CamposProductosComprobante = ({ selectCotizacion }) => {
 
                 <TableCell className="text-xs text-left text-slate-600">
                   S/ {formatNumber(producto.precioUnitario)}
-                </TableCell>
-
-                <TableCell className="text-xs text-left text-slate-600">
-                  {formatCantidad(producto?.producto?.stock)}
                 </TableCell>
 
                 {/* Precio total: Tachado si es Bono */}
