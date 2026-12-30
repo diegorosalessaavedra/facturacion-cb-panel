@@ -356,7 +356,7 @@ const INICIO_POR_ROL = {
 
 export const getRutaInicio = (role) => INICIO_POR_ROL[role] || "/";
 
-const TODOS_LOS_SISTEMAS = ["despacho", "granjas", "multinacional"];
+const TODOS_LOS_SISTEMAS = ["despacho", "granjas", "multinacional", "diego"];
 
 // Enlaces a otros sistemas que ve cada rol en el menú de perfil.
 const ACCESOS_DIRECTOS = {
@@ -370,8 +370,19 @@ const ACCESOS_DIRECTOS = {
   [ROLES.ASISTENTE_COMPRAS]: ["despacho", "granjas"],
 };
 
-export const tieneAccesoDirecto = (role, sistema) =>
-  (ACCESOS_DIRECTOS[role] || []).includes(sistema);
+// Enlaces extra para una persona, además de los de su rol (correo en minúsculas).
+const ACCESOS_POR_CORREO = {
+  "ventas2@avicolachickenbaby.com": ["diego"],
+};
+
+export const tieneAccesoDirecto = (usuario, sistema) => {
+  const correo = usuario?.correo?.trim().toLowerCase();
+
+  return [
+    ...(ACCESOS_DIRECTOS[usuario?.role] || []),
+    ...(ACCESOS_POR_CORREO[correo] || []),
+  ].includes(sistema);
+};
 
 export const hasPermissionForRoute = (userRole, routePath) => {
   // Rutas públicas (siempre accesibles)

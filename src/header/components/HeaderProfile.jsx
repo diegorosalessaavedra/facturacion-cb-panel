@@ -99,7 +99,7 @@ const HeaderProfile = ({ userData }) => {
                 </p>
               </div>
             </DropdownItem>
-            {tieneAccesoDirecto(userData.role, "despacho") && (
+            {tieneAccesoDirecto(userData, "despacho") && (
               <DropdownItem
                 key="Despacho"
                 href="https://despacho-en-tiempo-real.netlify.app"
@@ -114,7 +114,7 @@ const HeaderProfile = ({ userData }) => {
                 </span>
               </DropdownItem>
             )}
-            {tieneAccesoDirecto(userData.role, "granjas") && (
+            {tieneAccesoDirecto(userData, "granjas") && (
               <DropdownItem
                 key="Granjas Peruanas"
                 href="https://facturacion-granjas-peruanas.netlify.app"
@@ -131,7 +131,7 @@ const HeaderProfile = ({ userData }) => {
                 </span>
               </DropdownItem>
             )}
-            {tieneAccesoDirecto(userData.role, "multinacional") && (
+            {tieneAccesoDirecto(userData, "multinacional") && (
               <DropdownItem
                 key="Multinacional"
                 href="https://facturacion-multinacional.netlify.app/#/log-in"
@@ -146,6 +146,22 @@ const HeaderProfile = ({ userData }) => {
                 <span className="font-medium text-xs">
                   Multinacional Service Corp
                 </span>
+              </DropdownItem>
+            )}
+
+            {tieneAccesoDirecto(userData, "diego") && (
+              <DropdownItem
+                key="Diego Rosales"
+                href="https://facturacion-diego.netlify.app"
+                startContent={
+                  <img
+                    className="w-8 h-8 rounded-sm shadow-sm object-contain border border-slate-100"
+                    src="/logoDiego.png"
+                    alt=""
+                  />
+                }
+              >
+                <span className="font-medium text-xs">Diego Rosales</span>
               </DropdownItem>
             )}
             {/* Cerrar sesión */}
