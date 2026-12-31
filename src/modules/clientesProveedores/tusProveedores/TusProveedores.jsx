@@ -2,6 +2,7 @@ import React, { useEffect, useCallback, useMemo, useState } from "react";
 import { FaPlus, FaWpforms } from "react-icons/fa";
 import { Button, useDisclosure } from "@nextui-org/react";
 import axios from "axios";
+import { toast } from "sonner";
 import config from "../../../utils/getToken";
 import TablaTusProveedores from "./components/TablaTusProveedores";
 import ModalNuevoProveedor from "./components/ModalNuevoProveedor/ModalNuevoProveedor";
@@ -17,6 +18,7 @@ const TusProveedores = ({ userRole }) => {
   const [proveedores, setProveedores] = useState([]);
   const [selectModal, setSelectModal] = useState(null);
   const [selectProveedor, setSelectProveedor] = useState(null);
+  const [guardandoEecc, setGuardandoEecc] = useState([]);
   const [dataFilter, setDataFilter] = useState({
     numeroDoc: "",
     nombreComercial: "",
@@ -38,6 +40,29 @@ const TusProveedores = ({ userRole }) => {
   useEffect(() => {
     findProveedores();
   }, [findProveedores]);
+
+  const handleCambiarEecc = (proveedor, eecc) => {
+    const url = `${import.meta.env.VITE_URL_API}/proveedores/eecc/${proveedor.id}`;
+
+    setGuardandoEecc((prev) => [...prev, proveedor.id]);
+
+    axios
+      .patch(url, { eecc }, config)
+      .then(() => {
+        setProveedores((prev) =>
+          prev.map((p) => (p.id === proveedor.id ? { ...p, eecc } : p)),
+        );
+        toast.success(
+          eecc
+            ? "EECC habilitado para el proveedor"
+            : "EECC deshabilitado para el proveedor",
+        );
+      })
+      .catch((err) => handleAxiosError(err))
+      .finally(() =>
+        setGuardandoEecc((prev) => prev.filter((id) => id !== proveedor.id)),
+      );
+  };
 
   const filtrarClientes = useMemo(
     () => (
@@ -90,6 +115,8 @@ const TusProveedores = ({ userRole }) => {
             setSelectModal={setSelectModal}
             setSelectProveedor={setSelectProveedor}
             userRole={userRole}
+            handleCambiarEecc={handleCambiarEecc}
+            guardandoEecc={guardandoEecc}
           />
         </div>
       </div>

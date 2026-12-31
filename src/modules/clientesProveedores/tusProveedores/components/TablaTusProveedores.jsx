@@ -11,6 +11,7 @@ import {
   Tooltip,
   Chip,
   Checkbox,
+  Switch,
 } from "@nextui-org/react";
 import { FaClipboardList, FaEdit, FaTrashAlt } from "react-icons/fa";
 
@@ -21,6 +22,8 @@ const TablaTusProveedores = ({
   setSelectModal,
   setSelectProveedor,
   userRole,
+  handleCambiarEecc,
+  guardandoEecc,
 }) => {
   return (
     <div className="w-full flex flex-col relative">
@@ -54,6 +57,7 @@ const TablaTusProveedores = ({
             <TableColumn>DOCUMENTO</TableColumn>
             <TableColumn>NÚMERO</TableColumn>
             <TableColumn align="center">DETRACCIÓN</TableColumn>
+            <TableColumn align="center">EECC</TableColumn>
             <TableColumn align="center">ACCIONES</TableColumn>
           </TableHeader>
 
@@ -111,6 +115,18 @@ const TablaTusProveedores = ({
                     color="warning"
                     size="md"
                   ></Checkbox>{" "}
+                </TableCell>
+                <TableCell>
+                  <Switch
+                    size="sm"
+                    color="success"
+                    aria-label={`Mostrar en EECC Proveedores a ${
+                      proveedor.nombreComercial || proveedor.nombreApellidos
+                    }`}
+                    isSelected={Boolean(proveedor.eecc)}
+                    isDisabled={guardandoEecc.includes(proveedor.id)}
+                    onValueChange={(eecc) => handleCambiarEecc(proveedor, eecc)}
+                  />
                 </TableCell>
 
                 <TableCell>
