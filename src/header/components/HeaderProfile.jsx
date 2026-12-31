@@ -171,7 +171,7 @@ const HeaderProfile = ({ userData }) => {
                 startContent={
                   <img
                     className="w-8 h-8 rounded-sm shadow-sm object-contain border border-slate-100"
-                    src="/logoDiego.png"
+                    src="/logo.jpg"
                     alt=""
                   />
                 }
