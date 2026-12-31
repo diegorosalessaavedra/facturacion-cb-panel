@@ -356,7 +356,7 @@ const INICIO_POR_ROL = {
 
 export const getRutaInicio = (role) => INICIO_POR_ROL[role] || "/";
 
-const TODOS_LOS_SISTEMAS = ["despacho", "granjas", "multinacional", "diego"];
+const TODOS_LOS_SISTEMAS = ["despacho", "granjas", "multinacional", "diego", "chicken"];
 
 // Enlaces a otros sistemas que ve cada rol en el menú de perfil.
 const ACCESOS_DIRECTOS = {

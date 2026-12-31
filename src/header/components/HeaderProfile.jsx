@@ -164,6 +164,21 @@ const HeaderProfile = ({ userData }) => {
                 <span className="font-medium text-xs">Diego Rosales</span>
               </DropdownItem>
             )}
+            {tieneAccesoDirecto(userData, "chicken") && (
+              <DropdownItem
+                key="Chicken Baby"
+                href="https://sistema-facturacion-chicken-baby.netlify.app"
+                startContent={
+                  <img
+                    className="w-8 h-8 rounded-sm shadow-sm object-contain border border-slate-100"
+                    src="/logoDiego.png"
+                    alt=""
+                  />
+                }
+              >
+                <span className="font-medium text-xs">Chicken Baby</span>
+              </DropdownItem>
+            )}
             {/* Cerrar sesión */}
             <DropdownItem
               key="logout"
