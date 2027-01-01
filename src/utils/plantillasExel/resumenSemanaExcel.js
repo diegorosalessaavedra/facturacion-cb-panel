@@ -234,7 +234,7 @@ export const generarExcelResumenPlanilla = (colaboradores, dataSemana) => {
           const esAdministrativo =
             colab.cargo_laboral?.agrupacion_cargo === "ADMINISTRATIVOS" ||
             colab.cargo_laboral_id === 2;
-          const grupo = esAdministrativo ? "ADM" : "OP";
+          const grupo = esAdministrativo ? "ADM" : "OPS";
 
           const nombreCompleto =
             `${colab.apellidos_colaborador || ""} ${colab.nombre_colaborador || ""}`.trim();

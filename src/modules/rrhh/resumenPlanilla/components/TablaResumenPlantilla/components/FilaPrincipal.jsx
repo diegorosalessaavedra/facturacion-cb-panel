@@ -6,6 +6,7 @@ import { handleAxiosError } from "../../../../../../utils/handleAxiosError";
 import config from "../../../../../../utils/getToken";
 import axios from "axios";
 import { API } from "../../../../../../utils/api";
+import { abreviarGrupo } from "../../../../../../utils/abreviarGrupo";
 
 const FilaPrincipal = ({
   index = 0,
@@ -215,7 +216,7 @@ const FilaPrincipal = ({
             content: `font-bold text-[9px] px-2 ${chipText}`,
           }}
         >
-          {nombreGrupo}
+          {abreviarGrupo(nombreGrupo)}
         </Chip>
       </td>
       <td className={tdNameClass}>

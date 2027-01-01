@@ -211,7 +211,7 @@ export const generarPDFResumenPlanilla = (colaboradores = [], dataSemana) => {
         totalesGrupo.totalPagar += totalPagar;
         totalesGrupo.adicionales += adicionales;
 
-        const grupo = esAdministrativo ? "ADM" : "OP";
+        const grupo = esAdministrativo ? "ADM" : "OPS";
         const nombreCompleto =
           `${colab.apellidos_colaborador || ""} ${colab.nombre_colaborador || ""}`.trim();
 

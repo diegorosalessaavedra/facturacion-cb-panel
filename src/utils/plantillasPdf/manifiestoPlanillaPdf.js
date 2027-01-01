@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import "jspdf-autotable";
+import { abreviarGrupo } from "../abreviarGrupo";
 
 const formatMoney = (amount) =>
   `S/ ${Number(amount || 0).toLocaleString("es-PE", {
@@ -123,7 +124,7 @@ export const generarPDFManifiestoPlanilla = (
     return [
       String(idx + 1).padStart(3, "0"),
       (col?.regimen || "-").toUpperCase(),
-      (col?.cargo_laboral?.agrupacion_cargo || "-").toUpperCase(),
+      abreviarGrupo(col?.cargo_laboral?.agrupacion_cargo),
       `${col?.apellidos_colaborador || ""} ${col?.nombre_colaborador || ""}`
         .trim()
         .toUpperCase(),
@@ -286,8 +287,8 @@ export const generarPDFManifiestoPlanilla = (
           data.cell.styles.fillColor = [22, 163, 74]; // green-600
           data.cell.styles.textColor = [255, 255, 255];
         }
-        // Columna TOTAL POR PAGAR en ámbar
-        if (data.column.index === 13) {
+        // Columnas TOTAL POR PAGAR y ADIC. en ámbar
+        if (data.column.index === 13 || data.column.index === 14) {
           data.cell.styles.fillColor = [245, 158, 11]; // amber-500
           data.cell.styles.textColor = [255, 255, 255];
         }
